@@ -2,13 +2,14 @@ import { AppColumnDef } from "@/lib/table";
 import { Sale } from "../../types/sale";
 import { format } from 'date-fns';
 import { Checkbox } from "@/components/ui/checkbox";
-import { getSubtotal, getTotal } from "../../utils/sale";
+import { getTotal } from "../../utils/sale";
+import { StatusEnum } from "../../types/sale";
+import { convertRawCurrencyToDisplayCurrency } from "@/features/currency/utils/currency";
 import { CustomLink } from "@/components/link";
 import { StatusBadge } from "../status-badge";
 import { SaleActions } from "../sale-actions";
 import { deleteSale } from "../../api/sale";
 import { Currency } from "@/components/currency";
-import { PaymentTypeBadge } from "../payment-type-badge";
 
 export const columns: AppColumnDef<Sale>[] = [
   {
@@ -34,78 +35,56 @@ export const columns: AppColumnDef<Sale>[] = [
   },
   {
     accessorKey: 'id',
-    header: 'Invoice ID',
+    header: 'Invoice',
     cell: ({ row }) => (
-      <span className="font-mono text-xs text-foreground">{String(row.original.id)}</span>
-    )
-  },
-  {
-    accessorKey: 'customer.name',
-    header: 'Customer',
-    cell: ({ row }) => (
-      <CustomLink to={'/customers/' + row.original.customer.id || ''}>
-        {row.original.customer.name}
-      </CustomLink>
+      <span className="font-mono text-xs text-muted-foreground">{String(row.original.id)}</span>
     )
   },
   {
     accessorKey: 'vehicle',
     header: 'Vehicle',
-    cell: ({ row }) => (
-      <CustomLink to={'/vehicles/' + row.original.vehicle.id}>
-        {row.original.vehicle.makeAndModel}{" "}
-        <span className="font-mono text-xs text-muted-foreground">{row.original.vehicle.plateNumber}</span>
-      </CustomLink>
-    )
-  },
-  {
-    accessorKey: 'paymentType',
-    header: 'Payment Type',
-    cell: ({ row }) => (
-      <PaymentTypeBadge paymentType={row.original.paymentType} />
-    )
-  },
-  {
-    accessorKey: 'status',
-    header: 'Status',
     cell: ({ row }) => {
-      const status = row.original.status;
-
-      return <StatusBadge status={status} />;
-    }
-  },
-  {
-    id: 'subtotal',
-    header: () => <div className="text-right">Subtotal</div>,
-    cell: ({ row }) => {
-      const { items } = row.original;
+      const { vehicle, customer } = row.original;
+      const plate = vehicle?.plateNumber && vehicle.plateNumber !== '-' ? vehicle.plateNumber : null;
       return (
-        <div className="text-right font-display tabular-nums text-foreground">
-          <Currency amount={
-            getSubtotal({
-              items,
-              maintenanceServices: row.original.maintenance ? row.original.maintenance.services : []
-            })
-          } />
+        <div className="flex flex-col leading-tight min-w-0">
+          <span className="font-mono text-sm font-semibold text-foreground">{plate ?? '—'}</span>
+          <span className="text-[13px] text-muted-foreground truncate max-w-[280px]">
+            {[customer?.name, vehicle?.makeAndModel].filter(Boolean).join(' · ')}
+          </span>
         </div>
       );
     }
   },
   {
-    id: 'discount',
-    header: () => <div className="text-right">Discount</div>,
-    cell: ({ row }) => (
-      <div
-        className={
-          row.original.discount > 0
-            ? "text-right font-display tabular-nums text-destructive"
-            : "text-right font-display tabular-nums text-muted-foreground/50"
-        }
-      >
-        {row.original.discount > 0 ? "−" : ""}
-        <Currency amount={row.original.discount} />
-      </div>
-    )
+    id: 'items',
+    header: 'Items',
+    cell: ({ row }) => {
+      const names = row.original.items.map((i) => i.unit?.product?.name || i.unit?.name).filter(Boolean);
+      const services = row.original.maintenance?.services.map((s) => s.service.name) ?? [];
+      const all = [...names, ...services];
+      return (
+        <span className="block max-w-[320px] truncate text-sm text-muted-foreground">
+          {all.length ? all.join(', ') : '—'}
+        </span>
+      );
+    }
+  },
+  {
+    accessorKey: 'status',
+    header: 'Status',
+    cell: ({ row }) => {
+      const s = row.original;
+      const total = getTotal({
+        items: s.items,
+        maintenanceServices: s.maintenance ? s.maintenance.services : [],
+        discount: s.discount
+      });
+      const owes = s.status === StatusEnum.HOLD && s.paidAmount != null
+        ? Math.max(0, total - (s.paidAmount ?? 0))
+        : 0;
+      return <StatusBadge status={s.status} owes={owes > 0 ? '$' + convertRawCurrencyToDisplayCurrency(owes) : undefined} />;
+    }
   },
   {
     id: 'total',
@@ -118,7 +97,7 @@ export const columns: AppColumnDef<Sale>[] = [
         discount: row.original.discount
       });
       return (
-        <div className="text-right font-display tabular-nums font-medium text-foreground">
+        <div className="text-right tabular-nums font-semibold text-foreground">
           <Currency amount={total} />
         </div>
       );
@@ -126,31 +105,16 @@ export const columns: AppColumnDef<Sale>[] = [
   },
   {
     accessorKey: 'createdAt',
-    header: 'Created At',
-    cell: ({ row }) => {
-      return (
-        <div>
-          {format(row.getValue('createdAt'), 'do MMM yyyy (hh:mm aa)')}
-        </div>
-      );
-      
-    }
-  },
-  {
-    accessorKey: 'updatedAt',
-    header: 'Updated At',
-    cell: ({ row }) => {
-      return (
-        <div>
-          {format(row.getValue('updatedAt'), 'do MMM yyyy (hh:mm aa)')}
-        </div>
-      );
-      
-    }
+    header: 'Date',
+    cell: ({ row }) => (
+      <span className="text-sm text-muted-foreground tabular-nums">
+        {format(row.getValue('createdAt'), 'd MMM yyyy, h:mm a')}
+      </span>
+    )
   },
   {
     accessorKey: 'user.username',
-    header: 'Sale By',
+    header: 'By',
     cell: ({ row }) => (
       <CustomLink to={'/users/' + row.original.user.id}>
         {row.original.user.username}

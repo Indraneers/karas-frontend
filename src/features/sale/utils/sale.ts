@@ -18,6 +18,8 @@ export function convertSaleResponseDtoToSale(saleResponseDto: SaleResponseDto): 
     items: saleResponseDto.items.map((i) => convertItemDtoToItem(i)),
     createdAt: saleResponseDto.createdAt,
     updatedAt: saleResponseDto.updatedAt,
+    mileage: saleResponseDto.mileage ?? null,
+    paidAmount: saleResponseDto.paidAmount ?? 0,
     maintenance: saleResponseDto.maintenance ?
       {
         ...saleResponseDto.maintenance,

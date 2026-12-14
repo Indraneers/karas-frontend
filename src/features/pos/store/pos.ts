@@ -51,6 +51,8 @@ function getDefaultPosState(): PosState {
     },
     discount: 0,
     dueAt: new Date(),
+    mileage: null,
+    paidAmount: 0,
     isInit: false
   };
 }
@@ -63,6 +65,10 @@ export interface PosState {
   customer: CustomerDto;
   discount: number;
   dueAt: Date;
+  /** odometer reading typed at the counter (km); null = not taken */
+  mileage: number | null;
+  /** cents paid now when holding a sale */
+  paidAmount: number;
   isInit: boolean;
 }
 
@@ -83,6 +89,8 @@ export interface PosStateWithFunctions extends PosState {
   setDiscount: (discount: number) => void;
   setPosState: (saleDto: SaleResponseDto | undefined) => void;
   setDueAt: (date: Date | undefined) => void;
+  setMileage: (km: number | null) => void;
+  setPaidAmount: (cents: number) => void;
 }
 
 export const usePosStore = create<PosStateWithFunctions>((set) => ({
@@ -156,9 +164,9 @@ export const usePosStore = create<PosStateWithFunctions>((set) => ({
     return newState;
   }),
   removeItem: (itemId: string) => set((state) => ({ ...state, items: state.items.filter(i => itemId !== i.id) })),
-  setVehicle: (vehicle: VehicleDto) => set((state) => ({ ...state, vehicle, maintenance: { ...state.maintenance, vehicleId: vehicle.id || '' } })),
+  setVehicle: (vehicle: VehicleDto) => set((state) => ({ ...state, vehicle, mileage: null, maintenance: { ...state.maintenance, vehicleId: vehicle.id || '' } })),
   setCustomer: (customer: CustomerDto) => set((state) => ({ ...state, customer: customer, vehicle: defaultVehicle })),
-  setVehicleAndCustomer: (vehicle: VehicleDto) => set((state) => ({ ...state, vehicle, customer: vehicle.customer, maintenance: { ...state.maintenance, vehicleId: vehicle.id || '' } })),
+  setVehicleAndCustomer: (vehicle: VehicleDto) => set((state) => ({ ...state, vehicle, mileage: null, customer: vehicle.customer, maintenance: { ...state.maintenance, vehicleId: vehicle.id || '' } })),
   setDefaultVehicleAndCustomer: () => set((state) => ({ ...state, vehicle: defaultVehicle, customer: defaultVehicle.customer })),
   resetPos: () => set(((state) => {
     return {
@@ -202,10 +210,14 @@ export const usePosStore = create<PosStateWithFunctions>((set) => ({
       vehicle: sale.vehicle,
       customer: sale.customer,
       user: sale.user,
-      discount: sale.discount
+      discount: sale.discount,
+      mileage: saleDto.mileage ?? null,
+      paidAmount: saleDto.paidAmount ?? 0
     };
   }),
-  setDueAt: (dueAt: Date | undefined) => set((state) => ({ ...state, dueAt }))
+  setDueAt: (dueAt: Date | undefined) => set((state) => ({ ...state, dueAt })),
+  setMileage: (mileage: number | null) => set((state) => ({ ...state, mileage })),
+  setPaidAmount: (paidAmount: number) => set((state) => ({ ...state, paidAmount }))
 }));
 
 // export function useCheckedServices(): ServiceItem[] {

@@ -42,7 +42,7 @@ export const serviceColumns: AppColumnDef<MaintenanceService>[] = [
     accessorKey: 'price',
     header: 'Price ($)',
     cell: ({ row }) => (
-      <div className="text-green-600">
+      <div className="text-success">
         <Currency amount={row.original.price} />
       </div>
     )
@@ -64,7 +64,7 @@ export const serviceColumns: AppColumnDef<MaintenanceService>[] = [
     accessorKey: 'Total',
     header: 'Total ($)',
     cell: ({ row }) => (
-      <div className="font-medium text-green-700">
+      <div className="font-medium text-success">
         <Currency amount={
           calculateServiceItemTotalCost(
             row.original.price,

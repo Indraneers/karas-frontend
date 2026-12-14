@@ -611,7 +611,7 @@ export function Numpad({
         !(currentElementIndex === 2) &&
       <NumpadKey 
         onClick={() => setCurrentElementIndex(currentElementIndex + 1)}
-        className="col-span-3 bg-amber-500 hover:bg-amber-400 py-4 rounded-b-4xl aspect-auto text-background"
+        className="col-span-3 bg-brand hover:bg-brand py-4 rounded-b-4xl aspect-auto text-background"
       >
         <ArrowRight />
       </NumpadKey>
@@ -619,7 +619,7 @@ export function Numpad({
       {
         currentElementIndex === 2 &&
       <NumpadKey 
-        className="col-span-3 bg-green-500 hover:bg-green-400 py-4 rounded-b-4xl aspect-auto text-background"
+        className="col-span-3 bg-success hover:bg-success py-4 rounded-b-4xl aspect-auto text-background"
         onClick={() => handleSubmit()}
       >
         <Check />

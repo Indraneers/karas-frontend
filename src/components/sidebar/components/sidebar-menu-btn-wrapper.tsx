@@ -1,55 +1,53 @@
 import { SidebarMenuButton } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
-import { useNavigate } from "@tanstack/react-router";
-import { ChevronRight, LucideIcon } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { ArrowUpRight, LucideIcon } from "lucide-react";
 import { useSidebarContent } from "../hooks/sidebar-content";
 
 interface SidebarMenuBtnWrapperProps {
   Icon: LucideIcon;
   children: React.ReactNode;
-  url?: string;
+  url: string;
   childRoutes?: RegExp[];
-  isCollapsible?: boolean;
+  hint?: string;
 }
 
-export function SidebarMenuBtnWrapper({
-  Icon,
-  children,
-  url,
-  childRoutes,
-  isCollapsible
-}: SidebarMenuBtnWrapperProps) {
-  const navigate = useNavigate();
+/** Linear-style nav row: dim by default, a faint ink wash when active. */
+export function SidebarMenuBtnWrapper({ Icon, children, url, childRoutes, hint }: SidebarMenuBtnWrapperProps) {
   const { isExternalLink, isActive } = useSidebarContent({ url, childRoutes });
+  const label = typeof children === "string" ? children : undefined;
 
-  const anchorProps = isExternalLink
-    ? { href: url, target: "_blank" as const, rel: "noreferrer" }
-    : url
-      ? { onClick: () => navigate({ to: url }) }
-      : {};
+  const inner = (
+    <>
+      <Icon strokeWidth={1.8} className={cn("size-4 shrink-0", isActive ? "text-foreground" : "text-sidebar-foreground/70")} />
+      <span className="truncate group-data-[collapsible=icon]:hidden">{children}</span>
+      {hint && (
+        <span className="ml-auto text-xs text-sidebar-foreground/45 group-data-[collapsible=icon]:hidden">
+          {hint}
+        </span>
+      )}
+      {isExternalLink && (
+        <ArrowUpRight className="ml-auto size-3.5 text-sidebar-foreground/40 group-data-[collapsible=icon]:hidden" />
+      )}
+    </>
+  );
 
   return (
     <SidebarMenuButton
       asChild
+      tooltip={label}
+      isActive={isActive}
       className={cn(
-        "group/item h-7 gap-1.5 px-2 py-1 cursor-pointer text-[13px] font-medium transition-colors",
-        "text-sidebar-foreground/75 hover:bg-sidebar-accent/70 hover:text-sidebar-foreground",
-        isActive && "bg-sidebar-accent text-sidebar-foreground"
+        "h-[34px] gap-2.5 rounded-lg px-2.5 text-sm font-medium text-sidebar-foreground transition-colors",
+        "hover:bg-sidebar-accent hover:text-foreground",
+        "data-[active=true]:bg-sidebar-accent data-[active=true]:text-foreground"
       )}
     >
-      <a {...anchorProps}>
-        <Icon
-          strokeWidth={2}
-          className="size-4 text-sidebar-foreground/60 group-hover/item:text-sidebar-foreground transition-colors"
-        />
-        <span className="group-data-[collapsible=icon]:hidden">{children}</span>
-        <ChevronRight
-          className={cn(
-            "hidden ml-auto size-4 text-sidebar-foreground/40 transition-transform group-data-[state=open]/collapsible:rotate-90 group-data-[collapsible=icon]:hidden",
-            isCollapsible && "block"
-          )}
-        />
-      </a>
+      {isExternalLink ? (
+        <a href={url} target="_blank" rel="noreferrer">{inner}</a>
+      ) : (
+        <Link to={url}>{inner}</Link>
+      )}
     </SidebarMenuButton>
   );
 }

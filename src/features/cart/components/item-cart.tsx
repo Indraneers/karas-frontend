@@ -239,7 +239,7 @@ const ItemCartCurrencyInput = React.forwardRef<HTMLInputElement, GenericCurrency
 
     return (
       <div className={cn([
-        "flex items-center bg-gray-200/75 px-1 rounded-sm",
+        "flex items-center bg-muted px-1 rounded-sm",
         className
       ])}>
         <span className="text-xs">{prefix}</span>

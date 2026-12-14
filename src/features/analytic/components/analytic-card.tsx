@@ -68,7 +68,7 @@ function StatCard({ label, description, isLoading, value }: StatCardProps) {
   return (
     <Card className="h-full">
       <CardHeader className="pb-3">
-        <p className="text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+        <p className="text-[13px] font-medium text-muted-foreground">
           {label}
         </p>
         <p className="text-xs text-muted-foreground/80">{description}</p>
@@ -110,7 +110,7 @@ function ChartCard({ label, description, isLoading, data, unit }: ChartCardProps
   return (
     <Card className="h-full">
       <CardHeader className="pb-3">
-        <p className="text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+        <p className="text-[13px] font-medium text-muted-foreground">
           {label}
         </p>
         <p className="text-xs text-muted-foreground/80">{description}</p>
@@ -363,7 +363,7 @@ export function TopProductsCard() {
   return (
     <Card className="h-full">
       <CardHeader className="pb-3">
-        <p className="text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+        <p className="text-[13px] font-medium text-muted-foreground">
           Top Products
         </p>
         <p className="text-xs text-muted-foreground/80">
@@ -424,7 +424,7 @@ export function AverageOrderValueCard() {
   return (
     <Card className="h-full">
       <CardHeader className="pb-3">
-        <p className="text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+        <p className="text-[13px] font-medium text-muted-foreground">
           Average Order Value
         </p>
         <p className="text-xs text-muted-foreground/80">
@@ -522,7 +522,7 @@ function RevenueBreakdownCard({
   return (
     <Card className="h-full">
       <CardHeader className="pb-3">
-        <p className="text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+        <p className="text-[13px] font-medium text-muted-foreground">
           {label}
         </p>
         <p className="text-xs text-muted-foreground/80">{description}</p>

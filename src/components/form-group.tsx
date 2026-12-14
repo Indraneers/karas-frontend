@@ -11,7 +11,7 @@ export function FormGroup({ title, description, children, className }: FormGroup
   return (
     <section className={cn("pb-6 border-b border-border/60 last:border-b-0 last:pb-0", className)}>
       <header className="mb-5 space-y-0.5">
-        <h2 className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+        <h2 className="text-[13px] font-medium text-muted-foreground">
           {title}
         </h2>
         {description && (

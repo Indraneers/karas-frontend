@@ -35,7 +35,7 @@ interface BlockProps {
 function Block({ label, children }: BlockProps) {
   return (
     <section className="space-y-4">
-      <h2 className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+      <h2 className="text-[13px] font-medium text-muted-foreground">
         {label}
       </h2>
       {children}

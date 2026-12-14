@@ -45,6 +45,8 @@ export function convertPosStoreToSaleRequestDto
     status,
     userId,
     items,
-    paymentType
+    paymentType,
+    mileage: posState.mileage,
+    paidAmount: status === StatusEnum.HOLD ? posState.paidAmount : 0
   };
 }

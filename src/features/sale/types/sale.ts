@@ -28,4 +28,6 @@ export interface Sale {
   status: StatusEnum;
   paymentType: PaymentType;
   maintenance?: Maintenance;
+  mileage?: number | null;
+  paidAmount?: number;
 }

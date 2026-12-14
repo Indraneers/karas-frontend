@@ -8,7 +8,7 @@ interface MainContentProps {
 export function MainContent({ children, className }: MainContentProps) {
   return (
     <div className={cn(
-      "grow bg-background w-full px-4 lg:px-6",
+      "grow w-full px-4 pt-4 lg:px-6 lg:pt-6",
       className
     )}>
       {children}

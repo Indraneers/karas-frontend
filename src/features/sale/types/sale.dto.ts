@@ -16,6 +16,10 @@ export interface SaleRequestDto {
   status: StatusEnum;
   paymentType: PaymentType;
   maintenance?: MaintenanceDto;
+  /** odometer at this visit, km */
+  mileage?: number | null;
+  /** cents already paid on a HOLD sale */
+  paidAmount?: number;
 }
 
 export interface SaleResponseDto {
@@ -31,4 +35,6 @@ export interface SaleResponseDto {
   status: StatusEnum;
   paymentType: PaymentType;
   maintenance?: MaintenanceDto;
+  mileage?: number | null;
+  paidAmount?: number;
 }

@@ -92,7 +92,7 @@ export function CustomerSheet({ customer, open, onOpenChange }: CustomerSheetPro
               <Button
                 size="sm"
                 onClick={handleEdit}
-                className="bg-blue-600 hover:bg-blue-500 text-white"
+                className="bg-primary hover:bg-primary text-white"
               >
                 <Edit className="size-4" /> Edit
               </Button>

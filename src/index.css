@@ -47,56 +47,76 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  --font-body: "Lato", "Noto Sans Khmer", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Noto Serif", "Moul", ui-serif, Georgia, serif;
+  /* Design language (phase 3): Geist for Latin, Kantumruy Pro for Khmer.
+     Display is the same family, set tighter and heavier — no serif. */
+  --font-sans: "Geist", "Kantumruy Pro", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Geist", "Kantumruy Pro", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Geist", "Kantumruy Pro", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Invoice letterhead only: keep the Khmer display face. */
+  --font-letterhead: "Moul", "Kantumruy Pro", serif;
+  --color-ground: var(--ground);
+  --color-ink: var(--ink);
+  --color-brand: var(--brand);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger-soft: var(--danger-soft);
 
   --color-surface: var(--surface);
   --color-surface-strong: var(--surface-strong);
 }
 
 :root {
+  /* Paper & ink. One black pill is the primary action; Grantt yellow is
+     brand/focus only. Square-ish 10px radius on controls, 16px on panels. */
   --radius: 0.75rem;
-  /* Soft warm-white page bg — dropped a step below the cards so cards lift off
-     the page. Hue nudged to 90 to align with the Grantt gold (hue ~82). */
-  --background: oklch(0.972 0.010 90);
-  --foreground: oklch(0.3552 0.0321 262.99);
-  /* Cards sit at near-pure white so they clearly read as raised. */
-  --card: oklch(0.999 0.004 90);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(0.999 0.004 90);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.8 0.16 82);
-  --primary-foreground: oklch(0.2 0 0);
-  --secondary: oklch(0.207 0.038 265.07);
-  --secondary-foreground: oklch(0.9699 0.0013 106.42);
-  --muted: oklch(0.965 0.016 92);
-  --muted-foreground: oklch(0.5 0.02 92);
-  --accent: oklch(0.8 0.16 82);
-  --accent-foreground: oklch(0.2 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(1 0 0);
-  /* Hairline border — warm hue, just darker than bg. */
-  --border: oklch(0.92 0.016 92);
-  --input: oklch(0.92 0.016 92);
-  --ring: oklch(0.708 0 0);
-  /* Shaded surfaces (no extra border needed). */
-  --surface: oklch(0.975 0.016 92);
-  --surface-strong: oklch(0.95 0.022 92);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --tab: oklch(0.965 0.016 92);
-  --tab-foreground: oklch(0.556 0 0);
-  --sidebar: oklch(0.96 0.02 92);
-  --sidebar-foreground: oklch(0.28 0.02 92);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.92 0.022 92);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.9 0.02 92);
-  --sidebar-ring: oklch(0.708 0 0);
+  --ground: #F3F2EE;
+  --ink: #121211;
+  --brand: #F2A900;
+  --success: #1F6B3A;
+  --success-soft: #E3F1E6;
+  --warning: #8A5A00;
+  --warning-soft: #FBEFD6;
+  --danger-soft: #FBE4DF;
+  --background: #F3F2EE;
+  --foreground: #121211;
+  --card: #FFFFFF;
+  --card-foreground: #121211;
+  --popover: #FFFFFF;
+  --popover-foreground: #121211;
+  --primary: #121211;
+  --primary-foreground: #FFFFFF;
+  --secondary: #ECEBE6;
+  --secondary-foreground: #121211;
+  --muted: #EEEDE8;
+  --muted-foreground: #6B6A64;
+  --accent: #ECEBE6;
+  --accent-foreground: #121211;
+  --destructive: #C8341F;
+  --destructive-foreground: #FFFFFF;
+  --border: #E4E2DC;
+  --input: #E4E2DC;
+  --ring: #F2A900;
+  --surface: #F8F7F4;
+  --surface-strong: #EEEDE8;
+  --chart-1: #121211;
+  --chart-2: #8A8880;
+  --chart-3: #F2A900;
+  --chart-4: #2F7A4A;
+  --chart-5: #C8341F;
+  --tab: #EEEDE8;
+  --tab-foreground: #6B6A64;
+  /* Sidebar recedes into the ground; content sits in an inset white panel. */
+  --sidebar: #F3F2EE;
+  --sidebar-foreground: #5E5D57;
+  --sidebar-primary: #121211;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: rgba(18, 18, 17, 0.07);
+  --sidebar-accent-foreground: #121211;
+  --sidebar-border: #E4E2DC;
+  --sidebar-ring: #F2A900;
 }
 
 .dark {
@@ -141,8 +161,11 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-body antialiased;
+    font-feature-settings: "ss01", "cv11";
+  }
+  h1, h2, h3 {
+    letter-spacing: -0.02em;
   }
 }
 

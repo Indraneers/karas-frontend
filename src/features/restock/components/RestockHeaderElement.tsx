@@ -14,8 +14,8 @@ export function RestockHeaderElement({ label, children, color  }: RestockHeaderE
       </div>
       <div className={cn([
         "font-bold text-lg xl:text-2xl text-foreground",
-        color === 'GREEN' && 'text-green-500',
-        color === 'RED' && 'text-red-500'
+        color === 'GREEN' && 'text-success',
+        color === 'RED' && 'text-destructive'
       ])}>
         {children}
       </div>

@@ -43,8 +43,8 @@ const InputTags = React.forwardRef<HTMLInputElement, InputTagsProps>(
     return (
       <div
         className={cn(
-          "flex flex-wrap gap-2 bg-white dark:bg-neutral-950 px-3 py-2 border border-neutral-200 dark:border-neutral-800 rounded-md ring-offset-white w-full min-h-10 text-sm",
-          "has-focus-visible:outline-none has-focus-visible:ring-2 has-focus-visible:ring-neutral-950 has-focus-visible:ring-offset-2 dark:has-focus-visible:ring-neutral-300",
+          "flex flex-wrap gap-2 bg-white dark:bg-foreground px-3 py-2 border border-border dark:border-border rounded-md ring-offset-white w-full min-h-10 text-sm",
+          "has-focus-visible:outline-none has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-offset-2 dark:has-focus-visible:ring-ring",
           className
         )}
       >
@@ -63,7 +63,7 @@ const InputTags = React.forwardRef<HTMLInputElement, InputTagsProps>(
         ))}
         <input
           ref={ref}
-          className="flex-1 bg-transparent outline-none placeholder:text-neutral-500 disabled:cursor-not-allowed"
+          className="flex-1 bg-transparent outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed"
           value={pendingDataPoint}
           onChange={handleInputChange}
           onKeyDown={(e) => {

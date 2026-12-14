@@ -308,12 +308,12 @@ const DateTimeInput = (
       />
       <div className="me-3">
         {inputValue ? (
-          <CircleCheck className="size-4 text-green-500" />
+          <CircleCheck className="size-4 text-success" />
         ) : (
           <TooltipProvider>
             <Tooltip>
               <TooltipTrigger className="flex justify-center items-center">
-                <CircleExclamationPoint className={cn('size-4', !areAllSegmentsEmpty && 'text-red-500')} />
+                <CircleExclamationPoint className={cn('size-4', !areAllSegmentsEmpty && 'text-destructive')} />
               </TooltipTrigger>
               <TooltipContent>
                 <p>

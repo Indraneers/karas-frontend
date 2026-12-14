@@ -1,29 +1,19 @@
-import { Badge } from "@/components/ui/badge";
 import { StatusEnum } from "../types/sale";
 import { cn } from "@/lib/utils";
-import { Check, Clock4 } from "lucide-react";
 
-export function StatusBadge({ status, className }: { status: StatusEnum, className?: string }) {
+/** Square 5px tag, no dot, no icon (design language: "too ai" otherwise). */
+export function StatusBadge({ status, owes, className }: { status: StatusEnum; owes?: string; className?: string }) {
+  const held = status === StatusEnum.HOLD;
   return (
-    <>
-      {status === "PAID" && (
-        <Badge className={cn(
-          "bg-emerald-600 text-white border-transparent rounded-md font-medium text-[11px] gap-1 px-2 py-0.5",
-          className
-        )}>
-          <Check className="size-3" strokeWidth={2.5} />
-          Paid
-        </Badge>
+    <span
+      className={cn(
+        "inline-flex h-6 items-center rounded-[5px] px-2 text-xs font-medium whitespace-nowrap",
+        held ? "bg-[#FBEFD6] text-[#8A5A00]" : "bg-[#E3F1E6] text-[#1F6B3A]",
+        held && owes && "bg-[#FBE4DF] text-destructive",
+        className
       )}
-      {status === "HOLD" && (
-        <Badge className={cn(
-          "bg-amber-500 text-white border-transparent rounded-md font-medium text-[11px] gap-1 px-2 py-0.5",
-          className
-        )}>
-          <Clock4 className="size-3" strokeWidth={2.5} />
-          Hold
-        </Badge>
-      )}
-    </>
+    >
+      {held ? (owes ? `Owes ${owes}` : "Held") : "Paid"}
+    </span>
   );
 }

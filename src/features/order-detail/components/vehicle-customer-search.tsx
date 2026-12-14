@@ -218,7 +218,7 @@ export function CustomerSearchItem({
         className
       )}
     >
-      <div className="flex items-center justify-center w-9 h-9 rounded-md bg-rose-100/70 text-rose-700 shrink-0">
+      <div className="flex items-center justify-center w-9 h-9 rounded-md bg-danger-soft text-destructive shrink-0">
         <User className="size-[18px]" strokeWidth={1.8} />
       </div>
       <div className="flex flex-col min-w-0">

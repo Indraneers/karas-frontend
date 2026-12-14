@@ -2,5 +2,5 @@ import { convertRawCurrencyToDisplayCurrency } from "@/features/currency/utils/c
 
 // assume we want xxxx to xx.xx
 export function Currency({ amount } : { amount: number }) {
-  return <>$ {convertRawCurrencyToDisplayCurrency(amount)}</>;
+  return <>{amount < 0 ? "−" : ""}${convertRawCurrencyToDisplayCurrency(Math.abs(amount))}</>;
 }

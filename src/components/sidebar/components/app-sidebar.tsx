@@ -1,125 +1,88 @@
-import { Logo } from "@/components/logo";
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
-  SidebarGroup,
-  SidebarGroupContent,
-  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuItem,
-  SidebarMenuSub
+  SidebarTrigger,
 } from "@/components/ui/sidebar";
-import { UserProfile } from "@/features/auth/components/user-profile";
-import { LogoutBtn } from "@/features/auth/components/logout-btn";
-
-import { sidebarUserList, sidebarAdminList } from "../data/sidebar-nav-list";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { useAuth } from "react-oidc-context";
+import { LogOut } from "lucide-react";
+import { sidebarGroups, newSaleItem } from "../data/sidebar-nav-list";
 import { SidebarMenuBtnWrapper } from "./sidebar-menu-btn-wrapper";
-import { SidebarSubmenuItemBtnWrapper } from "./sidebar-submenu-btn";
 import { getAppMode } from "@/features/app-config/utils/app-mode";
 
+/**
+ * Desktop sidebar that recedes: it sits on the page ground, the content lives
+ * in an inset white panel. Open/closed is remembered (cookie, read on load)
+ * and ⌘B / Ctrl+B toggles it. Tablets get the floating tab bar instead.
+ */
 export function AppSidebar() {
   const mode = getAppMode();
-  const visibleUserList = sidebarUserList.filter(
-    (item) => !item.hideInMode?.includes(mode)
-  );
-  const visibleAdminList = sidebarAdminList.filter(
-    (item) => !item.hideInMode?.includes(mode)
-  );
+  const auth = useAuth();
+  const user = auth.user?.profile;
+  const name = (user?.name ?? user?.preferred_username ?? "").toString();
+  const initials = name
+    .split(/\s+/)
+    .map((p) => p[0])
+    .filter(Boolean)
+    .slice(0, 2)
+    .join("")
+    .toUpperCase() || "?";
 
   return (
     <Sidebar collapsible="icon" variant="inset">
-      <SidebarHeader>
-        <Logo  />
+      <SidebarHeader className="px-2 pt-3 pb-2">
+        <div className="flex items-center gap-2 px-1 group-data-[collapsible=icon]:flex-col">
+          <img src="/logo.png" alt="Grantt" className="h-6 w-auto shrink-0 object-contain" />
+          <span className="truncate text-sm font-semibold group-data-[collapsible=icon]:hidden">Grantt</span>
+          <SidebarTrigger className="ml-auto size-7 text-sidebar-foreground/60 group-data-[collapsible=icon]:ml-0" />
+        </div>
       </SidebarHeader>
-      <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupLabel className="text-muted-foreground/80 uppercase tracking-[0.12em] text-[10px] font-medium">
-            Workspace
-          </SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {visibleUserList.map((item) => (
+
+      <SidebarContent className="gap-5 px-2 pt-1">
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuBtnWrapper Icon={newSaleItem.icon} url={newSaleItem.url} hint="N">
+              {newSaleItem.title}
+            </SidebarMenuBtnWrapper>
+          </SidebarMenuItem>
+        </SidebarMenu>
+        {sidebarGroups.map((group, gi) => {
+          const items = group.filter((i) => !i.hideInMode?.includes(mode));
+          if (!items.length) return null;
+          return (
+            <SidebarMenu key={gi} className="gap-0.5">
+              {items.map((item) => (
                 <SidebarMenuItem key={item.title}>
-                  <SidebarMenuBtnWrapper
-                    Icon={item.icon}
-                    url={item.url}
-                    childRoutes={item.childRoutes}
-                  >
+                  <SidebarMenuBtnWrapper Icon={item.icon} url={item.url} childRoutes={item.childRoutes}>
                     {item.title}
                   </SidebarMenuBtnWrapper>
                 </SidebarMenuItem>
               ))}
             </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-        <SidebarGroup>
-          <SidebarGroupLabel className="text-muted-foreground/80 uppercase tracking-[0.12em] text-[10px] font-medium">
-            Admin Section
-          </SidebarGroupLabel>
-          <SidebarContent>
-            <SidebarMenu>
-              {visibleAdminList.map((item) => {
-                if (item.children) {
-                  return (
-                    <Collapsible key={item.title} className="group/collapsible">
-                      <SidebarMenuItem>
-                        <CollapsibleTrigger className="w-full">
-                          <SidebarMenuBtnWrapper
-                            Icon={item.icon}
-                            childRoutes={item.childRoutes}
-                            isCollapsible
-                          >
-                            {item.title}
-                          </SidebarMenuBtnWrapper>
-                        </CollapsibleTrigger>
-                        <CollapsibleContent className="mt-2">
-                          <SidebarMenuSub>
-                            {
-                              item.children.map(r => (
-                                <SidebarSubmenuItemBtnWrapper
-                                  Icon={r.icon}
-                                  childRoutes={r.childRoutes}
-                                  url={r.url}
-                                  key={r.title}
-                                >
-                                  {r.title}
-                                </SidebarSubmenuItemBtnWrapper>
-                              ))
-                            }
-                          </SidebarMenuSub>
-                        </CollapsibleContent>
-                      </SidebarMenuItem>
-                    </Collapsible>
-                  );
-                }
-                else {
-                  return (
-                    <SidebarMenuItem key={item.title}>
-                      <SidebarMenuBtnWrapper
-                        Icon={item.icon}
-                        url={item.url}
-                        childRoutes={item.childRoutes}
-                      >
-                        {item.title}
-                      </SidebarMenuBtnWrapper>
-                    </SidebarMenuItem>
-                  );
-                }
-              })
-              }
-            </SidebarMenu>
-          </SidebarContent>
-        </SidebarGroup>
+          );
+        })}
       </SidebarContent>
-      <SidebarFooter className="border-t border-sidebar-border/60">
+
+      <SidebarFooter className="px-3 pb-3">
         <div className="flex items-center gap-2 group-data-[collapsible=icon]:justify-center">
-          <div className="min-w-0 flex-1 group-data-[collapsible=icon]:hidden">
-            <UserProfile />
-          </div>
-          <LogoutBtn />
+          <span className="grid size-[22px] shrink-0 place-items-center rounded-full bg-foreground text-[10px] font-semibold text-background">
+            {initials}
+          </span>
+          <span className="truncate text-sm text-sidebar-foreground group-data-[collapsible=icon]:hidden">
+            {name}
+          </span>
+          <button
+            type="button"
+            onClick={() => void auth.signoutRedirect()}
+            className="ml-auto grid size-7 place-items-center rounded-md text-sidebar-foreground/60 hover:bg-sidebar-accent hover:text-foreground group-data-[collapsible=icon]:hidden"
+            aria-label="Sign out"
+            title="Sign out"
+          >
+            <LogOut className="size-4" strokeWidth={1.8} />
+          </button>
         </div>
       </SidebarFooter>
     </Sidebar>

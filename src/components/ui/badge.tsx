@@ -19,16 +19,16 @@ const badgeVariants = cva(
         "info-primary":
           "bg-primary/10 border-primary/30 rounded-full text-primary/70",
         "info-green":
-          "bg-emerald-100 border-emerald-300 rounded-full text-emerald-700",
+          "bg-success-soft border-success rounded-full text-success",
         "info-dark-green":
-          "bg-green-100 border-green-700 rounded-full text-green-800",
+          "bg-success-soft border-success rounded-full text-success",
         "info-amber-dark":
-          "bg-amber-100 border-amber-700 rounded-full text-amber-800",
+          "bg-warning-soft border-warning rounded-full text-warning",
         "info-amber":
-          "bg-amber-100 border-amber-300 rounded-full text-amber-700",
+          "bg-warning-soft border-warning rounded-full text-warning",
         "info-orange":
-          "bg-orange-100 border-orange-300 rounded-full text-orange-700",
-        "info-blue": "bg-blue-100 border-blue-300 rounded-full text-blue-700",
+          "bg-warning-soft border-warning rounded-full text-warning",
+        "info-blue": "bg-muted border-foreground rounded-full text-foreground",
       },
     },
     defaultVariants: { variant: "default" },

@@ -77,8 +77,8 @@ export function RestockUnitDeltas({ restockItems }: { restockItems: RestockItem[
             </span>
             <span className={cn([
               "font-semibold tabular-nums whitespace-nowrap",
-              d.rawDelta > 0 && 'text-green-500',
-              d.rawDelta < 0 && 'text-red-500'
+              d.rawDelta > 0 && 'text-success',
+              d.rawDelta < 0 && 'text-destructive'
             ])}>
               {formatDelta(d)}
             </span>

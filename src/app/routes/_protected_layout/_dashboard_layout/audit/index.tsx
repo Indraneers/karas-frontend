@@ -2,7 +2,6 @@ import { DataTablePagination } from "@/components/data-table-pagination";
 import { Section } from "@/components/section";
 import { SectionContent } from "@/components/section-content";
 import { SectionHeader } from "@/components/section-header";
-import { Card, CardContent } from "@/components/ui/card";
 import {
   Select,
   SelectContent,
@@ -108,8 +107,7 @@ export function AuditPage() {
             </SelectContent>
           </Select>
         </div>
-        <Card className="mt-4">
-          <CardContent className="mt-4">
+        <div className="mt-4 -mx-1">
             <DataTablePagination
               columns={columns}
               data={auditService ? data?.content || [] : []}
@@ -119,8 +117,7 @@ export function AuditPage() {
               onRowSelectionChange={setRowSelection}
               onRowClick={(audit) => navigate({ to: "/audit/" + audit.id })}
             />
-          </CardContent>
-        </Card>
+          </div>
       </SectionContent>
     </Section>
   );

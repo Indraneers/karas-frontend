@@ -63,15 +63,21 @@ export function DataTablePagination<TData extends RowData>({
     [isLoading, data],
   );
 
+  // Row checkboxes were never wired to a bulk action: drop the column everywhere.
+  const visibleColumns = useMemo(
+    () => columns.filter((c) => c.id !== "select"),
+    [columns],
+  );
+
   const tableColumns = useMemo(
     () =>
       isLoading
-        ? columns.map((column) => ({
+        ? visibleColumns.map((column) => ({
             ...column,
             cell: () => <Skeleton className="h-6" />,
           }))
-        : columns,
-    [isLoading, columns],
+        : visibleColumns,
+    [isLoading, visibleColumns],
   );
 
   const table = useTable({
@@ -95,27 +101,18 @@ export function DataTablePagination<TData extends RowData>({
     getRowId: (row) => (row as { id: string }).id,
   });
 
-  // Calculate total selected rows across all pages
-  const totalSelectedRows = Object.keys(rowSelection).filter(
-    (id) => rowSelection[id],
-  ).length;
-
   return (
     <div className={cn(["grid grid-rows-[1fr_auto] w-full overflow-auto"])}>
-      <div className="grid grid-cols-1 pb-2 rounded-lg overflow-auto">
+      <div className="grid grid-cols-1 pb-2 overflow-auto">
         <Table className="relative">
-          <TableHeader className="bg-muted border-b-0">
+          <TableHeader className="bg-card">
             {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow className="rounded-md h-6" key={headerGroup.id}>
+              <TableRow className="hover:bg-transparent border-b" key={headerGroup.id}>
                 {headerGroup.headers.map((header) => {
                   return (
                     <TableHead
                       className={cn([
-                        "last:pr-4 first:pl-4 font-semibold text-foreground whitespace-nowrap",
-                        headerGroup.headers[0].id === header.id &&
-                          "rounded-l-md",
-                        headerGroup.headers[headerGroup.headers.length - 1]
-                          .id === header.id && "rounded-r-md",
+                        "h-10 last:pr-4 first:pl-4 text-[13px] font-medium text-muted-foreground whitespace-nowrap",
                       ])}
                       colSpan={header.colSpan}
                       style={{
@@ -136,9 +133,6 @@ export function DataTablePagination<TData extends RowData>({
               </TableRow>
             ))}
           </TableHeader>
-          <tr>
-            <td></td>
-          </tr>
           <TableBody>
             {table.getRowModel().rows?.length ? (
               table.getRowModel().rows.map((row) => (
@@ -149,7 +143,7 @@ export function DataTablePagination<TData extends RowData>({
                         <TableRow
                           className={cn([
                             onRowClick && "cursor-pointer",
-                            "cursor-pointer hover:bg-muted/60",
+                            "cursor-pointer hover:bg-background",
                           ])}
                           onClick={() =>
                             onRowClick && !isLoading && onRowClick(row.original)
@@ -159,7 +153,7 @@ export function DataTablePagination<TData extends RowData>({
                         >
                           {row.getVisibleCells().map((cell) => (
                             <TableCell
-                              className="p-2 last:pr-4 first:pl-4 whitespace-nowrap"
+                              className="h-14 px-2 last:pr-4 first:pl-4 whitespace-nowrap"
                               style={{
                                 width:
                                   cell.column.getSize() !== 0
@@ -206,7 +200,7 @@ export function DataTablePagination<TData extends RowData>({
                     <TableRow
                       className={cn([
                         onRowClick && "cursor-pointer",
-                        "hover:bg-accent/10 cursor-pointer",
+                        "hover:bg-background cursor-pointer",
                       ])}
                       onClick={() =>
                         onRowClick && !isLoading && onRowClick(row.original)
@@ -216,7 +210,7 @@ export function DataTablePagination<TData extends RowData>({
                     >
                       {row.getVisibleCells().map((cell) => (
                         <TableCell
-                          className="last:pr-4 first:pl-4 whitespace-nowrap"
+                          className="h-14 px-2 last:pr-4 first:pl-4 whitespace-nowrap"
                           style={{
                             width:
                               cell.column.getSize() !== 0
@@ -254,8 +248,8 @@ export function DataTablePagination<TData extends RowData>({
       </div>
 
       <div className="flex justify-end items-center pt-4">
-        <div className="flex-1 text-muted-foreground text-sm">
-          {totalSelectedRows} of {paginationDetail.rowCount} row(s) selected.
+        <div className="flex-1 text-muted-foreground text-sm tabular-nums">
+          {paginationDetail.rowCount.toLocaleString()} total
         </div>
         <div className="flex items-center space-x-2">
           <span className="mr-4 text-muted-foreground text-sm">
@@ -385,7 +379,7 @@ export function DataTableAutoPagination<TData extends RowData>({
                         >
                           {row.getVisibleCells().map((cell) => (
                             <TableCell
-                              className="last:pr-4 first:pl-4 whitespace-nowrap"
+                              className="h-14 px-2 last:pr-4 first:pl-4 whitespace-nowrap"
                               style={{
                                 width:
                                   cell.column.getSize() !== 0
@@ -439,7 +433,7 @@ export function DataTableAutoPagination<TData extends RowData>({
                     >
                       {row.getVisibleCells().map((cell) => (
                         <TableCell
-                          className="last:pr-4 first:pl-4 whitespace-nowrap"
+                          className="h-14 px-2 last:pr-4 first:pl-4 whitespace-nowrap"
                           style={{
                             width:
                               cell.column.getSize() !== 0

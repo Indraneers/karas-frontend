@@ -199,7 +199,7 @@ export function ImageCropperFormField({
                       <div className="group absolute inset-0 flex justify-center items-center rounded-xl transition-all duration-300">
                         <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 rounded-xl transition-colors" />
                         <div className="z-10 relative bg-white opacity-0 group-hover:opacity-100 shadow-xl p-3 rounded-full scale-90 group-hover:scale-100 transition-all duration-200">
-                          <CropIcon className="w-5 h-5 text-slate-700" />
+                          <CropIcon className="w-5 h-5 text-muted-foreground" />
                         </div>
                       </div>
                     )}

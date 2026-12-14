@@ -109,7 +109,7 @@ export function VehicleSheet({ vehicle, open, onOpenChange }: VehicleSheetProps)
               size="sm"
               onClick={handleEdit}
               disabled={!vehicle.id}
-              className="bg-blue-600 hover:bg-blue-500 text-white"
+              className="bg-primary hover:bg-primary text-white"
             >
               <Edit className="size-4" /> Edit
             </Button>

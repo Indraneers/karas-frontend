@@ -9,7 +9,6 @@ import { VehicleTable } from "@/features/vehicle/components/vehicle-table";
 import { VehicleSearch } from "@/features/vehicle/components/vehicle-search";
 import { createFileRoute } from "@tanstack/react-router";
 import { useSearchPagination } from "@/hooks/use-search-pagination";
-import { Card, CardContent } from "@/components/ui/card";
 
 interface VehicleParams {
   page?: number;
@@ -44,15 +43,13 @@ function VehiclePage() {
         </div>
         {(isLoading || !data) && <PageLoading />}
         {!isLoading && data && (
-          <Card className="mt-4">
-            <CardContent className="mt-4">
+          <div className="mt-4 -mx-1">
               <VehicleTable
                 paginationDetail={paginationDetail}
                 data={data.content}
                 className="mt-4"
               />
-            </CardContent>
-          </Card>
+            </div>
         )}
       </SectionContent>
     </Section>
