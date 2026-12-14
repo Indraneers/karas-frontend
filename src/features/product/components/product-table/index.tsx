@@ -6,7 +6,8 @@ import { PaginationDetail } from "@/types/pagination";
 import { useState } from "react";
 import { ContextOption } from "@/types/context-options";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
-import { Edit } from "lucide-react";
+import { SquarePen } from "lucide-react";
+import { RowSelectionState } from "@tanstack/react-table";
 import { deleteProduct } from "../../api/product";
 import { DeleteWithConfirmation } from "@/components/delete-with-confirmation";
 import { ProductFormSheet } from "../product-form-sheet";
@@ -24,7 +25,7 @@ export function ProductTable({
   products,
   paginationDetail,
 }: ProductTablePage) {
-  const [rowSelection, setRowSelection] = useState<Record<string, boolean>>({});
+  const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
   const [editProduct, setEditProduct] = useState<Product | null>(null);
   const queryClient = useQueryClient();
   const mutation = useMutation({
@@ -40,7 +41,7 @@ export function ProductTable({
       },
       content: (
         <>
-          <Edit /> Edit Product
+          <SquarePen /> Edit Product
         </>
       ),
     },

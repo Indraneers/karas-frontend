@@ -6,7 +6,7 @@ import { PageLoading } from "@/components/page-loading";
 import { DataTableAutoPagination } from "@/components/data-table-pagination";
 import { ContextOption } from "@/types/context-options";
 import { useNavigate } from "@tanstack/react-router";
-import { Edit } from "lucide-react";
+import { SquarePen } from "lucide-react";
 import { Service } from "../../types/service";
 import { DeleteWithConfirmation } from "@/components/delete-with-confirmation";
 
@@ -33,7 +33,7 @@ export function ServiceTable({ className }: { className?: string }) {
       },
       content: (
         <>
-          <Edit /> Edit Service
+          <SquarePen /> Edit Service
         </>
       ),
     },

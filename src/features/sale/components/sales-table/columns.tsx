@@ -1,4 +1,4 @@
-import { ColumnDef } from "@tanstack/react-table";
+import { AppColumnDef } from "@/lib/table";
 import { Sale } from "../../types/sale";
 import { format } from 'date-fns';
 import { Checkbox } from "@/components/ui/checkbox";
@@ -10,7 +10,7 @@ import { deleteSale } from "../../api/sale";
 import { Currency } from "@/components/currency";
 import { PaymentTypeBadge } from "../payment-type-badge";
 
-export const columns: ColumnDef<Sale>[] = [
+export const columns: AppColumnDef<Sale>[] = [
   {
     id: 'select',
     header: ({ table }) => (
@@ -30,7 +30,6 @@ export const columns: ColumnDef<Sale>[] = [
         aria-label="Select row"
       />
     ),
-    enableSorting: false,
     enableHiding: false
   },
   {

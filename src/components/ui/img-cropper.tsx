@@ -7,7 +7,7 @@ import ReactCrop, {
   type Crop,
   type PixelCrop,
 } from "react-image-crop";
-import { CropIcon, Trash2Icon, ImageIcon } from "lucide-react";
+import { CropIcon, TrashIcon, ImageIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -246,7 +246,7 @@ export function ImageCropperFormField({
                           }
                         }}
                       >
-                        <Trash2Icon className="mr-1.5 size-4" />
+                        <TrashIcon className="mr-1.5 size-4" />
                         Remove
                       </Button>
                     </DialogClose>

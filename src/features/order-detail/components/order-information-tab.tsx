@@ -25,7 +25,7 @@ export function OrderInformationTab() {
 
 import { cn } from "@/lib/utils";
 import { TypographyH3 } from "@/components/ui/typography/h3";
-import { Edit, Phone, RotateCcw, SquarePlus } from "lucide-react";
+import { SquarePen, Phone, RotateCcw, SquarePlus } from "lucide-react";
 import { CustomerDto } from "@/features/customer/types/customer.dto";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -127,7 +127,7 @@ function CustomerInformation({
           <Sheet open={openEdit} onOpenChange={setOpenEdit}>
             <SheetTrigger asChild>
               <Button disabled={!customer.id} variant="ghost" size="icon">
-                <Edit />
+                <SquarePen />
               </Button>
             </SheetTrigger>
             <SheetContent>
@@ -283,7 +283,7 @@ export function VehicleInformation({
           <Sheet open={openEdit} onOpenChange={setOpenEdit}>
             <SheetTrigger asChild>
               <Button disabled={!vehicle.id} variant="ghost" size="icon">
-                <Edit />
+                <SquarePen />
               </Button>
             </SheetTrigger>
             <SheetContent>

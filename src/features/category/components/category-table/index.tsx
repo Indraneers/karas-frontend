@@ -5,7 +5,7 @@ import { DataTableAutoPagination } from "@/components/data-table-pagination";
 import { ContextOption } from "@/types/context-options";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { useState } from "react";
-import { Edit } from "lucide-react";
+import { SquarePen } from "lucide-react";
 import { deleteCategory } from "../../api/category";
 import { DeleteWithConfirmation } from "@/components/delete-with-confirmation";
 import { CategoryFormSheet } from "../category-form-sheet";
@@ -37,7 +37,7 @@ export function CategoryTable({
       },
       content: (
         <>
-          <Edit /> Edit Category
+          <SquarePen /> Edit Category
         </>
       ),
     },

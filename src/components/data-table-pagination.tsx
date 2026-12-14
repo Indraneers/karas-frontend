@@ -1,12 +1,13 @@
 "use client";
 
 import {
-  ColumnDef,
   flexRender,
-  getCoreRowModel,
-  getPaginationRowModel,
-  useReactTable,
+  useTable,
+  RowData,
+  OnChangeFn,
+  RowSelectionState,
 } from "@tanstack/react-table";
+import { AppColumnDef, appTableFeatures } from "@/lib/table";
 
 import {
   Table,
@@ -33,22 +34,20 @@ import {
   ContextMenuTrigger,
 } from "./ui/context-menu";
 
-interface DataTablePaginationProps<TData, TValue> {
-  columns: ColumnDef<TData, TValue>[];
+interface DataTablePaginationProps<TData extends RowData> {
+  columns: AppColumnDef<TData>[];
   data: TData[];
   onRowClick?: (data: TData) => void;
   isLoading?: boolean;
   paginationDetail: PaginationDetail;
-  rowSelection: Record<string, boolean>;
-  onRowSelectionChange: React.Dispatch<
-    React.SetStateAction<Record<string, boolean>>
-  >;
+  rowSelection: RowSelectionState;
+  onRowSelectionChange: OnChangeFn<RowSelectionState>;
   contextLabel?: string;
   contextOptions?: ContextOption<TData>[];
   showOutlineStyle?: boolean;
 }
 
-export function DataTablePagination<TData, TValue>({
+export function DataTablePagination<TData extends RowData>({
   columns,
   data,
   onRowClick,
@@ -58,7 +57,7 @@ export function DataTablePagination<TData, TValue>({
   onRowSelectionChange,
   contextLabel = "Actions",
   contextOptions,
-}: DataTablePaginationProps<TData, TValue>) {
+}: DataTablePaginationProps<TData>) {
   const tableData = useMemo(
     () => (isLoading ? Array(10).fill({}) : data),
     [isLoading, data],
@@ -75,10 +74,10 @@ export function DataTablePagination<TData, TValue>({
     [isLoading, columns],
   );
 
-  const table = useReactTable({
-    columns: tableColumns as ColumnDef<TData, TValue>[],
+  const table = useTable({
+    columns: tableColumns as AppColumnDef<TData>[],
     data: tableData as TData[],
-    getCoreRowModel: getCoreRowModel(),
+    features: appTableFeatures,
     manualPagination: true,
     pageCount: paginationDetail.pageCount,
     state: {
@@ -285,8 +284,8 @@ export function DataTablePagination<TData, TValue>({
   );
 }
 
-interface DataTableAutoPaginationProps<TData, TValue> {
-  columns: ColumnDef<TData, TValue>[];
+interface DataTableAutoPaginationProps<TData extends RowData> {
+  columns: AppColumnDef<TData>[];
   data: TData[];
   onRowClick?: (data: TData) => void;
   isLoading?: boolean;
@@ -294,14 +293,14 @@ interface DataTableAutoPaginationProps<TData, TValue> {
   contextOptions?: ContextOption<TData>[];
 }
 
-export function DataTableAutoPagination<TData, TValue>({
+export function DataTableAutoPagination<TData extends RowData>({
   columns,
   data,
   onRowClick,
   isLoading,
   contextLabel = "Actions",
   contextOptions,
-}: DataTableAutoPaginationProps<TData, TValue>) {
+}: DataTableAutoPaginationProps<TData>) {
   const tableData = useMemo(
     () => (isLoading ? Array(10).fill({}) : data),
     [isLoading, data],
@@ -318,11 +317,10 @@ export function DataTableAutoPagination<TData, TValue>({
     [isLoading, columns],
   );
 
-  const table = useReactTable({
-    columns: tableColumns as ColumnDef<TData, TValue>[],
+  const table = useTable({
+    columns: tableColumns as AppColumnDef<TData>[],
     data: tableData as TData[],
-    getCoreRowModel: getCoreRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
+    features: appTableFeatures,
     defaultColumn: {
       minSize: 0,
       size: 10,

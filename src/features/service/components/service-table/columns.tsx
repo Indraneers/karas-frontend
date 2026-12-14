@@ -1,11 +1,11 @@
-import { ColumnDef } from "@tanstack/react-table";
+import { AppColumnDef } from "@/lib/table";
 import { Service } from "../../types/service";
 import { Checkbox } from '@/components/ui/checkbox';
 import { ServiceActions } from "../service-actions";
 import { deleteAutoService } from "../../api/auto-services";
 import { Currency } from "@/components/currency";
 
-export const columns: ColumnDef<Service>[] = [
+export const columns: AppColumnDef<Service>[] = [
   {
     id: 'select',
     header: ({ table }) => (
@@ -25,7 +25,6 @@ export const columns: ColumnDef<Service>[] = [
         aria-label="Select row"
       />
     ),
-    enableSorting: false,
     enableHiding: false
   },
   {

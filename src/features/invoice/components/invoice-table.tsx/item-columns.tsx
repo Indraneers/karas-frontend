@@ -1,11 +1,11 @@
-import { ColumnDef } from "@tanstack/react-table";
+import { AppColumnDef } from "@/lib/table";
 import { Currency } from "@/components/currency";
 import { calculateUnitItemTotalCost } from "@/features/sale/utils/sale";
 import { Item } from "@/features/sale/types/item";
 import { ProductIdentifier } from "@/features/product/components/product-identifier";
 import { ItemQuantity } from "@/components/item-quantity";
 
-export const itemColumns: ColumnDef<Item>[] = [
+export const itemColumns: AppColumnDef<Item>[] = [
   {
     id: 'no',
     header: () => <div>ល.រ<br></br>N.O</div>,

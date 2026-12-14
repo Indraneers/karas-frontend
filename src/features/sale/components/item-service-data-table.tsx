@@ -1,10 +1,9 @@
  
 import {
-  ColumnDef,
   flexRender,
-  getCoreRowModel,
-  useReactTable
+  useTable
 } from "@tanstack/react-table";
+import { AppColumnDef, appTableFeatures } from "@/lib/table";
  
 import {
   Table,
@@ -23,8 +22,8 @@ import { MaintenanceService } from "@/features/maintenance/types/maintenance-ser
 import { cn } from "@/lib/utils";
  
 interface ItemServiceDataTableProps {
-  itemColumns: ColumnDef<Item>[];
-  serviceColumns: ColumnDef<MaintenanceService>[];
+  itemColumns: AppColumnDef<Item>[];
+  serviceColumns: AppColumnDef<MaintenanceService>[];
   sale: Sale;
 }
  
@@ -40,16 +39,16 @@ export function ItemServiceDataTable({
   // const serviceItems = data.filter((i) => i.type === 'service');
   const subTotal = getSubtotal({ items, maintenanceServices: services });
 
-  const itemTable = useReactTable({
+  const itemTable = useTable({
     data: items,
     columns: itemColumns,
-    getCoreRowModel: getCoreRowModel()
+    features: appTableFeatures,
   });
 
-  const serviceTable = useReactTable({
+  const serviceTable = useTable({
     data: services,
     columns: serviceColumns,
-    getCoreRowModel: getCoreRowModel()
+    features: appTableFeatures,
   });
  
   return (

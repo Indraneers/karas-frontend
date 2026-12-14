@@ -54,7 +54,7 @@ export function DatePickerWithRange({
         </PopoverTrigger>
         <PopoverContent className="p-0 w-auto" align="start">
           <Calendar
-            initialFocus
+            autoFocus
             mode="range"
             defaultMonth={dateRange?.from}
             selected={dateRange}

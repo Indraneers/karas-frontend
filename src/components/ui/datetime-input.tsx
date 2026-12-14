@@ -3,7 +3,7 @@ import * as React from 'react';
 import { cn } from '@/lib/utils';
 import { format, parse, isValid, getYear } from 'date-fns';
 import { useRef, useState, useMemo, useEffect, useLayoutEffect, useCallback, MutableRefObject, RefObject } from 'react';
-import { CalendarIcon, CircleAlert, CircleCheck } from 'lucide-react';
+import { CalendarIcon, CircleExclamationPoint, CircleCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useFormContext } from 'react-hook-form';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -313,7 +313,7 @@ const DateTimeInput = (
           <TooltipProvider>
             <Tooltip>
               <TooltipTrigger className="flex justify-center items-center">
-                <CircleAlert className={cn('size-4', !areAllSegmentsEmpty && 'text-red-500')} />
+                <CircleExclamationPoint className={cn('size-4', !areAllSegmentsEmpty && 'text-red-500')} />
               </TooltipTrigger>
               <TooltipContent>
                 <p>

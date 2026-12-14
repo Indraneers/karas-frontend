@@ -1,6 +1,6 @@
 import { DropdownAction } from "@/components/dropdown-action";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
-import { Edit } from "lucide-react";
+import { SquarePen } from "lucide-react";
 import { useState } from "react";
 import { ProductResponseDto } from "../types/product.dto";
 import { Product } from "../types/product";
@@ -29,7 +29,7 @@ export function ProductActions({ value, handleDelete }: ProductActionsProps) {
       },
       content: (
         <>
-          <Edit /> Edit Product
+          <SquarePen /> Edit Product
         </>
       ),
     },

@@ -7,8 +7,9 @@ import { useState } from "react";
 import { ContextOption } from "@/types/context-options";
 import { deleteUnit } from "../../api/unit";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
-import { Edit } from "lucide-react";
+import { SquarePen } from "lucide-react";
 import { DeleteWithConfirmation } from "@/components/delete-with-confirmation";
+import { RowSelectionState } from "@tanstack/react-table";
 import { UnitFormSheet } from "../unit-form-sheet";
 
 interface UnitTablePage {
@@ -24,7 +25,7 @@ export function UnitTable({
   units,
   paginationDetail,
 }: UnitTablePage) {
-  const [rowSelection, setRowSelection] = useState<Record<string, boolean>>({});
+  const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
   const [editUnit, setEditUnit] = useState<Unit | null>(null);
   const queryClient = useQueryClient();
   const mutation = useMutation({
@@ -40,7 +41,7 @@ export function UnitTable({
       },
       content: (
         <>
-          <Edit /> Edit Unit
+          <SquarePen /> Edit Unit
         </>
       ),
     },

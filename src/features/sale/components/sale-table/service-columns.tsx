@@ -1,10 +1,10 @@
-import { ColumnDef } from "@tanstack/react-table";
+import { AppColumnDef } from "@/lib/table";
 import { Badge } from "@/components/ui/badge";
 import { Currency } from "@/components/currency";
 import { calculateServiceItemTotalCost } from "../../utils/sale";
 import { MaintenanceService } from "@/features/maintenance/types/maintenance-service";
 
-export const serviceColumns: ColumnDef<MaintenanceService>[] = [
+export const serviceColumns: AppColumnDef<MaintenanceService>[] = [
   {
     accessorKey: 'id',
     header: () => <div className="font-semibold"> Item ID</div>,

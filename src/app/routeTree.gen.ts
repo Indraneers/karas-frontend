@@ -12,40 +12,40 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as Protected_layoutRouteImport } from './routes/_protected_layout'
 import { Route as Protected_layoutDashboard_layoutRouteImport } from './routes/_protected_layout/_dashboard_layout'
 import { Route as Protected_layoutDashboard_layoutIndexRouteImport } from './routes/_protected_layout/_dashboard_layout/index'
-import { Route as Protected_layoutInvoiceSaleIdRouteImport } from './routes/_protected_layout/invoice/$saleId'
 import { Route as Protected_layoutDashboard_layoutPosRouteImport } from './routes/_protected_layout/_dashboard_layout/pos'
-import { Route as Protected_layoutDashboard_layoutVehiclesIndexRouteImport } from './routes/_protected_layout/_dashboard_layout/vehicles/index'
-import { Route as Protected_layoutDashboard_layoutServicesIndexRouteImport } from './routes/_protected_layout/_dashboard_layout/services/index'
-import { Route as Protected_layoutDashboard_layoutSalesIndexRouteImport } from './routes/_protected_layout/_dashboard_layout/sales/index'
-import { Route as Protected_layoutDashboard_layoutMaintenanceIndexRouteImport } from './routes/_protected_layout/_dashboard_layout/maintenance/index'
-import { Route as Protected_layoutDashboard_layoutInventoryIndexRouteImport } from './routes/_protected_layout/_dashboard_layout/inventory/index'
-import { Route as Protected_layoutDashboard_layoutCustomersIndexRouteImport } from './routes/_protected_layout/_dashboard_layout/customers/index'
+import { Route as Protected_layoutInvoiceSaleIdRouteImport } from './routes/_protected_layout/invoice/$saleId'
 import { Route as Protected_layoutDashboard_layoutAuditIndexRouteImport } from './routes/_protected_layout/_dashboard_layout/audit/index'
-import { Route as Protected_layoutDashboard_layoutVehiclesCreateRouteImport } from './routes/_protected_layout/_dashboard_layout/vehicles/create'
-import { Route as Protected_layoutDashboard_layoutSettingInvoiceRouteImport } from './routes/_protected_layout/_dashboard_layout/setting/invoice'
-import { Route as Protected_layoutDashboard_layoutServicesCreateRouteImport } from './routes/_protected_layout/_dashboard_layout/services/create'
-import { Route as Protected_layoutDashboard_layoutSalesSaleIdRouteImport } from './routes/_protected_layout/_dashboard_layout/sales/$saleId'
-import { Route as Protected_layoutDashboard_layoutInventoryInventory_layoutRouteImport } from './routes/_protected_layout/_dashboard_layout/inventory/_inventory_layout'
-import { Route as Protected_layoutDashboard_layoutCustomersCreateRouteImport } from './routes/_protected_layout/_dashboard_layout/customers/create'
-import { Route as Protected_layoutDashboard_layoutCustomersCustomerIdRouteImport } from './routes/_protected_layout/_dashboard_layout/customers/$customerId'
 import { Route as Protected_layoutDashboard_layoutAuditAuditIdRouteImport } from './routes/_protected_layout/_dashboard_layout/audit/$auditId'
-import { Route as Protected_layoutDashboard_layoutInventoryRestockIndexRouteImport } from './routes/_protected_layout/_dashboard_layout/inventory/restock/index'
-import { Route as Protected_layoutDashboard_layoutVehiclesEditVehicleIdRouteImport } from './routes/_protected_layout/_dashboard_layout/vehicles/edit/$vehicleId'
-import { Route as Protected_layoutDashboard_layoutServicesEditServiceIdRouteImport } from './routes/_protected_layout/_dashboard_layout/services/edit/$serviceId'
-import { Route as Protected_layoutDashboard_layoutSalesEditSaleIdRouteImport } from './routes/_protected_layout/_dashboard_layout/sales/edit/$saleId'
-import { Route as Protected_layoutDashboard_layoutInventoryUnitsCreateRouteImport } from './routes/_protected_layout/_dashboard_layout/inventory/units/create'
-import { Route as Protected_layoutDashboard_layoutInventorySubcategoriesCreateRouteImport } from './routes/_protected_layout/_dashboard_layout/inventory/subcategories/create'
-import { Route as Protected_layoutDashboard_layoutInventoryProductsCreateRouteImport } from './routes/_protected_layout/_dashboard_layout/inventory/products/create'
-import { Route as Protected_layoutDashboard_layoutInventoryCategoriesCreateRouteImport } from './routes/_protected_layout/_dashboard_layout/inventory/categories/create'
+import { Route as Protected_layoutDashboard_layoutCustomersIndexRouteImport } from './routes/_protected_layout/_dashboard_layout/customers/index'
+import { Route as Protected_layoutDashboard_layoutCustomersCustomerIdRouteImport } from './routes/_protected_layout/_dashboard_layout/customers/$customerId'
+import { Route as Protected_layoutDashboard_layoutCustomersCreateRouteImport } from './routes/_protected_layout/_dashboard_layout/customers/create'
+import { Route as Protected_layoutDashboard_layoutInventoryIndexRouteImport } from './routes/_protected_layout/_dashboard_layout/inventory/index'
+import { Route as Protected_layoutDashboard_layoutInventoryInventory_layoutRouteImport } from './routes/_protected_layout/_dashboard_layout/inventory/_inventory_layout'
+import { Route as Protected_layoutDashboard_layoutMaintenanceIndexRouteImport } from './routes/_protected_layout/_dashboard_layout/maintenance/index'
+import { Route as Protected_layoutDashboard_layoutSalesIndexRouteImport } from './routes/_protected_layout/_dashboard_layout/sales/index'
+import { Route as Protected_layoutDashboard_layoutSalesSaleIdRouteImport } from './routes/_protected_layout/_dashboard_layout/sales/$saleId'
+import { Route as Protected_layoutDashboard_layoutServicesIndexRouteImport } from './routes/_protected_layout/_dashboard_layout/services/index'
+import { Route as Protected_layoutDashboard_layoutServicesCreateRouteImport } from './routes/_protected_layout/_dashboard_layout/services/create'
+import { Route as Protected_layoutDashboard_layoutSettingInvoiceRouteImport } from './routes/_protected_layout/_dashboard_layout/setting/invoice'
+import { Route as Protected_layoutDashboard_layoutVehiclesIndexRouteImport } from './routes/_protected_layout/_dashboard_layout/vehicles/index'
+import { Route as Protected_layoutDashboard_layoutVehiclesCreateRouteImport } from './routes/_protected_layout/_dashboard_layout/vehicles/create'
 import { Route as Protected_layoutDashboard_layoutCustomersEditCustomerIdRouteImport } from './routes/_protected_layout/_dashboard_layout/customers/edit/$customerId'
-import { Route as Protected_layoutDashboard_layoutInventoryInventory_layoutUnitsIndexRouteImport } from './routes/_protected_layout/_dashboard_layout/inventory/_inventory_layout/units/index'
-import { Route as Protected_layoutDashboard_layoutInventoryInventory_layoutSubcategoriesIndexRouteImport } from './routes/_protected_layout/_dashboard_layout/inventory/_inventory_layout/subcategories/index'
-import { Route as Protected_layoutDashboard_layoutInventoryInventory_layoutProductsIndexRouteImport } from './routes/_protected_layout/_dashboard_layout/inventory/_inventory_layout/products/index'
+import { Route as Protected_layoutDashboard_layoutInventoryCategoriesCreateRouteImport } from './routes/_protected_layout/_dashboard_layout/inventory/categories/create'
+import { Route as Protected_layoutDashboard_layoutInventoryProductsCreateRouteImport } from './routes/_protected_layout/_dashboard_layout/inventory/products/create'
+import { Route as Protected_layoutDashboard_layoutInventoryRestockIndexRouteImport } from './routes/_protected_layout/_dashboard_layout/inventory/restock/index'
+import { Route as Protected_layoutDashboard_layoutInventorySubcategoriesCreateRouteImport } from './routes/_protected_layout/_dashboard_layout/inventory/subcategories/create'
+import { Route as Protected_layoutDashboard_layoutInventoryUnitsCreateRouteImport } from './routes/_protected_layout/_dashboard_layout/inventory/units/create'
+import { Route as Protected_layoutDashboard_layoutSalesEditSaleIdRouteImport } from './routes/_protected_layout/_dashboard_layout/sales/edit/$saleId'
+import { Route as Protected_layoutDashboard_layoutServicesEditServiceIdRouteImport } from './routes/_protected_layout/_dashboard_layout/services/edit/$serviceId'
+import { Route as Protected_layoutDashboard_layoutVehiclesEditVehicleIdRouteImport } from './routes/_protected_layout/_dashboard_layout/vehicles/edit/$vehicleId'
 import { Route as Protected_layoutDashboard_layoutInventoryInventory_layoutCategoriesIndexRouteImport } from './routes/_protected_layout/_dashboard_layout/inventory/_inventory_layout/categories/index'
-import { Route as Protected_layoutDashboard_layoutInventoryUnitsEditUnitIdRouteImport } from './routes/_protected_layout/_dashboard_layout/inventory/units/edit/$unitId'
-import { Route as Protected_layoutDashboard_layoutInventorySubcategoriesEditSubcategoryIdRouteImport } from './routes/_protected_layout/_dashboard_layout/inventory/subcategories/edit/$subcategoryId'
-import { Route as Protected_layoutDashboard_layoutInventoryProductsEditProductIdRouteImport } from './routes/_protected_layout/_dashboard_layout/inventory/products/edit/$productId'
+import { Route as Protected_layoutDashboard_layoutInventoryInventory_layoutProductsIndexRouteImport } from './routes/_protected_layout/_dashboard_layout/inventory/_inventory_layout/products/index'
+import { Route as Protected_layoutDashboard_layoutInventoryInventory_layoutSubcategoriesIndexRouteImport } from './routes/_protected_layout/_dashboard_layout/inventory/_inventory_layout/subcategories/index'
+import { Route as Protected_layoutDashboard_layoutInventoryInventory_layoutUnitsIndexRouteImport } from './routes/_protected_layout/_dashboard_layout/inventory/_inventory_layout/units/index'
 import { Route as Protected_layoutDashboard_layoutInventoryCategoriesEditCategoryIdRouteImport } from './routes/_protected_layout/_dashboard_layout/inventory/categories/edit/$categoryId'
+import { Route as Protected_layoutDashboard_layoutInventoryProductsEditProductIdRouteImport } from './routes/_protected_layout/_dashboard_layout/inventory/products/edit/$productId'
+import { Route as Protected_layoutDashboard_layoutInventorySubcategoriesEditSubcategoryIdRouteImport } from './routes/_protected_layout/_dashboard_layout/inventory/subcategories/edit/$subcategoryId'
+import { Route as Protected_layoutDashboard_layoutInventoryUnitsEditUnitIdRouteImport } from './routes/_protected_layout/_dashboard_layout/inventory/units/edit/$unitId'
 
 const Protected_layoutRoute = Protected_layoutRouteImport.update({
   id: '/_protected_layout',
@@ -62,100 +62,22 @@ const Protected_layoutDashboard_layoutIndexRoute =
     path: '/',
     getParentRoute: () => Protected_layoutDashboard_layoutRoute,
   } as any)
-const Protected_layoutInvoiceSaleIdRoute =
-  Protected_layoutInvoiceSaleIdRouteImport.update({
-    id: '/invoice/$saleId',
-    path: '/invoice/$saleId',
-    getParentRoute: () => Protected_layoutRoute,
-  } as any)
 const Protected_layoutDashboard_layoutPosRoute =
   Protected_layoutDashboard_layoutPosRouteImport.update({
     id: '/pos',
     path: '/pos',
     getParentRoute: () => Protected_layoutDashboard_layoutRoute,
   } as any)
-const Protected_layoutDashboard_layoutVehiclesIndexRoute =
-  Protected_layoutDashboard_layoutVehiclesIndexRouteImport.update({
-    id: '/vehicles/',
-    path: '/vehicles/',
-    getParentRoute: () => Protected_layoutDashboard_layoutRoute,
-  } as any)
-const Protected_layoutDashboard_layoutServicesIndexRoute =
-  Protected_layoutDashboard_layoutServicesIndexRouteImport.update({
-    id: '/services/',
-    path: '/services/',
-    getParentRoute: () => Protected_layoutDashboard_layoutRoute,
-  } as any)
-const Protected_layoutDashboard_layoutSalesIndexRoute =
-  Protected_layoutDashboard_layoutSalesIndexRouteImport.update({
-    id: '/sales/',
-    path: '/sales/',
-    getParentRoute: () => Protected_layoutDashboard_layoutRoute,
-  } as any)
-const Protected_layoutDashboard_layoutMaintenanceIndexRoute =
-  Protected_layoutDashboard_layoutMaintenanceIndexRouteImport.update({
-    id: '/maintenance/',
-    path: '/maintenance/',
-    getParentRoute: () => Protected_layoutDashboard_layoutRoute,
-  } as any)
-const Protected_layoutDashboard_layoutInventoryIndexRoute =
-  Protected_layoutDashboard_layoutInventoryIndexRouteImport.update({
-    id: '/inventory/',
-    path: '/inventory/',
-    getParentRoute: () => Protected_layoutDashboard_layoutRoute,
-  } as any)
-const Protected_layoutDashboard_layoutCustomersIndexRoute =
-  Protected_layoutDashboard_layoutCustomersIndexRouteImport.update({
-    id: '/customers/',
-    path: '/customers/',
-    getParentRoute: () => Protected_layoutDashboard_layoutRoute,
+const Protected_layoutInvoiceSaleIdRoute =
+  Protected_layoutInvoiceSaleIdRouteImport.update({
+    id: '/invoice/$saleId',
+    path: '/invoice/$saleId',
+    getParentRoute: () => Protected_layoutRoute,
   } as any)
 const Protected_layoutDashboard_layoutAuditIndexRoute =
   Protected_layoutDashboard_layoutAuditIndexRouteImport.update({
     id: '/audit/',
     path: '/audit/',
-    getParentRoute: () => Protected_layoutDashboard_layoutRoute,
-  } as any)
-const Protected_layoutDashboard_layoutVehiclesCreateRoute =
-  Protected_layoutDashboard_layoutVehiclesCreateRouteImport.update({
-    id: '/vehicles/create',
-    path: '/vehicles/create',
-    getParentRoute: () => Protected_layoutDashboard_layoutRoute,
-  } as any)
-const Protected_layoutDashboard_layoutSettingInvoiceRoute =
-  Protected_layoutDashboard_layoutSettingInvoiceRouteImport.update({
-    id: '/setting/invoice',
-    path: '/setting/invoice',
-    getParentRoute: () => Protected_layoutDashboard_layoutRoute,
-  } as any)
-const Protected_layoutDashboard_layoutServicesCreateRoute =
-  Protected_layoutDashboard_layoutServicesCreateRouteImport.update({
-    id: '/services/create',
-    path: '/services/create',
-    getParentRoute: () => Protected_layoutDashboard_layoutRoute,
-  } as any)
-const Protected_layoutDashboard_layoutSalesSaleIdRoute =
-  Protected_layoutDashboard_layoutSalesSaleIdRouteImport.update({
-    id: '/sales/$saleId',
-    path: '/sales/$saleId',
-    getParentRoute: () => Protected_layoutDashboard_layoutRoute,
-  } as any)
-const Protected_layoutDashboard_layoutInventoryInventory_layoutRoute =
-  Protected_layoutDashboard_layoutInventoryInventory_layoutRouteImport.update({
-    id: '/inventory/_inventory_layout',
-    path: '/inventory',
-    getParentRoute: () => Protected_layoutDashboard_layoutRoute,
-  } as any)
-const Protected_layoutDashboard_layoutCustomersCreateRoute =
-  Protected_layoutDashboard_layoutCustomersCreateRouteImport.update({
-    id: '/customers/create',
-    path: '/customers/create',
-    getParentRoute: () => Protected_layoutDashboard_layoutRoute,
-  } as any)
-const Protected_layoutDashboard_layoutCustomersCustomerIdRoute =
-  Protected_layoutDashboard_layoutCustomersCustomerIdRouteImport.update({
-    id: '/customers/$customerId',
-    path: '/customers/$customerId',
     getParentRoute: () => Protected_layoutDashboard_layoutRoute,
   } as any)
 const Protected_layoutDashboard_layoutAuditAuditIdRoute =
@@ -164,34 +86,106 @@ const Protected_layoutDashboard_layoutAuditAuditIdRoute =
     path: '/audit/$auditId',
     getParentRoute: () => Protected_layoutDashboard_layoutRoute,
   } as any)
+const Protected_layoutDashboard_layoutCustomersIndexRoute =
+  Protected_layoutDashboard_layoutCustomersIndexRouteImport.update({
+    id: '/customers/',
+    path: '/customers/',
+    getParentRoute: () => Protected_layoutDashboard_layoutRoute,
+  } as any)
+const Protected_layoutDashboard_layoutCustomersCustomerIdRoute =
+  Protected_layoutDashboard_layoutCustomersCustomerIdRouteImport.update({
+    id: '/customers/$customerId',
+    path: '/customers/$customerId',
+    getParentRoute: () => Protected_layoutDashboard_layoutRoute,
+  } as any)
+const Protected_layoutDashboard_layoutCustomersCreateRoute =
+  Protected_layoutDashboard_layoutCustomersCreateRouteImport.update({
+    id: '/customers/create',
+    path: '/customers/create',
+    getParentRoute: () => Protected_layoutDashboard_layoutRoute,
+  } as any)
+const Protected_layoutDashboard_layoutInventoryIndexRoute =
+  Protected_layoutDashboard_layoutInventoryIndexRouteImport.update({
+    id: '/inventory/',
+    path: '/inventory/',
+    getParentRoute: () => Protected_layoutDashboard_layoutRoute,
+  } as any)
+const Protected_layoutDashboard_layoutInventoryInventory_layoutRoute =
+  Protected_layoutDashboard_layoutInventoryInventory_layoutRouteImport.update({
+    id: '/inventory/_inventory_layout',
+    path: '/inventory',
+    getParentRoute: () => Protected_layoutDashboard_layoutRoute,
+  } as any)
+const Protected_layoutDashboard_layoutMaintenanceIndexRoute =
+  Protected_layoutDashboard_layoutMaintenanceIndexRouteImport.update({
+    id: '/maintenance/',
+    path: '/maintenance/',
+    getParentRoute: () => Protected_layoutDashboard_layoutRoute,
+  } as any)
+const Protected_layoutDashboard_layoutSalesIndexRoute =
+  Protected_layoutDashboard_layoutSalesIndexRouteImport.update({
+    id: '/sales/',
+    path: '/sales/',
+    getParentRoute: () => Protected_layoutDashboard_layoutRoute,
+  } as any)
+const Protected_layoutDashboard_layoutSalesSaleIdRoute =
+  Protected_layoutDashboard_layoutSalesSaleIdRouteImport.update({
+    id: '/sales/$saleId',
+    path: '/sales/$saleId',
+    getParentRoute: () => Protected_layoutDashboard_layoutRoute,
+  } as any)
+const Protected_layoutDashboard_layoutServicesIndexRoute =
+  Protected_layoutDashboard_layoutServicesIndexRouteImport.update({
+    id: '/services/',
+    path: '/services/',
+    getParentRoute: () => Protected_layoutDashboard_layoutRoute,
+  } as any)
+const Protected_layoutDashboard_layoutServicesCreateRoute =
+  Protected_layoutDashboard_layoutServicesCreateRouteImport.update({
+    id: '/services/create',
+    path: '/services/create',
+    getParentRoute: () => Protected_layoutDashboard_layoutRoute,
+  } as any)
+const Protected_layoutDashboard_layoutSettingInvoiceRoute =
+  Protected_layoutDashboard_layoutSettingInvoiceRouteImport.update({
+    id: '/setting/invoice',
+    path: '/setting/invoice',
+    getParentRoute: () => Protected_layoutDashboard_layoutRoute,
+  } as any)
+const Protected_layoutDashboard_layoutVehiclesIndexRoute =
+  Protected_layoutDashboard_layoutVehiclesIndexRouteImport.update({
+    id: '/vehicles/',
+    path: '/vehicles/',
+    getParentRoute: () => Protected_layoutDashboard_layoutRoute,
+  } as any)
+const Protected_layoutDashboard_layoutVehiclesCreateRoute =
+  Protected_layoutDashboard_layoutVehiclesCreateRouteImport.update({
+    id: '/vehicles/create',
+    path: '/vehicles/create',
+    getParentRoute: () => Protected_layoutDashboard_layoutRoute,
+  } as any)
+const Protected_layoutDashboard_layoutCustomersEditCustomerIdRoute =
+  Protected_layoutDashboard_layoutCustomersEditCustomerIdRouteImport.update({
+    id: '/customers/edit/$customerId',
+    path: '/customers/edit/$customerId',
+    getParentRoute: () => Protected_layoutDashboard_layoutRoute,
+  } as any)
+const Protected_layoutDashboard_layoutInventoryCategoriesCreateRoute =
+  Protected_layoutDashboard_layoutInventoryCategoriesCreateRouteImport.update({
+    id: '/inventory/categories/create',
+    path: '/inventory/categories/create',
+    getParentRoute: () => Protected_layoutDashboard_layoutRoute,
+  } as any)
+const Protected_layoutDashboard_layoutInventoryProductsCreateRoute =
+  Protected_layoutDashboard_layoutInventoryProductsCreateRouteImport.update({
+    id: '/inventory/products/create',
+    path: '/inventory/products/create',
+    getParentRoute: () => Protected_layoutDashboard_layoutRoute,
+  } as any)
 const Protected_layoutDashboard_layoutInventoryRestockIndexRoute =
   Protected_layoutDashboard_layoutInventoryRestockIndexRouteImport.update({
     id: '/inventory/restock/',
     path: '/inventory/restock/',
-    getParentRoute: () => Protected_layoutDashboard_layoutRoute,
-  } as any)
-const Protected_layoutDashboard_layoutVehiclesEditVehicleIdRoute =
-  Protected_layoutDashboard_layoutVehiclesEditVehicleIdRouteImport.update({
-    id: '/vehicles/edit/$vehicleId',
-    path: '/vehicles/edit/$vehicleId',
-    getParentRoute: () => Protected_layoutDashboard_layoutRoute,
-  } as any)
-const Protected_layoutDashboard_layoutServicesEditServiceIdRoute =
-  Protected_layoutDashboard_layoutServicesEditServiceIdRouteImport.update({
-    id: '/services/edit/$serviceId',
-    path: '/services/edit/$serviceId',
-    getParentRoute: () => Protected_layoutDashboard_layoutRoute,
-  } as any)
-const Protected_layoutDashboard_layoutSalesEditSaleIdRoute =
-  Protected_layoutDashboard_layoutSalesEditSaleIdRouteImport.update({
-    id: '/sales/edit/$saleId',
-    path: '/sales/edit/$saleId',
-    getParentRoute: () => Protected_layoutDashboard_layoutRoute,
-  } as any)
-const Protected_layoutDashboard_layoutInventoryUnitsCreateRoute =
-  Protected_layoutDashboard_layoutInventoryUnitsCreateRouteImport.update({
-    id: '/inventory/units/create',
-    path: '/inventory/units/create',
     getParentRoute: () => Protected_layoutDashboard_layoutRoute,
   } as any)
 const Protected_layoutDashboard_layoutInventorySubcategoriesCreateRoute =
@@ -202,38 +196,35 @@ const Protected_layoutDashboard_layoutInventorySubcategoriesCreateRoute =
       getParentRoute: () => Protected_layoutDashboard_layoutRoute,
     } as any,
   )
-const Protected_layoutDashboard_layoutInventoryProductsCreateRoute =
-  Protected_layoutDashboard_layoutInventoryProductsCreateRouteImport.update({
-    id: '/inventory/products/create',
-    path: '/inventory/products/create',
+const Protected_layoutDashboard_layoutInventoryUnitsCreateRoute =
+  Protected_layoutDashboard_layoutInventoryUnitsCreateRouteImport.update({
+    id: '/inventory/units/create',
+    path: '/inventory/units/create',
     getParentRoute: () => Protected_layoutDashboard_layoutRoute,
   } as any)
-const Protected_layoutDashboard_layoutInventoryCategoriesCreateRoute =
-  Protected_layoutDashboard_layoutInventoryCategoriesCreateRouteImport.update({
-    id: '/inventory/categories/create',
-    path: '/inventory/categories/create',
+const Protected_layoutDashboard_layoutSalesEditSaleIdRoute =
+  Protected_layoutDashboard_layoutSalesEditSaleIdRouteImport.update({
+    id: '/sales/edit/$saleId',
+    path: '/sales/edit/$saleId',
     getParentRoute: () => Protected_layoutDashboard_layoutRoute,
   } as any)
-const Protected_layoutDashboard_layoutCustomersEditCustomerIdRoute =
-  Protected_layoutDashboard_layoutCustomersEditCustomerIdRouteImport.update({
-    id: '/customers/edit/$customerId',
-    path: '/customers/edit/$customerId',
+const Protected_layoutDashboard_layoutServicesEditServiceIdRoute =
+  Protected_layoutDashboard_layoutServicesEditServiceIdRouteImport.update({
+    id: '/services/edit/$serviceId',
+    path: '/services/edit/$serviceId',
     getParentRoute: () => Protected_layoutDashboard_layoutRoute,
   } as any)
-const Protected_layoutDashboard_layoutInventoryInventory_layoutUnitsIndexRoute =
-  Protected_layoutDashboard_layoutInventoryInventory_layoutUnitsIndexRouteImport.update(
+const Protected_layoutDashboard_layoutVehiclesEditVehicleIdRoute =
+  Protected_layoutDashboard_layoutVehiclesEditVehicleIdRouteImport.update({
+    id: '/vehicles/edit/$vehicleId',
+    path: '/vehicles/edit/$vehicleId',
+    getParentRoute: () => Protected_layoutDashboard_layoutRoute,
+  } as any)
+const Protected_layoutDashboard_layoutInventoryInventory_layoutCategoriesIndexRoute =
+  Protected_layoutDashboard_layoutInventoryInventory_layoutCategoriesIndexRouteImport.update(
     {
-      id: '/units/',
-      path: '/units/',
-      getParentRoute: () =>
-        Protected_layoutDashboard_layoutInventoryInventory_layoutRoute,
-    } as any,
-  )
-const Protected_layoutDashboard_layoutInventoryInventory_layoutSubcategoriesIndexRoute =
-  Protected_layoutDashboard_layoutInventoryInventory_layoutSubcategoriesIndexRouteImport.update(
-    {
-      id: '/subcategories/',
-      path: '/subcategories/',
+      id: '/categories/',
+      path: '/categories/',
       getParentRoute: () =>
         Protected_layoutDashboard_layoutInventoryInventory_layoutRoute,
     } as any,
@@ -247,26 +238,29 @@ const Protected_layoutDashboard_layoutInventoryInventory_layoutProductsIndexRout
         Protected_layoutDashboard_layoutInventoryInventory_layoutRoute,
     } as any,
   )
-const Protected_layoutDashboard_layoutInventoryInventory_layoutCategoriesIndexRoute =
-  Protected_layoutDashboard_layoutInventoryInventory_layoutCategoriesIndexRouteImport.update(
+const Protected_layoutDashboard_layoutInventoryInventory_layoutSubcategoriesIndexRoute =
+  Protected_layoutDashboard_layoutInventoryInventory_layoutSubcategoriesIndexRouteImport.update(
     {
-      id: '/categories/',
-      path: '/categories/',
+      id: '/subcategories/',
+      path: '/subcategories/',
       getParentRoute: () =>
         Protected_layoutDashboard_layoutInventoryInventory_layoutRoute,
     } as any,
   )
-const Protected_layoutDashboard_layoutInventoryUnitsEditUnitIdRoute =
-  Protected_layoutDashboard_layoutInventoryUnitsEditUnitIdRouteImport.update({
-    id: '/inventory/units/edit/$unitId',
-    path: '/inventory/units/edit/$unitId',
-    getParentRoute: () => Protected_layoutDashboard_layoutRoute,
-  } as any)
-const Protected_layoutDashboard_layoutInventorySubcategoriesEditSubcategoryIdRoute =
-  Protected_layoutDashboard_layoutInventorySubcategoriesEditSubcategoryIdRouteImport.update(
+const Protected_layoutDashboard_layoutInventoryInventory_layoutUnitsIndexRoute =
+  Protected_layoutDashboard_layoutInventoryInventory_layoutUnitsIndexRouteImport.update(
     {
-      id: '/inventory/subcategories/edit/$subcategoryId',
-      path: '/inventory/subcategories/edit/$subcategoryId',
+      id: '/units/',
+      path: '/units/',
+      getParentRoute: () =>
+        Protected_layoutDashboard_layoutInventoryInventory_layoutRoute,
+    } as any,
+  )
+const Protected_layoutDashboard_layoutInventoryCategoriesEditCategoryIdRoute =
+  Protected_layoutDashboard_layoutInventoryCategoriesEditCategoryIdRouteImport.update(
+    {
+      id: '/inventory/categories/edit/$categoryId',
+      path: '/inventory/categories/edit/$categoryId',
       getParentRoute: () => Protected_layoutDashboard_layoutRoute,
     } as any,
   )
@@ -278,14 +272,20 @@ const Protected_layoutDashboard_layoutInventoryProductsEditProductIdRoute =
       getParentRoute: () => Protected_layoutDashboard_layoutRoute,
     } as any,
   )
-const Protected_layoutDashboard_layoutInventoryCategoriesEditCategoryIdRoute =
-  Protected_layoutDashboard_layoutInventoryCategoriesEditCategoryIdRouteImport.update(
+const Protected_layoutDashboard_layoutInventorySubcategoriesEditSubcategoryIdRoute =
+  Protected_layoutDashboard_layoutInventorySubcategoriesEditSubcategoryIdRouteImport.update(
     {
-      id: '/inventory/categories/edit/$categoryId',
-      path: '/inventory/categories/edit/$categoryId',
+      id: '/inventory/subcategories/edit/$subcategoryId',
+      path: '/inventory/subcategories/edit/$subcategoryId',
       getParentRoute: () => Protected_layoutDashboard_layoutRoute,
     } as any,
   )
+const Protected_layoutDashboard_layoutInventoryUnitsEditUnitIdRoute =
+  Protected_layoutDashboard_layoutInventoryUnitsEditUnitIdRouteImport.update({
+    id: '/inventory/units/edit/$unitId',
+    path: '/inventory/units/edit/$unitId',
+    getParentRoute: () => Protected_layoutDashboard_layoutRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof Protected_layoutDashboard_layoutIndexRoute
@@ -542,13 +542,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Protected_layoutDashboard_layoutIndexRouteImport
       parentRoute: typeof Protected_layoutDashboard_layoutRoute
     }
-    '/_protected_layout/invoice/$saleId': {
-      id: '/_protected_layout/invoice/$saleId'
-      path: '/invoice/$saleId'
-      fullPath: '/invoice/$saleId'
-      preLoaderRoute: typeof Protected_layoutInvoiceSaleIdRouteImport
-      parentRoute: typeof Protected_layoutRoute
-    }
     '/_protected_layout/_dashboard_layout/pos': {
       id: '/_protected_layout/_dashboard_layout/pos'
       path: '/pos'
@@ -556,102 +549,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Protected_layoutDashboard_layoutPosRouteImport
       parentRoute: typeof Protected_layoutDashboard_layoutRoute
     }
-    '/_protected_layout/_dashboard_layout/vehicles/': {
-      id: '/_protected_layout/_dashboard_layout/vehicles/'
-      path: '/vehicles'
-      fullPath: '/vehicles/'
-      preLoaderRoute: typeof Protected_layoutDashboard_layoutVehiclesIndexRouteImport
-      parentRoute: typeof Protected_layoutDashboard_layoutRoute
-    }
-    '/_protected_layout/_dashboard_layout/services/': {
-      id: '/_protected_layout/_dashboard_layout/services/'
-      path: '/services'
-      fullPath: '/services/'
-      preLoaderRoute: typeof Protected_layoutDashboard_layoutServicesIndexRouteImport
-      parentRoute: typeof Protected_layoutDashboard_layoutRoute
-    }
-    '/_protected_layout/_dashboard_layout/sales/': {
-      id: '/_protected_layout/_dashboard_layout/sales/'
-      path: '/sales'
-      fullPath: '/sales/'
-      preLoaderRoute: typeof Protected_layoutDashboard_layoutSalesIndexRouteImport
-      parentRoute: typeof Protected_layoutDashboard_layoutRoute
-    }
-    '/_protected_layout/_dashboard_layout/maintenance/': {
-      id: '/_protected_layout/_dashboard_layout/maintenance/'
-      path: '/maintenance'
-      fullPath: '/maintenance/'
-      preLoaderRoute: typeof Protected_layoutDashboard_layoutMaintenanceIndexRouteImport
-      parentRoute: typeof Protected_layoutDashboard_layoutRoute
-    }
-    '/_protected_layout/_dashboard_layout/inventory/': {
-      id: '/_protected_layout/_dashboard_layout/inventory/'
-      path: '/inventory'
-      fullPath: '/inventory/'
-      preLoaderRoute: typeof Protected_layoutDashboard_layoutInventoryIndexRouteImport
-      parentRoute: typeof Protected_layoutDashboard_layoutRoute
-    }
-    '/_protected_layout/_dashboard_layout/customers/': {
-      id: '/_protected_layout/_dashboard_layout/customers/'
-      path: '/customers'
-      fullPath: '/customers/'
-      preLoaderRoute: typeof Protected_layoutDashboard_layoutCustomersIndexRouteImport
-      parentRoute: typeof Protected_layoutDashboard_layoutRoute
+    '/_protected_layout/invoice/$saleId': {
+      id: '/_protected_layout/invoice/$saleId'
+      path: '/invoice/$saleId'
+      fullPath: '/invoice/$saleId'
+      preLoaderRoute: typeof Protected_layoutInvoiceSaleIdRouteImport
+      parentRoute: typeof Protected_layoutRoute
     }
     '/_protected_layout/_dashboard_layout/audit/': {
       id: '/_protected_layout/_dashboard_layout/audit/'
       path: '/audit'
       fullPath: '/audit/'
       preLoaderRoute: typeof Protected_layoutDashboard_layoutAuditIndexRouteImport
-      parentRoute: typeof Protected_layoutDashboard_layoutRoute
-    }
-    '/_protected_layout/_dashboard_layout/vehicles/create': {
-      id: '/_protected_layout/_dashboard_layout/vehicles/create'
-      path: '/vehicles/create'
-      fullPath: '/vehicles/create'
-      preLoaderRoute: typeof Protected_layoutDashboard_layoutVehiclesCreateRouteImport
-      parentRoute: typeof Protected_layoutDashboard_layoutRoute
-    }
-    '/_protected_layout/_dashboard_layout/setting/invoice': {
-      id: '/_protected_layout/_dashboard_layout/setting/invoice'
-      path: '/setting/invoice'
-      fullPath: '/setting/invoice'
-      preLoaderRoute: typeof Protected_layoutDashboard_layoutSettingInvoiceRouteImport
-      parentRoute: typeof Protected_layoutDashboard_layoutRoute
-    }
-    '/_protected_layout/_dashboard_layout/services/create': {
-      id: '/_protected_layout/_dashboard_layout/services/create'
-      path: '/services/create'
-      fullPath: '/services/create'
-      preLoaderRoute: typeof Protected_layoutDashboard_layoutServicesCreateRouteImport
-      parentRoute: typeof Protected_layoutDashboard_layoutRoute
-    }
-    '/_protected_layout/_dashboard_layout/sales/$saleId': {
-      id: '/_protected_layout/_dashboard_layout/sales/$saleId'
-      path: '/sales/$saleId'
-      fullPath: '/sales/$saleId'
-      preLoaderRoute: typeof Protected_layoutDashboard_layoutSalesSaleIdRouteImport
-      parentRoute: typeof Protected_layoutDashboard_layoutRoute
-    }
-    '/_protected_layout/_dashboard_layout/inventory/_inventory_layout': {
-      id: '/_protected_layout/_dashboard_layout/inventory/_inventory_layout'
-      path: '/inventory'
-      fullPath: '/inventory'
-      preLoaderRoute: typeof Protected_layoutDashboard_layoutInventoryInventory_layoutRouteImport
-      parentRoute: typeof Protected_layoutDashboard_layoutRoute
-    }
-    '/_protected_layout/_dashboard_layout/customers/create': {
-      id: '/_protected_layout/_dashboard_layout/customers/create'
-      path: '/customers/create'
-      fullPath: '/customers/create'
-      preLoaderRoute: typeof Protected_layoutDashboard_layoutCustomersCreateRouteImport
-      parentRoute: typeof Protected_layoutDashboard_layoutRoute
-    }
-    '/_protected_layout/_dashboard_layout/customers/$customerId': {
-      id: '/_protected_layout/_dashboard_layout/customers/$customerId'
-      path: '/customers/$customerId'
-      fullPath: '/customers/$customerId'
-      preLoaderRoute: typeof Protected_layoutDashboard_layoutCustomersCustomerIdRouteImport
       parentRoute: typeof Protected_layoutDashboard_layoutRoute
     }
     '/_protected_layout/_dashboard_layout/audit/$auditId': {
@@ -661,60 +570,95 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Protected_layoutDashboard_layoutAuditAuditIdRouteImport
       parentRoute: typeof Protected_layoutDashboard_layoutRoute
     }
-    '/_protected_layout/_dashboard_layout/inventory/restock/': {
-      id: '/_protected_layout/_dashboard_layout/inventory/restock/'
-      path: '/inventory/restock'
-      fullPath: '/inventory/restock/'
-      preLoaderRoute: typeof Protected_layoutDashboard_layoutInventoryRestockIndexRouteImport
+    '/_protected_layout/_dashboard_layout/customers/': {
+      id: '/_protected_layout/_dashboard_layout/customers/'
+      path: '/customers'
+      fullPath: '/customers/'
+      preLoaderRoute: typeof Protected_layoutDashboard_layoutCustomersIndexRouteImport
       parentRoute: typeof Protected_layoutDashboard_layoutRoute
     }
-    '/_protected_layout/_dashboard_layout/vehicles/edit/$vehicleId': {
-      id: '/_protected_layout/_dashboard_layout/vehicles/edit/$vehicleId'
-      path: '/vehicles/edit/$vehicleId'
-      fullPath: '/vehicles/edit/$vehicleId'
-      preLoaderRoute: typeof Protected_layoutDashboard_layoutVehiclesEditVehicleIdRouteImport
+    '/_protected_layout/_dashboard_layout/customers/$customerId': {
+      id: '/_protected_layout/_dashboard_layout/customers/$customerId'
+      path: '/customers/$customerId'
+      fullPath: '/customers/$customerId'
+      preLoaderRoute: typeof Protected_layoutDashboard_layoutCustomersCustomerIdRouteImport
       parentRoute: typeof Protected_layoutDashboard_layoutRoute
     }
-    '/_protected_layout/_dashboard_layout/services/edit/$serviceId': {
-      id: '/_protected_layout/_dashboard_layout/services/edit/$serviceId'
-      path: '/services/edit/$serviceId'
-      fullPath: '/services/edit/$serviceId'
-      preLoaderRoute: typeof Protected_layoutDashboard_layoutServicesEditServiceIdRouteImport
+    '/_protected_layout/_dashboard_layout/customers/create': {
+      id: '/_protected_layout/_dashboard_layout/customers/create'
+      path: '/customers/create'
+      fullPath: '/customers/create'
+      preLoaderRoute: typeof Protected_layoutDashboard_layoutCustomersCreateRouteImport
       parentRoute: typeof Protected_layoutDashboard_layoutRoute
     }
-    '/_protected_layout/_dashboard_layout/sales/edit/$saleId': {
-      id: '/_protected_layout/_dashboard_layout/sales/edit/$saleId'
-      path: '/sales/edit/$saleId'
-      fullPath: '/sales/edit/$saleId'
-      preLoaderRoute: typeof Protected_layoutDashboard_layoutSalesEditSaleIdRouteImport
+    '/_protected_layout/_dashboard_layout/inventory/': {
+      id: '/_protected_layout/_dashboard_layout/inventory/'
+      path: '/inventory'
+      fullPath: '/inventory/'
+      preLoaderRoute: typeof Protected_layoutDashboard_layoutInventoryIndexRouteImport
       parentRoute: typeof Protected_layoutDashboard_layoutRoute
     }
-    '/_protected_layout/_dashboard_layout/inventory/units/create': {
-      id: '/_protected_layout/_dashboard_layout/inventory/units/create'
-      path: '/inventory/units/create'
-      fullPath: '/inventory/units/create'
-      preLoaderRoute: typeof Protected_layoutDashboard_layoutInventoryUnitsCreateRouteImport
+    '/_protected_layout/_dashboard_layout/inventory/_inventory_layout': {
+      id: '/_protected_layout/_dashboard_layout/inventory/_inventory_layout'
+      path: '/inventory'
+      fullPath: '/inventory'
+      preLoaderRoute: typeof Protected_layoutDashboard_layoutInventoryInventory_layoutRouteImport
       parentRoute: typeof Protected_layoutDashboard_layoutRoute
     }
-    '/_protected_layout/_dashboard_layout/inventory/subcategories/create': {
-      id: '/_protected_layout/_dashboard_layout/inventory/subcategories/create'
-      path: '/inventory/subcategories/create'
-      fullPath: '/inventory/subcategories/create'
-      preLoaderRoute: typeof Protected_layoutDashboard_layoutInventorySubcategoriesCreateRouteImport
+    '/_protected_layout/_dashboard_layout/maintenance/': {
+      id: '/_protected_layout/_dashboard_layout/maintenance/'
+      path: '/maintenance'
+      fullPath: '/maintenance/'
+      preLoaderRoute: typeof Protected_layoutDashboard_layoutMaintenanceIndexRouteImport
       parentRoute: typeof Protected_layoutDashboard_layoutRoute
     }
-    '/_protected_layout/_dashboard_layout/inventory/products/create': {
-      id: '/_protected_layout/_dashboard_layout/inventory/products/create'
-      path: '/inventory/products/create'
-      fullPath: '/inventory/products/create'
-      preLoaderRoute: typeof Protected_layoutDashboard_layoutInventoryProductsCreateRouteImport
+    '/_protected_layout/_dashboard_layout/sales/': {
+      id: '/_protected_layout/_dashboard_layout/sales/'
+      path: '/sales'
+      fullPath: '/sales/'
+      preLoaderRoute: typeof Protected_layoutDashboard_layoutSalesIndexRouteImport
       parentRoute: typeof Protected_layoutDashboard_layoutRoute
     }
-    '/_protected_layout/_dashboard_layout/inventory/categories/create': {
-      id: '/_protected_layout/_dashboard_layout/inventory/categories/create'
-      path: '/inventory/categories/create'
-      fullPath: '/inventory/categories/create'
-      preLoaderRoute: typeof Protected_layoutDashboard_layoutInventoryCategoriesCreateRouteImport
+    '/_protected_layout/_dashboard_layout/sales/$saleId': {
+      id: '/_protected_layout/_dashboard_layout/sales/$saleId'
+      path: '/sales/$saleId'
+      fullPath: '/sales/$saleId'
+      preLoaderRoute: typeof Protected_layoutDashboard_layoutSalesSaleIdRouteImport
+      parentRoute: typeof Protected_layoutDashboard_layoutRoute
+    }
+    '/_protected_layout/_dashboard_layout/services/': {
+      id: '/_protected_layout/_dashboard_layout/services/'
+      path: '/services'
+      fullPath: '/services/'
+      preLoaderRoute: typeof Protected_layoutDashboard_layoutServicesIndexRouteImport
+      parentRoute: typeof Protected_layoutDashboard_layoutRoute
+    }
+    '/_protected_layout/_dashboard_layout/services/create': {
+      id: '/_protected_layout/_dashboard_layout/services/create'
+      path: '/services/create'
+      fullPath: '/services/create'
+      preLoaderRoute: typeof Protected_layoutDashboard_layoutServicesCreateRouteImport
+      parentRoute: typeof Protected_layoutDashboard_layoutRoute
+    }
+    '/_protected_layout/_dashboard_layout/setting/invoice': {
+      id: '/_protected_layout/_dashboard_layout/setting/invoice'
+      path: '/setting/invoice'
+      fullPath: '/setting/invoice'
+      preLoaderRoute: typeof Protected_layoutDashboard_layoutSettingInvoiceRouteImport
+      parentRoute: typeof Protected_layoutDashboard_layoutRoute
+    }
+    '/_protected_layout/_dashboard_layout/vehicles/': {
+      id: '/_protected_layout/_dashboard_layout/vehicles/'
+      path: '/vehicles'
+      fullPath: '/vehicles/'
+      preLoaderRoute: typeof Protected_layoutDashboard_layoutVehiclesIndexRouteImport
+      parentRoute: typeof Protected_layoutDashboard_layoutRoute
+    }
+    '/_protected_layout/_dashboard_layout/vehicles/create': {
+      id: '/_protected_layout/_dashboard_layout/vehicles/create'
+      path: '/vehicles/create'
+      fullPath: '/vehicles/create'
+      preLoaderRoute: typeof Protected_layoutDashboard_layoutVehiclesCreateRouteImport
       parentRoute: typeof Protected_layoutDashboard_layoutRoute
     }
     '/_protected_layout/_dashboard_layout/customers/edit/$customerId': {
@@ -724,18 +668,67 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Protected_layoutDashboard_layoutCustomersEditCustomerIdRouteImport
       parentRoute: typeof Protected_layoutDashboard_layoutRoute
     }
-    '/_protected_layout/_dashboard_layout/inventory/_inventory_layout/units/': {
-      id: '/_protected_layout/_dashboard_layout/inventory/_inventory_layout/units/'
-      path: '/units'
-      fullPath: '/inventory/units/'
-      preLoaderRoute: typeof Protected_layoutDashboard_layoutInventoryInventory_layoutUnitsIndexRouteImport
-      parentRoute: typeof Protected_layoutDashboard_layoutInventoryInventory_layoutRoute
+    '/_protected_layout/_dashboard_layout/inventory/categories/create': {
+      id: '/_protected_layout/_dashboard_layout/inventory/categories/create'
+      path: '/inventory/categories/create'
+      fullPath: '/inventory/categories/create'
+      preLoaderRoute: typeof Protected_layoutDashboard_layoutInventoryCategoriesCreateRouteImport
+      parentRoute: typeof Protected_layoutDashboard_layoutRoute
     }
-    '/_protected_layout/_dashboard_layout/inventory/_inventory_layout/subcategories/': {
-      id: '/_protected_layout/_dashboard_layout/inventory/_inventory_layout/subcategories/'
-      path: '/subcategories'
-      fullPath: '/inventory/subcategories/'
-      preLoaderRoute: typeof Protected_layoutDashboard_layoutInventoryInventory_layoutSubcategoriesIndexRouteImport
+    '/_protected_layout/_dashboard_layout/inventory/products/create': {
+      id: '/_protected_layout/_dashboard_layout/inventory/products/create'
+      path: '/inventory/products/create'
+      fullPath: '/inventory/products/create'
+      preLoaderRoute: typeof Protected_layoutDashboard_layoutInventoryProductsCreateRouteImport
+      parentRoute: typeof Protected_layoutDashboard_layoutRoute
+    }
+    '/_protected_layout/_dashboard_layout/inventory/restock/': {
+      id: '/_protected_layout/_dashboard_layout/inventory/restock/'
+      path: '/inventory/restock'
+      fullPath: '/inventory/restock/'
+      preLoaderRoute: typeof Protected_layoutDashboard_layoutInventoryRestockIndexRouteImport
+      parentRoute: typeof Protected_layoutDashboard_layoutRoute
+    }
+    '/_protected_layout/_dashboard_layout/inventory/subcategories/create': {
+      id: '/_protected_layout/_dashboard_layout/inventory/subcategories/create'
+      path: '/inventory/subcategories/create'
+      fullPath: '/inventory/subcategories/create'
+      preLoaderRoute: typeof Protected_layoutDashboard_layoutInventorySubcategoriesCreateRouteImport
+      parentRoute: typeof Protected_layoutDashboard_layoutRoute
+    }
+    '/_protected_layout/_dashboard_layout/inventory/units/create': {
+      id: '/_protected_layout/_dashboard_layout/inventory/units/create'
+      path: '/inventory/units/create'
+      fullPath: '/inventory/units/create'
+      preLoaderRoute: typeof Protected_layoutDashboard_layoutInventoryUnitsCreateRouteImport
+      parentRoute: typeof Protected_layoutDashboard_layoutRoute
+    }
+    '/_protected_layout/_dashboard_layout/sales/edit/$saleId': {
+      id: '/_protected_layout/_dashboard_layout/sales/edit/$saleId'
+      path: '/sales/edit/$saleId'
+      fullPath: '/sales/edit/$saleId'
+      preLoaderRoute: typeof Protected_layoutDashboard_layoutSalesEditSaleIdRouteImport
+      parentRoute: typeof Protected_layoutDashboard_layoutRoute
+    }
+    '/_protected_layout/_dashboard_layout/services/edit/$serviceId': {
+      id: '/_protected_layout/_dashboard_layout/services/edit/$serviceId'
+      path: '/services/edit/$serviceId'
+      fullPath: '/services/edit/$serviceId'
+      preLoaderRoute: typeof Protected_layoutDashboard_layoutServicesEditServiceIdRouteImport
+      parentRoute: typeof Protected_layoutDashboard_layoutRoute
+    }
+    '/_protected_layout/_dashboard_layout/vehicles/edit/$vehicleId': {
+      id: '/_protected_layout/_dashboard_layout/vehicles/edit/$vehicleId'
+      path: '/vehicles/edit/$vehicleId'
+      fullPath: '/vehicles/edit/$vehicleId'
+      preLoaderRoute: typeof Protected_layoutDashboard_layoutVehiclesEditVehicleIdRouteImport
+      parentRoute: typeof Protected_layoutDashboard_layoutRoute
+    }
+    '/_protected_layout/_dashboard_layout/inventory/_inventory_layout/categories/': {
+      id: '/_protected_layout/_dashboard_layout/inventory/_inventory_layout/categories/'
+      path: '/categories'
+      fullPath: '/inventory/categories/'
+      preLoaderRoute: typeof Protected_layoutDashboard_layoutInventoryInventory_layoutCategoriesIndexRouteImport
       parentRoute: typeof Protected_layoutDashboard_layoutInventoryInventory_layoutRoute
     }
     '/_protected_layout/_dashboard_layout/inventory/_inventory_layout/products/': {
@@ -745,25 +738,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Protected_layoutDashboard_layoutInventoryInventory_layoutProductsIndexRouteImport
       parentRoute: typeof Protected_layoutDashboard_layoutInventoryInventory_layoutRoute
     }
-    '/_protected_layout/_dashboard_layout/inventory/_inventory_layout/categories/': {
-      id: '/_protected_layout/_dashboard_layout/inventory/_inventory_layout/categories/'
-      path: '/categories'
-      fullPath: '/inventory/categories/'
-      preLoaderRoute: typeof Protected_layoutDashboard_layoutInventoryInventory_layoutCategoriesIndexRouteImport
+    '/_protected_layout/_dashboard_layout/inventory/_inventory_layout/subcategories/': {
+      id: '/_protected_layout/_dashboard_layout/inventory/_inventory_layout/subcategories/'
+      path: '/subcategories'
+      fullPath: '/inventory/subcategories/'
+      preLoaderRoute: typeof Protected_layoutDashboard_layoutInventoryInventory_layoutSubcategoriesIndexRouteImport
       parentRoute: typeof Protected_layoutDashboard_layoutInventoryInventory_layoutRoute
     }
-    '/_protected_layout/_dashboard_layout/inventory/units/edit/$unitId': {
-      id: '/_protected_layout/_dashboard_layout/inventory/units/edit/$unitId'
-      path: '/inventory/units/edit/$unitId'
-      fullPath: '/inventory/units/edit/$unitId'
-      preLoaderRoute: typeof Protected_layoutDashboard_layoutInventoryUnitsEditUnitIdRouteImport
-      parentRoute: typeof Protected_layoutDashboard_layoutRoute
+    '/_protected_layout/_dashboard_layout/inventory/_inventory_layout/units/': {
+      id: '/_protected_layout/_dashboard_layout/inventory/_inventory_layout/units/'
+      path: '/units'
+      fullPath: '/inventory/units/'
+      preLoaderRoute: typeof Protected_layoutDashboard_layoutInventoryInventory_layoutUnitsIndexRouteImport
+      parentRoute: typeof Protected_layoutDashboard_layoutInventoryInventory_layoutRoute
     }
-    '/_protected_layout/_dashboard_layout/inventory/subcategories/edit/$subcategoryId': {
-      id: '/_protected_layout/_dashboard_layout/inventory/subcategories/edit/$subcategoryId'
-      path: '/inventory/subcategories/edit/$subcategoryId'
-      fullPath: '/inventory/subcategories/edit/$subcategoryId'
-      preLoaderRoute: typeof Protected_layoutDashboard_layoutInventorySubcategoriesEditSubcategoryIdRouteImport
+    '/_protected_layout/_dashboard_layout/inventory/categories/edit/$categoryId': {
+      id: '/_protected_layout/_dashboard_layout/inventory/categories/edit/$categoryId'
+      path: '/inventory/categories/edit/$categoryId'
+      fullPath: '/inventory/categories/edit/$categoryId'
+      preLoaderRoute: typeof Protected_layoutDashboard_layoutInventoryCategoriesEditCategoryIdRouteImport
       parentRoute: typeof Protected_layoutDashboard_layoutRoute
     }
     '/_protected_layout/_dashboard_layout/inventory/products/edit/$productId': {
@@ -773,11 +766,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Protected_layoutDashboard_layoutInventoryProductsEditProductIdRouteImport
       parentRoute: typeof Protected_layoutDashboard_layoutRoute
     }
-    '/_protected_layout/_dashboard_layout/inventory/categories/edit/$categoryId': {
-      id: '/_protected_layout/_dashboard_layout/inventory/categories/edit/$categoryId'
-      path: '/inventory/categories/edit/$categoryId'
-      fullPath: '/inventory/categories/edit/$categoryId'
-      preLoaderRoute: typeof Protected_layoutDashboard_layoutInventoryCategoriesEditCategoryIdRouteImport
+    '/_protected_layout/_dashboard_layout/inventory/subcategories/edit/$subcategoryId': {
+      id: '/_protected_layout/_dashboard_layout/inventory/subcategories/edit/$subcategoryId'
+      path: '/inventory/subcategories/edit/$subcategoryId'
+      fullPath: '/inventory/subcategories/edit/$subcategoryId'
+      preLoaderRoute: typeof Protected_layoutDashboard_layoutInventorySubcategoriesEditSubcategoryIdRouteImport
+      parentRoute: typeof Protected_layoutDashboard_layoutRoute
+    }
+    '/_protected_layout/_dashboard_layout/inventory/units/edit/$unitId': {
+      id: '/_protected_layout/_dashboard_layout/inventory/units/edit/$unitId'
+      path: '/inventory/units/edit/$unitId'
+      fullPath: '/inventory/units/edit/$unitId'
+      preLoaderRoute: typeof Protected_layoutDashboard_layoutInventoryUnitsEditUnitIdRouteImport
       parentRoute: typeof Protected_layoutDashboard_layoutRoute
     }
   }
