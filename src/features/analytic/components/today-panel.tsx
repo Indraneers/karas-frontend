@@ -9,6 +9,7 @@ import { SaleRow } from "@/features/sale/components/sale-rows";
 import { VehicleType } from "@/features/vehicle/types/vehicle";
 import { convertRawCurrencyToDisplayCurrency } from "@/features/currency/utils/currency";
 import { Skeleton } from "@/components/ui/skeleton";
+import { dateKm, T, useLang, useTr } from "@/lib/i18n";
 
 const money = (c: number) => (c < 0 ? "−$" : "$") + convertRawCurrencyToDisplayCurrency(Math.abs(Math.round(c)));
 
@@ -46,6 +47,8 @@ function summarize(sales: SaleResponseDto[]) {
 
 /** Doop "Home": today's money first, then a stat strip, then the latest sales. */
 export function TodayPanel() {
+  const tr = useTr();
+  const lang = useLang((s) => s.lang);
   const now = new Date();
   const today = useQuery({
     queryKey: ["sales", "today", format(now, "yyyy-MM-dd")],
@@ -60,7 +63,7 @@ export function TodayPanel() {
   const t = today.data ? summarize(today.data) : null;
   const l = lastWeek.data ? summarize(lastWeek.data) : null;
   const delta = t && l && l.total > 0 ? Math.round(((t.total - l.total) / l.total) * 100) : null;
-  const weekday = format(subDays(now, 7), "EEE");
+  const weekday = lang === "km" ? format(subDays(now, 7), "EEEE", { locale: dateKm }) : format(subDays(now, 7), "EEE");
 
   return (
     <div className="-mx-4 lg:-mx-6">
@@ -68,7 +71,7 @@ export function TodayPanel() {
         <div className="relative overflow-hidden rounded-[24px] bg-brand px-6 pb-7 pt-5 text-[#121211] lg:px-8">
           {/* one quiet mark of depth, no gradient wash */}
           <div aria-hidden className="pointer-events-none absolute -right-16 -top-24 size-72 rounded-full border-[28px] border-black/[0.05]" />
-          <div className="relative text-[13px] font-semibold text-black/60">Today so far</div>
+          <div className="relative text-[13px] font-semibold text-black/60">{tr("Today so far")}</div>
           <div className="relative mt-1 flex flex-wrap items-end gap-x-4 gap-y-2">
             {t ? (
               <span className="text-[56px] font-semibold leading-none tracking-[-0.035em] tabular-nums sm:text-[76px]">{money(t.total)}</span>
@@ -77,26 +80,26 @@ export function TodayPanel() {
             )}
             {delta != null && (
               <span className="mb-1.5 inline-flex h-7 items-center gap-1 rounded-full bg-[#121211] px-3 text-[13px] font-semibold tabular-nums text-brand">
-                {delta >= 0 ? "↑" : "↓"} {Math.abs(delta)}% vs last {weekday}
+                {delta >= 0 ? "↑" : "↓"} {tr("{pct}% vs last {day}", { pct: Math.abs(delta), day: weekday })}
               </span>
             )}
-            {t && l && l.total === 0 && <span className="mb-1.5 text-sm font-medium text-black/60">Nothing last {weekday} by now</span>}
+            {t && l && l.total === 0 && <span className="mb-1.5 text-sm font-medium text-black/60">{tr("Nothing last {day} by now", { day: weekday })}</span>}
           </div>
         </div>
       </div>
 
       <div className="grid grid-cols-2 border-y lg:grid-cols-4 [&>*]:border-border [&>*:nth-child(odd)]:border-r lg:[&>*]:border-r lg:[&>*:last-child]:border-r-0 [&>*:nth-child(-n+2)]:border-b lg:[&>*]:border-b-0">
-        <Stat label="Sales" value={t?.count} sub={t ? (t.held ? `${t.held} held` : "All paid") : undefined} />
+        <Stat label={tr("Sales")} value={t?.count} sub={t ? (t.held ? tr("{n} held", { n: t.held }) : tr("All paid")) : undefined} />
         <Stat
-          label="Litres sold"
+          label={tr("Litres sold")}
           value={t ? `${t.litres % 1 ? t.litres.toFixed(1) : t.litres} L` : undefined}
-          sub={t ? (t.lead ? `${t.lead} leads` : "No oil yet") : undefined}
+          sub={t ? (t.lead ? tr("{name} leads", { name: t.lead }) : tr("No oil yet")) : undefined}
         />
-        <Stat label="Motorcycles" value={t?.motos} sub={t ? `of ${t.vehicles} vehicle${t.vehicles === 1 ? "" : "s"}` : undefined} />
+        <Stat label={tr("Motorcycles")} value={t?.motos} sub={t ? tr(t.vehicles === 1 ? "of {n} vehicle" : "of {n} vehicles", { n: t.vehicles }) : undefined} />
         <Stat
-          label="Average sale"
+          label={tr("Average sale")}
           value={t ? money(t.avg) : undefined}
-          sub={l ? (l.count ? `${money(l.avg)} last ${weekday}` : `None last ${weekday}`) : undefined}
+          sub={l ? (l.count ? tr("{money} last {day}", { money: money(l.avg), day: weekday }) : tr("None last {day}", { day: weekday })) : undefined}
         />
       </div>
 
@@ -124,9 +127,9 @@ function LatestSales({ sales, loading }: { sales?: SaleResponseDto[]; loading: b
   return (
     <section>
       <div className="flex items-center justify-between px-4 pb-3 pt-6 lg:px-6">
-        <h2 className="text-lg font-semibold tracking-tight">Latest sales</h2>
+        <h2 className="text-lg font-semibold tracking-tight"><T>Latest sales</T></h2>
         <Link to="/sales" className="text-sm text-muted-foreground hover:text-foreground">
-          See all
+          <T>See all</T>
         </Link>
       </div>
       <div className="border-t">
@@ -140,9 +143,9 @@ function LatestSales({ sales, loading }: { sales?: SaleResponseDto[]; loading: b
           ))}
         {!loading && rows.length === 0 && (
           <div className="flex flex-col items-center gap-3 px-6 py-12 text-center">
-            <span className="text-sm text-muted-foreground">No sales yet today.</span>
+            <span className="text-sm text-muted-foreground"><T>No sales yet today.</T></span>
             <Link to="/pos" className="inline-flex h-9 items-center rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground">
-              Start a sale
+              <T>Start a sale</T>
             </Link>
           </div>
         )}

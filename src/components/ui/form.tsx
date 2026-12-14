@@ -13,6 +13,7 @@ import {
 } from "react-hook-form";
 import { cn } from "@/lib/utils";
 import { Label } from "@/components/ui/label";
+import { useTr } from "@/lib/i18n";
 
 const Form = FormProvider;
 
@@ -126,7 +127,8 @@ function FormMessage({
   ...props
 }: React.ComponentProps<"p">) {
   const { error, formMessageId } = useFormField();
-  const body = error ? String(error?.message) : children;
+  const tr = useTr();
+  const body = error ? tr(String(error?.message)) : children;
 
   if (!body) {
     return null;

@@ -23,6 +23,8 @@ import {
 import { BarChart, CartesianGrid, XAxis, Bar, YAxis } from "recharts";
 import { convertRawCurrencyToDisplayCurrency } from "@/features/currency/utils/currency";
 import { Skeleton } from "@/components/ui/skeleton";
+import { format } from "date-fns";
+import { dateKm, T, trNow, useLang, useTr } from "@/lib/i18n";
 
 type Point = { date: string; value: string | number };
 type AnalyticQuery = UseQueryResult<Point[]>;
@@ -38,19 +40,18 @@ function formatCurrency(rawCents: number): string {
 
 function formatDate(value: unknown): string {
   if (value === undefined || value === null) return "";
-  return new Date(value as string | number).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric"
-  });
+  const d = new Date(value as string | number);
+  return useLang.getState().lang === "km"
+    ? format(d, "d MMM", { locale: dateKm })
+    : d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
 function formatDateLong(value: unknown): string {
   if (value === undefined || value === null) return "";
-  return new Date(value as string | number).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric"
-  });
+  const d = new Date(value as string | number);
+  return useLang.getState().lang === "km"
+    ? format(d, "d MMM y", { locale: dateKm })
+    : d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 }
 
 /* ------------------------------------------------------------------ */
@@ -69,9 +70,9 @@ function StatCard({ label, description, isLoading, value }: StatCardProps) {
     <Card className="h-full">
       <CardHeader className="pb-3">
         <p className="text-[13px] font-medium text-muted-foreground">
-          {label}
+          <T>{label}</T>
         </p>
-        <p className="text-xs text-muted-foreground/80">{description}</p>
+        <p className="text-xs text-muted-foreground/80"><T>{description}</T></p>
       </CardHeader>
       <CardContent>
         {isLoading ? (
@@ -95,9 +96,11 @@ interface ChartCardProps {
 }
 
 function ChartCard({ label, description, isLoading, data, unit }: ChartCardProps) {
+  const tr = useTr();
+  useLang((s) => s.lang); // re-render axis dates on language change
   const chartConfig = {
     value: {
-      label: unit === "currency" ? "Revenue ($)" : "Count",
+      label: tr(unit === "currency" ? "Revenue ($)" : "Count"),
       color: "var(--chart-1)"
     }
   } satisfies ChartConfig;
@@ -111,9 +114,9 @@ function ChartCard({ label, description, isLoading, data, unit }: ChartCardProps
     <Card className="h-full">
       <CardHeader className="pb-3">
         <p className="text-[13px] font-medium text-muted-foreground">
-          {label}
+          <T>{label}</T>
         </p>
-        <p className="text-xs text-muted-foreground/80">{description}</p>
+        <p className="text-xs text-muted-foreground/80"><T>{description}</T></p>
       </CardHeader>
       <CardContent>
         {isLoading || !seriesData ? (
@@ -153,8 +156,8 @@ function ChartCard({ label, description, isLoading, data, unit }: ChartCardProps
                     labelFormatter={formatDateLong}
                     formatter={(v) => [
                       unit === "currency"
-                        ? `Daily Revenue: $${Number(v).toLocaleString()}`
-                        : `Daily Count: ${v}`
+                        ? tr("Daily Revenue: {money}", { money: `$${Number(v).toLocaleString()}` })
+                        : tr("Daily Count: {n}", { n: String(v) })
                     ]}
                   />
                 }
@@ -364,10 +367,10 @@ export function TopProductsCard() {
     <Card className="h-full">
       <CardHeader className="pb-3">
         <p className="text-[13px] font-medium text-muted-foreground">
-          Top Products
+          <T>Top Products</T>
         </p>
         <p className="text-xs text-muted-foreground/80">
-          Revenue leaders for the past 30 days
+          <T>Revenue leaders for the past 30 days</T>
         </p>
       </CardHeader>
       <CardContent>
@@ -378,7 +381,7 @@ export function TopProductsCard() {
             ))}
           </div>
         ) : items.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No sales recorded yet.</p>
+          <p className="text-sm text-muted-foreground"><T>No sales recorded yet.</T></p>
         ) : (
           <ul className="space-y-2">
             {items.map((p) => {
@@ -425,10 +428,10 @@ export function AverageOrderValueCard() {
     <Card className="h-full">
       <CardHeader className="pb-3">
         <p className="text-[13px] font-medium text-muted-foreground">
-          Average Order Value
+          <T>Average Order Value</T>
         </p>
         <p className="text-xs text-muted-foreground/80">
-          Avg. dollar amount per order — past 30 days
+          <T>Avg. dollar amount per order — past 30 days</T>
         </p>
       </CardHeader>
       <CardContent className="space-y-3">
@@ -452,8 +455,9 @@ function ChartCardLine({
   isLoading: boolean;
   data: Point[];
 }) {
+  const tr = useTr();
   const chartConfig = {
-    value: { label: "AOV ($)", color: "var(--chart-1)" }
+    value: { label: tr("AOV ($)"), color: "var(--chart-1)" }
   } satisfies ChartConfig;
   const seriesData = data.map((p) => ({
     ...p,
@@ -485,7 +489,7 @@ function ChartCardLine({
               className="w-[160px]"
               nameKey="views"
               labelFormatter={formatDateLong}
-              formatter={(v) => [`AOV: $${Number(v).toFixed(2)}`]}
+              formatter={(v) => [trNow("AOV: {money}", { money: `$${Number(v).toFixed(2)}` })]}
             />
           }
         />
@@ -523,9 +527,9 @@ function RevenueBreakdownCard({
     <Card className="h-full">
       <CardHeader className="pb-3">
         <p className="text-[13px] font-medium text-muted-foreground">
-          {label}
+          <T>{label}</T>
         </p>
-        <p className="text-xs text-muted-foreground/80">{description}</p>
+        <p className="text-xs text-muted-foreground/80"><T>{description}</T></p>
       </CardHeader>
       <CardContent>
         {isLoading ? (
@@ -535,7 +539,7 @@ function RevenueBreakdownCard({
             ))}
           </div>
         ) : items.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No data yet.</p>
+          <p className="text-sm text-muted-foreground"><T>No data yet.</T></p>
         ) : (
           <ul className="space-y-2">
             {items.map((item) => {
@@ -547,7 +551,7 @@ function RevenueBreakdownCard({
                       {item.label}
                       {showOrderCount && (
                         <span className="ml-1.5 text-muted-foreground/80 text-xs font-normal">
-                          · {item.orderCount} {item.orderCount === 1 ? "order" : "orders"}
+                          · <T vars={{ n: item.orderCount }}>{item.orderCount === 1 ? "{n} order" : "{n} orders"}</T>
                         </span>
                       )}
                     </span>

@@ -6,6 +6,7 @@ import { Check, ChevronsUpDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { UseSearch } from "@/types/use-search";
 import { LoadingSpinner } from "./loading-spinner";
+import { useTr } from "@/lib/i18n";
 
 interface FormSearchProps<T, UseId> {
   value?: UseId extends true ? string : T;
@@ -33,6 +34,8 @@ export function FormSearch<T extends Entity, UseId extends boolean = false>({
   onEntityChange,
   useId
 }: FormSearchProps<T, UseId> ) {
+  const tr = useTr();
+  const what = tr(entityName);
   const [open, setOpen] = useState(false);
   const [entity, setEntity] = useState<T | undefined>();
 
@@ -84,7 +87,7 @@ export function FormSearch<T extends Entity, UseId extends boolean = false>({
           >
             {value
               ? (entity  ? entity.name : '' )
-              : `Select ${ entityName }...`}
+              : tr("Select {what}...", { what })}
             <ChevronsUpDown className="opacity-50 ml-2 w-4 h-4 shrink-0" />
           </Button>
         </PopoverTrigger>
@@ -92,14 +95,14 @@ export function FormSearch<T extends Entity, UseId extends boolean = false>({
           <Command>
             <CommandInput 
               onInput={(event) => setQ(event.currentTarget.value)}
-              placeholder={placeholder}
+              placeholder={tr(placeholder)}
             />
             <CommandList>
               { (autoQuery ||  q !== '') &&
-              <CommandGroup className="capitalize" heading={entityName}>
+              <CommandGroup className="capitalize" heading={what}>
                 {
                   (autoQuery ||  q !== '') && data?.length === 0 && !isLoading &&
-                <CommandEmpty>No {entityName} found.</CommandEmpty>
+                <CommandEmpty>{tr("No {what} found.", { what })}</CommandEmpty>
                 }
                 {
                   isLoading &&

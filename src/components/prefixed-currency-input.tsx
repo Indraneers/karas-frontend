@@ -4,6 +4,7 @@ import { toastError } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import CurrencyInput from "react-currency-input-field";
 import { useEffect, useState } from "react";
+import { trNow } from "@/lib/i18n";
 
 export function PrefixedCurrencyInput({
   className,
@@ -39,7 +40,7 @@ export function PrefixedCurrencyInput({
     const raw = convertCurrencyStringToRawCurrency(val);
 
     if (raw < 0) {
-      toastError("Currency can't be negative");
+      toastError(trNow("Currency can't be negative"));
       return;
     }
 

@@ -21,6 +21,7 @@ import { Button } from "./ui/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useMemo, useState } from "react";
+import { T } from "@/lib/i18n";
 import { Skeleton } from "./ui/skeleton";
 import { PaginationDetail } from "@/types/pagination";
 import { ContextOption } from "@/types/context-options";
@@ -229,7 +230,7 @@ export function DataTablePagination<TData extends RowData>({
                   colSpan={columns.length}
                   className="h-24 text-center"
                 >
-                  {isLoading ? "Loading..." : "No results."}
+                  <T>{isLoading ? "Loading..." : "No results."}</T>
                 </TableCell>
               </TableRow>
             )}
@@ -241,12 +242,11 @@ export function DataTablePagination<TData extends RowData>({
 
       <div className="flex justify-end items-center pt-4">
         <div className="flex-1 text-muted-foreground text-sm tabular-nums">
-          {paginationDetail.rowCount.toLocaleString()} total
+          <T vars={{ n: paginationDetail.rowCount.toLocaleString() }}>{"{n} total"}</T>
         </div>
         <div className="flex items-center space-x-2">
           <span className="mr-4 text-muted-foreground text-sm">
-            Page {paginationDetail.pagination.pageIndex + 1} of{" "}
-            {paginationDetail.pageCount}
+            <T vars={{ page: paginationDetail.pagination.pageIndex + 1, pages: paginationDetail.pageCount }}>{"Page {page} of {pages}"}</T>
           </span>
           <Button
             variant="outline"
@@ -450,7 +450,7 @@ export function DataTableAutoPagination<TData extends RowData>({
                   colSpan={columns.length}
                   className="h-24 text-center"
                 >
-                  {isLoading ? "Loading..." : "No results."}
+                  <T>{isLoading ? "Loading..." : "No results."}</T>
                 </TableCell>
               </TableRow>
             )}
@@ -459,8 +459,7 @@ export function DataTableAutoPagination<TData extends RowData>({
       </div>
       <div className="flex justify-end items-center px-4 py-2 pt-4">
         <div className="flex-1 text-muted-foreground text-sm">
-          {table.getSelectedRowModel().rows.length} of {table.getRowCount()}{" "}
-          row(s) selected.
+          <T vars={{ n: table.getSelectedRowModel().rows.length, total: table.getRowCount() }}>{"{n} of {total} row(s) selected."}</T>
         </div>
         <div className="flex items-center space-x-2">
           <Button

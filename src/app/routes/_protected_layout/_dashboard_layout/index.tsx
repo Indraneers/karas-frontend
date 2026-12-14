@@ -24,6 +24,7 @@ import {
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { format } from "date-fns";
 import { TodayPanel } from "@/features/analytic/components/today-panel";
+import { dateKm, T, useLang } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_protected_layout/_dashboard_layout/")({
   // Opening the app lands on New sale (where the shop spends the day); Home stays one tap away.
@@ -45,7 +46,7 @@ function Block({ label, children }: BlockProps) {
   return (
     <section className="space-y-4">
       <h2 className="text-[13px] font-medium text-muted-foreground">
-        {label}
+        <T>{label}</T>
       </h2>
       {children}
     </section>
@@ -53,13 +54,14 @@ function Block({ label, children }: BlockProps) {
 }
 
 export function Homepage() {
+  const lang = useLang((s) => s.lang);
   return (
     <Section className="pb-12">
       <SectionHeader className="justify-start gap-2">
-        <TypographyH1>Home</TypographyH1>
-        <span className="text-sm text-muted-foreground">{format(new Date(), "EEE d MMM")}</span>
+        <TypographyH1><T>Home</T></TypographyH1>
+        <span className="text-sm text-muted-foreground">{lang === "km" ? format(new Date(), "EEEE d MMMM", { locale: dateKm }) : format(new Date(), "EEE d MMM")}</span>
         <Link to="/pos" className="ml-auto inline-flex h-9 items-center rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90">
-          New sale
+          <T>New sale</T>
         </Link>
       </SectionHeader>
       <SectionContent className="space-y-10">

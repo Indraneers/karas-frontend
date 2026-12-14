@@ -7,6 +7,7 @@ import { AppConfigForm } from '@/features/app-config/components/app-config-form'
 import { AppConfig } from '@/features/app-config/types/app-config';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
+import { T, useTr } from '@/lib/i18n';
 
 export const Route = createFileRoute('/_protected_layout/_dashboard_layout/setting/invoice')({
   component: () => <InvoiceSettingPage />
@@ -14,6 +15,7 @@ export const Route = createFileRoute('/_protected_layout/_dashboard_layout/setti
 
 export function InvoiceSettingPage() {
   const queryClient = useQueryClient();
+  const tr = useTr();
   const { isError, isLoading, data } = useQuery({
     queryKey: ['config'],
     queryFn: () => getConfig()
@@ -31,22 +33,22 @@ export function InvoiceSettingPage() {
   });
 
   if (isError) {
-    return 'error';
+    return tr('error');
   }
 
   if (isLoading) {
-    return 'loading';
+    return tr('loading');
   }
 
   if (!data) {
-    return 'empty';
+    return tr('empty');
   }
 
   return (
     <Section>
       <SectionHeader>
         <TypographyH1>
-          Invoice settings
+          <T>Invoice settings</T>
         </TypographyH1>
       </SectionHeader>
       <SectionContent>

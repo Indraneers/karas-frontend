@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { InputTags } from "@/components/input-tags";
 import { toast } from "sonner";
+import { T, trNow, useTr } from "@/lib/i18n";
 
 const formSchema = z.object({
   id: z.number(),
@@ -33,6 +34,7 @@ interface AppConfigFormProps {
 }
 
 export function AppConfigForm({ data, handleSubmit }: AppConfigFormProps) {
+  const tr = useTr();
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: data
@@ -41,7 +43,7 @@ export function AppConfigForm({ data, handleSubmit }: AppConfigFormProps) {
   function onSubmit(values: z.infer<typeof formSchema>) {
     const { file, ...appConfig } = values;
     handleSubmit({ appConfig, file });
-    toast("Invoice config changed!");
+    toast(trNow("Invoice config changed!"));
   }
 
   useEffect(() => {
@@ -57,9 +59,9 @@ export function AppConfigForm({ data, handleSubmit }: AppConfigFormProps) {
             name="branchNameEn"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>English branch name</FormLabel>
+                <FormLabel><T>English branch name</T></FormLabel>
                 <FormControl>
-                  <Input className="w-[500px]" placeholder="Ex: Grantt Oil" {...field} />
+                  <Input className="w-[500px]" placeholder={tr("Ex: {example}", { example: "Grantt Oil" })} {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -70,9 +72,9 @@ export function AppConfigForm({ data, handleSubmit }: AppConfigFormProps) {
             name="branchNameKh"
             render={({ field }) => (
               <FormItem className="mt-6">
-                <FormLabel>Khmer branch name</FormLabel>
+                <FormLabel><T>Khmer branch name</T></FormLabel>
                 <FormControl>
-                  <Input className="w-[500px]" placeholder="Ex:" {...field} />
+                  <Input className="w-[500px]" placeholder={tr("Ex:")} {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -83,9 +85,9 @@ export function AppConfigForm({ data, handleSubmit }: AppConfigFormProps) {
             name="addressEn"
             render={({ field }) => (
               <FormItem className="mt-6">
-                <FormLabel>English address</FormLabel>
+                <FormLabel><T>English address</T></FormLabel>
                 <FormControl>
-                  <Input className="w-[800px]" placeholder="Ex:" {...field} />
+                  <Input className="w-[800px]" placeholder={tr("Ex:")} {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -96,9 +98,9 @@ export function AppConfigForm({ data, handleSubmit }: AppConfigFormProps) {
             name="addressKh"
             render={({ field }) => (
               <FormItem className="mt-6">
-                <FormLabel>Khmer address</FormLabel>
+                <FormLabel><T>Khmer address</T></FormLabel>
                 <FormControl>
-                  <Input className="w-[800px]" placeholder="Ex:" {...field} />
+                  <Input className="w-[800px]" placeholder={tr("Ex:")} {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -110,7 +112,7 @@ export function AppConfigForm({ data, handleSubmit }: AppConfigFormProps) {
             // eslint-disable-next-line @typescript-eslint/no-unused-vars
             render={({ field: { value, onChange, ...fieldProps } }) => (
               <FormItem className="mt-6">
-                <FormLabel>Logo</FormLabel>
+                <FormLabel><T>Logo</T></FormLabel>
                 <Input 
                   {...fieldProps}
                   id="picture" 
@@ -131,13 +133,13 @@ export function AppConfigForm({ data, handleSubmit }: AppConfigFormProps) {
              
             render={({ field: { value, onChange, ...fieldProps } }) => (
               <FormItem className="mt-6">
-                <FormLabel>Phone numbers</FormLabel>
+                <FormLabel><T>Phone numbers</T></FormLabel>
                 <InputTags
                   {...fieldProps}
                   className="border-foreground w-[500px]"
                   value={value}
                   onChange={onChange}
-                  placeholder="Enter phone number"
+                  placeholder={tr("Enter phone number")}
                 />
                 <FormMessage />
               </FormItem>
@@ -147,7 +149,7 @@ export function AppConfigForm({ data, handleSubmit }: AppConfigFormProps) {
         <Button 
           type="submit"
         >
-          Save
+          <T>Save</T>
         </Button>
       </form>
     </Form>

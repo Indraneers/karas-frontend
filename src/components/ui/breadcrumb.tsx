@@ -2,6 +2,7 @@ import * as React from "react";
 import { Slot } from "radix-ui";
 import { cn } from "@/lib/utils";
 import { ChevronRight, Ellipsis } from "lucide-react";
+import { T } from "@/lib/i18n";
 
 function Breadcrumb({ ...props }: React.ComponentProps<"nav">) {
   return <nav aria-label="breadcrumb" data-slot="breadcrumb" {...props} />;
@@ -89,7 +90,7 @@ function BreadcrumbEllipsis({
       {...props}
     >
       <Ellipsis className="size-4" />
-      <span className="sr-only">More</span>
+      <span className="sr-only"><T>More</T></span>
     </span>
   );
 }

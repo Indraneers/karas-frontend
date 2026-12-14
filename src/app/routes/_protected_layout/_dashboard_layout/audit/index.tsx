@@ -19,6 +19,7 @@ import { useSearchPagination } from "@/hooks/use-search-pagination";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { RowSelectionState } from "@tanstack/react-table";
+import { T, useTr } from "@/lib/i18n";
 
 export const Route = createFileRoute(
   "/_protected_layout/_dashboard_layout/audit/",
@@ -59,6 +60,7 @@ const auditServices = [
 
 export function AuditPage() {
   const navigate = useNavigate();
+  const tr = useTr();
   const [auditService, setAuditService] = useState<AuditServiceEnum>(
     AuditServiceEnum.SALE,
   );
@@ -78,7 +80,7 @@ export function AuditPage() {
   return (
     <Section>
       <SectionHeader>
-        <TypographyH1>Activity</TypographyH1>
+        <TypographyH1><T>Activity</T></TypographyH1>
       </SectionHeader>
       <SectionContent>
         <div>
@@ -89,18 +91,18 @@ export function AuditPage() {
             }
           >
             <SelectTrigger className="w-[180px]">
-              <SelectValue placeholder="What changed" />
+              <SelectValue placeholder={tr("What changed")} />
             </SelectTrigger>
             <SelectContent>
               <SelectGroup>
-                <SelectLabel>Show</SelectLabel>
+                <SelectLabel><T>Show</T></SelectLabel>
                 {auditServices.map((aS) => (
                   <SelectItem
                     className="cursor-pointer"
                     key={aS.value}
                     value={aS.value}
                   >
-                    {aS.content}
+                    <T>{aS.content}</T>
                   </SelectItem>
                 ))}
               </SelectGroup>

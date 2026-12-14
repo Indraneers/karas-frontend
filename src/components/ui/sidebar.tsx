@@ -15,6 +15,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { ViewVerticalIcon } from "@radix-ui/react-icons";
+import { T, useTr } from "@/lib/i18n";
 
 const SIDEBAR_COOKIE_NAME = "sidebar:state";
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
@@ -248,7 +249,7 @@ const SidebarTrigger = ({
       {...props}
     >
       <ViewVerticalIcon />
-      <span className="sr-only">Toggle Sidebar</span>
+      <span className="sr-only"><T>Toggle Sidebar</T></span>
     </Button>
   );
 };
@@ -258,14 +259,15 @@ const SidebarRail = ({
   ...props
 }: React.ComponentProps<"button">) => {
   const { toggleSidebar } = useSidebar();
+  const tr = useTr();
 
   return (
     <button
       data-sidebar="rail"
-      aria-label="Toggle Sidebar"
+      aria-label={tr("Toggle Sidebar")}
       tabIndex={-1}
       onClick={toggleSidebar}
-      title="Toggle Sidebar"
+      title={tr("Toggle Sidebar")}
       className={cn(
         "hidden group-data-[side=left]:-right-4 after:left-1/2 group-data-[side=right]:left-0 z-20 absolute after:absolute inset-y-0 after:inset-y-0 sm:flex hover:after:bg-sidebar-border w-4 after:w-[2px] transition-all -translate-x-1/2 ease-linear",
         "in-data-[side=left]:cursor-w-resize in-data-[side=right]:cursor-e-resize",

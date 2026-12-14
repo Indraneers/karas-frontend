@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { T } from "@/lib/i18n";
 import { Badge } from "@/components/ui/badge";
 import { XIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -57,7 +58,7 @@ const InputTags = React.forwardRef<HTMLInputElement, InputTagsProps>(
               onClick={() => removeTag(item)}
             >
               <XIcon className="w-3 h-3" />
-              <span className="sr-only">Remove {item}</span>
+              <span className="sr-only"><T vars={{ item }}>{"Remove {item}"}</T></span>
             </button>
           </Badge>
         ))}

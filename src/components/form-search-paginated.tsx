@@ -12,6 +12,7 @@ import { useDebounce } from "@uidotdev/usehooks";
 import React from "react";
 import { Entity } from "@/types/entity";
 import { VehicleDto } from "@/features/vehicle/types/vehicle.dto";
+import { useTr } from "@/lib/i18n";
 
 interface FormSearchPaginatedProps<T> {
   value?: T;
@@ -49,6 +50,8 @@ export function FormSearchPaginated<T extends Entity | VehicleDto>({
   onEntityChange,
   buttonClassName = ''
 }: FormSearchPaginatedProps<T> ) {
+  const tr = useTr();
+  const what = tr(entityName);
   const [open, setOpen] = useState(false);
   const [entity, setEntity] = useState<T | undefined>(value);
 
@@ -111,7 +114,7 @@ export function FormSearchPaginated<T extends Entity | VehicleDto>({
               {value ?
                 <span>{getDisplayName(value)}</span>
                 :
-                <span className="text-muted-foreground">{`Select ${ entityName }...`}</span>
+                <span className="text-muted-foreground">{tr("Select {what}...", { what })}</span>
               }
             </span>
             <ChevronDown className="opacity-50 ml-2 w-4 h-4 shrink-0" />
@@ -121,14 +124,14 @@ export function FormSearchPaginated<T extends Entity | VehicleDto>({
           <Command>
             <CommandInput
               onInput={(event) => setQ(event.currentTarget.value)}
-              placeholder={placeholder}
+              placeholder={tr(placeholder)}
             />
             <CommandList>
               { (autoQuery ||  q !== '') &&
-              <CommandGroup className="capitalize" heading={entityName}>
+              <CommandGroup className="capitalize" heading={what}>
                 {
                   (autoQuery ||  q !== '') && entityQuery.data?.pages && entityQuery.data?.pages.length > 0 && !entityQuery.isLoading &&
-                <CommandEmpty>No {entityName} found.</CommandEmpty>
+                <CommandEmpty>{tr("No {what} found.", { what })}</CommandEmpty>
                 }
                 {
                   entityQuery.isLoading &&

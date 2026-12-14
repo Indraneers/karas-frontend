@@ -22,6 +22,7 @@ import { CustomerDto } from "@/features/customer/types/customer.dto";
 import { VehicleDto } from "@/features/vehicle/types/vehicle.dto";
 import { VehicleType } from "@/features/vehicle/types/vehicle";
 import { vehicleTypeList } from "@/features/vehicle/utils/vehicle";
+import { T, trNow, useTr } from "@/lib/i18n";
 
 /** Mounted once in the dashboard layout. */
 export function EditSheets() {
@@ -68,6 +69,7 @@ function Shell({
   children: React.ReactNode;
 }) {
   const { close } = useEditSheet();
+  const tr = useTr();
   const [sure, setSure] = useState(false);
   useEffect(() => {
     if (!sure) return;
@@ -84,8 +86,8 @@ function Shell({
       }}
     >
       <div className="px-6 pb-4 pt-6 pr-14">
-        <SheetTitle className="text-xl font-semibold tracking-tight">{title}</SheetTitle>
-        <SheetDescription className={cn("mt-1 text-sm text-muted-foreground", !sub && "sr-only")}>{sub ?? title}</SheetDescription>
+        <SheetTitle className="text-xl font-semibold tracking-tight">{tr(title)}</SheetTitle>
+        <SheetDescription className={cn("mt-1 text-sm text-muted-foreground", !sub && "sr-only")}>{tr(sub ?? title)}</SheetDescription>
       </div>
       <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-6 pb-6">
         {loading ? (
@@ -106,15 +108,15 @@ function Shell({
             className={cn("rounded-full text-destructive hover:text-destructive", sure && "bg-danger-soft")}
             onClick={() => (sure ? onDelete() : setSure(true))}
           >
-            <Trash2 /> {sure ? "Tap again to delete" : "Delete"}
+            <Trash2 /> {tr(sure ? "Tap again to delete" : "Delete")}
           </Button>
         )}
         <div className="ml-auto flex gap-2">
           <Button type="button" variant="ghost" className="rounded-full" onClick={close}>
-            Cancel
+            {tr("Cancel")}
           </Button>
           <Button type="submit" disabled={!canSave || saving || loading} className="h-10 rounded-full px-6">
-            {saving ? "Saving…" : "Save"}
+            {tr(saving ? "Saving…" : "Save")}
           </Button>
         </div>
       </div>
@@ -126,8 +128,8 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
   return (
     <label className="block">
       <span className="mb-1.5 flex items-baseline justify-between text-sm font-medium">
-        {label}
-        {hint && <span className="text-xs font-normal text-muted-foreground">{hint}</span>}
+        <T>{label}</T>
+        {hint && <span className="text-xs font-normal text-muted-foreground"><T>{hint}</T></span>}
       </span>
       {children}
     </label>
@@ -148,12 +150,14 @@ function useRecord<T>(opts: {
   const { close } = useEditSheet();
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const fail = (e: unknown) => toast.error(toApiError(e).message || `Couldn't save the ${opts.what}`);
+  const what = () => trNow(opts.what);
+  const What = () => trNow(cap(opts.what));
+  const fail = (e: unknown) => toast.error(toApiError(e).message || trNow("Couldn't save the {what}", { what: what() }));
   const save = useMutation({
     mutationFn: opts.save,
     onSuccess: () => {
       void qc.invalidateQueries();
-      toast.success(opts.id ? `${cap(opts.what)} saved` : `${cap(opts.what)} added`);
+      toast.success(opts.id ? trNow("{What} saved", { What: What() }) : trNow("{What} added", { What: What() }));
       close();
     },
     onError: fail,
@@ -162,11 +166,11 @@ function useRecord<T>(opts: {
     mutationFn: () => opts.remove(opts.id!),
     onSuccess: () => {
       void qc.invalidateQueries();
-      toast.success(`${cap(opts.what)} deleted`);
+      toast.success(trNow("{What} deleted", { What: What() }));
       close();
       if (opts.id && pathname.includes(opts.id)) navigate({ to: opts.listPath });
     },
-    onError: (e) => toast.error(toApiError(e).message || `Couldn't delete the ${opts.what}`),
+    onError: (e) => toast.error(toApiError(e).message || trNow("Couldn't delete the {what}", { what: what() })),
   });
   return { save, remove };
 }
@@ -177,6 +181,7 @@ const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 
 function ServiceBody({ id }: { id?: string }) {
   const { data, isLoading } = useQuery({ queryKey: ["service-" + id], queryFn: () => getAutoServiceById(id!), enabled: !!id });
+  const tr = useTr();
   const [v, setV] = useState<ServiceDto>({ id: "", name: "", price: 0, active: true });
   useEffect(() => data && setV(data), [data]);
   const { save, remove } = useRecord<ServiceDto>({
@@ -197,7 +202,7 @@ function ServiceBody({ id }: { id?: string }) {
       onDelete={id ? () => remove.mutate() : undefined}
     >
       <Field label="Name">
-        <Input autoFocus className={inputCls} placeholder="Oil change" value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} />
+        <Input autoFocus className={inputCls} placeholder={tr("Oil change")} value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} />
       </Field>
       <Field label="Price">
         <PrefixedCurrencyInput
@@ -208,8 +213,8 @@ function ServiceBody({ id }: { id?: string }) {
       </Field>
       <div className="flex items-center justify-between gap-4 rounded-xl border bg-card p-4">
         <div>
-          <div className="text-sm font-medium">Show in new sale</div>
-          <div className="text-xs text-muted-foreground">Turn off to hide it without deleting.</div>
+          <div className="text-sm font-medium"><T>Show in new sale</T></div>
+          <div className="text-xs text-muted-foreground"><T>Turn off to hide it without deleting.</T></div>
         </div>
         <Switch checked={v.active} onCheckedChange={(active) => setV({ ...v, active })} />
       </div>
@@ -292,7 +297,7 @@ function VehicleBody({ id, customer }: { id?: string; customer?: CustomerDto }) 
       onDelete={id ? () => remove.mutate() : undefined}
     >
       <div>
-        <span className="mb-1.5 block text-sm font-medium">Type</span>
+        <span className="mb-1.5 block text-sm font-medium"><T>Type</T></span>
         <div className="grid grid-cols-5 gap-1.5">
           {vehicleTypeList.map((t) => {
             const on = v.vehicleType === t.value;
@@ -308,7 +313,7 @@ function VehicleBody({ id, customer }: { id?: string; customer?: CustomerDto }) 
                 )}
               >
                 <Icon className="size-5" />
-                {t.content}
+                <T>{t.content}</T>
               </button>
             );
           })}

@@ -9,6 +9,7 @@ import {
   convertDiscreteQuantityToVariableQuantity,
   convertDisplayQuantityToVariableQuantity,
 } from "@/features/unit/util/convert";
+import { useTr } from "@/lib/i18n";
 
 interface CounterProps {
   className?: string;
@@ -28,6 +29,7 @@ export function ItemCounter({
   setValue,
 }: CounterProps) {
   const [displayQuantity, setDisplayQuantity] = useState<string>();
+  const tr = useTr();
 
   function handleInput(event: React.FormEvent<HTMLInputElement>) {
     const { value } = event.currentTarget;
@@ -72,21 +74,21 @@ export function ItemCounter({
       <button
         type="button"
         onClick={() => updateValue(Number(displayQuantity) - 1)}
-        aria-label="Decrease"
+        aria-label={tr("Decrease")}
         className="flex items-center justify-center w-6 h-6 rounded text-muted-foreground hover:text-foreground hover:bg-foreground/[0.05]"
       >
         <Minus className="size-3.5" strokeWidth={2} />
       </button>
       <ItemCartInput
         className="w-full h-full"
-        suffix={variable ? baseUnit || "" : "Qty"}
+        suffix={variable ? baseUnit || "" : tr("Qty")}
         value={displayQuantity}
         onInput={handleInput}
       />
       <button
         type="button"
         onClick={() => updateValue(Number(displayQuantity) + 1)}
-        aria-label="Increase"
+        aria-label={tr("Increase")}
         className="flex items-center justify-center w-6 h-6 rounded text-muted-foreground hover:text-foreground hover:bg-foreground/[0.05]"
       >
         <Plus className="size-3.5" strokeWidth={2} />

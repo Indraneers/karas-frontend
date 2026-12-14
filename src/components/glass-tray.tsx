@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { ArrowLeft, X } from "lucide-react";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
+import { useTr } from "@/lib/i18n";
 
 /**
  * The doop "Tray": one floating liquid-glass sheet whose height springs to fit
@@ -27,6 +28,7 @@ export function GlassTray({
   className?: string;
   children: React.ReactNode;
 }) {
+  const tr = useTr();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
@@ -43,18 +45,18 @@ export function GlassTray({
             <button
               type="button"
               onClick={onBack}
-              aria-label="Back"
+              aria-label={tr("Back")}
               className="-ml-2 mt-1 grid size-9 shrink-0 place-items-center rounded-full hover:bg-foreground/5"
             >
               <ArrowLeft className="size-4" />
             </button>
           )}
           <div className="min-w-0 flex-1">
-            <DialogDescription className={cn("truncate text-xs", !kicker && "sr-only")}>{kicker || "Tray"}</DialogDescription>
+            <DialogDescription className={cn("truncate text-xs", !kicker && "sr-only")}>{kicker || tr("Tray")}</DialogDescription>
             <DialogTitle className="text-xl font-semibold tracking-tight">{title}</DialogTitle>
           </div>
           <DialogClose
-            aria-label="Close"
+            aria-label={tr("Close")}
             className="grid size-9 shrink-0 place-items-center rounded-full bg-foreground/[0.06] text-muted-foreground hover:bg-foreground/10 hover:text-foreground"
           >
             <X className="size-4" />

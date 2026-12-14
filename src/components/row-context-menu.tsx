@@ -24,6 +24,7 @@ import { Button } from "@/components/ui/button";
 import { DeleteWithConfirmation } from "@/components/delete-with-confirmation";
 import { ContextOption } from "@/types/context-options";
 import { cn } from "@/lib/utils";
+import { T as Tx, trNow, useTr } from "@/lib/i18n";
 
 export interface PendingConfirm {
   title: string;
@@ -56,11 +57,11 @@ export function resolve<T>(o: ContextOption<T>, row: T): Resolved | null {
       destructive: true,
       node: (
         <>
-          <Trash2 /> Delete
+          <Trash2 /> <Tx>Delete</Tx>
         </>
       ),
       confirm: {
-        title: `Delete this ${p.object}?`,
+        title: trNow("Delete this {what}?", { what: trNow(p.object) }),
         description: "This can't be undone.",
         action: "Delete",
         run: p.onConfirm,
@@ -124,15 +125,16 @@ export function ConfirmDialog({
   pending: PendingConfirm | null;
   onClose: () => void;
 }) {
+  const tr = useTr();
   return (
     <Dialog open={!!pending} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-sm">
         <DialogHeader>
-          <DialogTitle>{pending?.title}</DialogTitle>
-          {pending?.description && <DialogDescription>{pending.description}</DialogDescription>}
+          <DialogTitle>{pending && tr(pending.title)}</DialogTitle>
+          {pending?.description && <DialogDescription>{tr(pending.description)}</DialogDescription>}
         </DialogHeader>
         <DialogFooter className="gap-2">
-          <Button variant="secondary" onClick={onClose}>Cancel</Button>
+          <Button variant="secondary" onClick={onClose}>{tr("Cancel")}</Button>
           <Button
             variant={pending?.action === "Delete" ? "destructive" : "default"}
             className={cn("min-w-24")}
@@ -141,7 +143,7 @@ export function ConfirmDialog({
               onClose();
             }}
           >
-            {pending?.action}
+            {pending && tr(pending.action)}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -163,6 +165,7 @@ export function RowActionsButton<T>({
   const items = options.map((o) => resolve(o, row)).filter((x): x is Resolved => x !== null);
   const normal = items.filter((i) => !i.destructive);
   const danger = items.filter((i) => i.destructive);
+  const tr = useTr();
   if (!items.length) return null;
 
   const render = (i: Resolved) => (
@@ -186,7 +189,7 @@ export function RowActionsButton<T>({
         <Button
           variant="ghost"
           size="icon"
-          aria-label="Actions"
+          aria-label={tr("Actions")}
           className="size-8 rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground focus-visible:ring-2"
           onClick={(e) => e.stopPropagation()}
         >

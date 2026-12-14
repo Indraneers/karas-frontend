@@ -7,6 +7,7 @@ import { Button } from "./ui/button";
 import { cn } from "@/lib/utils";
 import { Paintbrush } from "lucide-react";
 import { SOFT_PALETTE, softenColor } from "@/lib/color";
+import { T } from "@/lib/i18n";
 
 export function ColorPicker({
   background,
@@ -40,7 +41,7 @@ export function ColorPicker({
               <Paintbrush className="w-4 h-4" />
             )}
             <div className="flex-1 truncate">
-              {background ? background : "Pick a color"}
+              {background ? background : <T>Pick a color</T>}
             </div>
           </div>
         </Button>

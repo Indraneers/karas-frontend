@@ -10,6 +10,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { useTr } from "@/lib/i18n";
 
 interface DeleteWithConfirmationProps {
   onConfirm: () => void;
@@ -23,6 +24,8 @@ export function DeleteWithConfirmation({
   object,
 }: DeleteWithConfirmationProps) {
   const [open, setOpen] = useState(false);
+  const tr = useTr();
+  const what = tr(object);
 
   const handleConfirm = () => {
     onConfirm();
@@ -37,24 +40,24 @@ export function DeleteWithConfirmation({
           onClick={(e) => e.stopPropagation()}
         >
           <Trash className="w-4 h-4" />
-          Delete {object}
+          {tr("Delete {what}", { what })}
         </button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Delete this {object}?</DialogTitle>
-          <DialogDescription>This action cannot be undone.</DialogDescription>
+          <DialogTitle>{tr("Delete this {what}?", { what })}</DialogTitle>
+          <DialogDescription>{tr("This action cannot be undone.")}</DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <Button variant="outline" onClick={() => setOpen(false)}>
-            Cancel
+            {tr("Cancel")}
           </Button>
           <Button
             variant="destructive"
             onClick={handleConfirm}
             disabled={isLoading}
           >
-            {isLoading ? "Deleting..." : "Delete"}
+            {tr(isLoading ? "Deleting..." : "Delete")}
           </Button>
         </DialogFooter>
       </DialogContent>

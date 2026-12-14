@@ -13,6 +13,7 @@ import {
   PopoverContent,
   PopoverTrigger
 } from "@/components/ui/popover";
+import { dateKm, useLang, useTr } from "@/lib/i18n";
 
 interface DatePickerWithRangeProps extends React.HTMLAttributes<HTMLDivElement> {
   value: DateRange | undefined;
@@ -24,6 +25,9 @@ export function DatePickerWithRange({
 } : DatePickerWithRangeProps) {
   
   const dateRange = value;
+  const tr = useTr();
+  const lang = useLang((s) => s.lang);
+  const opts = lang === "km" ? { locale: dateKm } : undefined;
 
   return (
     <div className={cn("grid gap-2", className)}>
@@ -41,14 +45,14 @@ export function DatePickerWithRange({
             {dateRange?.from ? (
               dateRange.to ? (
                 <>
-                  {format(dateRange.from, "LLL dd, y")} -{" "}
-                  {format(dateRange.to, "LLL dd, y")}
+                  {format(dateRange.from, "LLL dd, y", opts)} -{" "}
+                  {format(dateRange.to, "LLL dd, y", opts)}
                 </>
               ) : (
-                format(dateRange.from, "LLL dd, y")
+                format(dateRange.from, "LLL dd, y", opts)
               )
             ) : (
-              <span>Pick a date</span>
+              <span>{tr("Pick a date")}</span>
             )}
           </Button>
         </PopoverTrigger>
