@@ -19,6 +19,7 @@ import CarIcon from "@/features/vehicle/assets/car.svg?react";
 import TruckIcon from "@/features/vehicle/assets/truck.svg?react";
 import { toastError } from "@/lib/toast";
 import { cn } from "@/lib/utils";
+import { T, trNow, useTr } from "@/lib/i18n";
 
 export type ContactStep = "who" | "vehicles" | "newCustomer" | "newVehicle";
 
@@ -59,6 +60,7 @@ export function ContactTray({
   const [step, setStep] = useState<ContactStep>(initialStep);
   const [owner, setOwner] = useState<CustomerDto | null>(null);
   const [trail, setTrail] = useState<ContactStep[]>([]);
+  const tr = useTr();
 
   useEffect(() => {
     if (open) {
@@ -88,13 +90,13 @@ export function ContactTray({
   }
 
   const titles: Record<ContactStep, string> = {
-    who: "Who's this for?",
-    vehicles: "Which vehicle?",
-    newCustomer: "New customer",
-    newVehicle: "New vehicle",
+    who: tr("Who's this for?"),
+    vehicles: tr("Which vehicle?"),
+    newCustomer: tr("New customer"),
+    newVehicle: tr("New vehicle"),
   };
   const kicker =
-    step === "who" ? "Customer" : owner ? [owner.name, shown(owner.contact)].filter(Boolean).join(" · ") : "Walk-in";
+    step === "who" ? tr("Customer") : owner ? [owner.name, shown(owner.contact)].filter(Boolean).join(" · ") : tr("Walk-in");
 
   return (
     <GlassTray
@@ -149,6 +151,7 @@ function WhoStep({
   onNewVehicle: () => void;
 }) {
   const [text, setText] = useState("");
+  const tr = useTr();
   const vq = useInfiniteSearch({ getEntity: getVehicles, key: ["vehicles"] });
   const cq = useInfiniteSearch({ getEntity: getCustomers, key: ["customers"] });
   const typing = text.trim() !== "";
@@ -168,13 +171,13 @@ function WhoStep({
             vq.setQ(e.target.value);
             cq.setQ(e.target.value);
           }}
-          placeholder="Name, phone or plate"
+          placeholder={tr("Name, phone or plate")}
           className="h-12 rounded-2xl border-transparent bg-foreground/[0.05] pl-11 pr-10 text-[15px]"
         />
         {typing && (
           <button
             type="button"
-            aria-label="Clear"
+            aria-label={tr("Clear")}
             onClick={() => {
               setText("");
               vq.setQ("");
@@ -198,7 +201,7 @@ function WhoStep({
               key={"v" + v.id}
               onClick={() => onVehicle(v)}
               icon={<span className="[&_svg]:size-5">{getVehicleIcon(v.vehicleType)}</span>}
-              title={<span className="font-mono">{shown(v.plateNumber) ?? "No plate"}</span>}
+              title={<span className="font-mono">{shown(v.plateNumber) ?? tr("No plate")}</span>}
               meta={[shown(v.makeAndModel), v.customer?.name].filter(Boolean).join(" · ")}
             />
           ))}
@@ -208,19 +211,19 @@ function WhoStep({
               onClick={() => onCustomer(c)}
               icon={<Initials name={c.name} />}
               title={c.name}
-              meta={shown(c.contact) ?? "No phone"}
+              meta={shown(c.contact) ?? tr("No phone")}
             />
           ))}
         </div>
       )}
 
       {typing && !loading && vehicles.length === 0 && customers.length === 0 && (
-        <p className="-mt-1 text-center text-sm text-muted-foreground">Nothing matches “{text.trim()}”.</p>
+        <p className="-mt-1 text-center text-sm text-muted-foreground">{tr("Nothing matches “{q}”.", { q: text.trim() })}</p>
       )}
 
       <div className="flex flex-col">
-        <AddRow onClick={onNewCustomer} title="New customer" meta="Name and phone, then their vehicle" />
-        <AddRow onClick={onNewVehicle} title="Walk-in vehicle" meta="No name needed. Type, plate, km" />
+        <AddRow onClick={onNewCustomer} title={tr("New customer")} meta={tr("Name and phone, then their vehicle")} />
+        <AddRow onClick={onNewVehicle} title={tr("Walk-in vehicle")} meta={tr("No name needed. Type, plate, km")} />
       </div>
     </>
   );
@@ -233,6 +236,7 @@ function VehiclesStep({ owner, onPick, onAdd }: { owner: CustomerDto; onPick: (v
     queryKey: ["customer-vehicles", owner.id],
     queryFn: () => getVehiclesByCustomerId(owner.id!),
   });
+  const tr = useTr();
   return (
     <>
       {q.isLoading && <Skeleton className="h-16 rounded-2xl" />}
@@ -243,14 +247,14 @@ function VehiclesStep({ owner, onPick, onAdd }: { owner: CustomerDto; onPick: (v
               key={v.id}
               onClick={() => onPick(v)}
               icon={<span className="[&_svg]:size-5">{getVehicleIcon(v.vehicleType)}</span>}
-              title={<span className="font-mono">{shown(v.plateNumber) ?? "No plate"}</span>}
+              title={<span className="font-mono">{shown(v.plateNumber) ?? tr("No plate")}</span>}
               meta={[shown(v.makeAndModel), v.mileage ? `${v.mileage.toLocaleString()} km` : null].filter(Boolean).join(" · ") || "—"}
             />
           ))}
         </div>
       )}
-      {q.data && q.data.length === 0 && <p className="text-sm text-muted-foreground">No vehicles yet.</p>}
-      <AddRow onClick={onAdd} title="Add a vehicle" meta="Car, motorcycle, tuk-tuk…" />
+      {q.data && q.data.length === 0 && <p className="text-sm text-muted-foreground"><T>No vehicles yet.</T></p>}
+      <AddRow onClick={onAdd} title={tr("Add a vehicle")} meta={tr("Car, motorcycle, tuk-tuk…")} />
     </>
   );
 }
@@ -261,6 +265,7 @@ function NewCustomerStep({ onCreated }: { onCreated: (c: CustomerDto) => void })
   const qc = useQueryClient();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const tr = useTr();
   const save = useMutation({
     mutationFn: () => createCustomer({ id: "", name: name.trim(), contact: phone.trim(), note: "", address: "" }),
     onSuccess: (c) => {
@@ -268,7 +273,7 @@ function NewCustomerStep({ onCreated }: { onCreated: (c: CustomerDto) => void })
       onCreated(c);
     },
     onError: (e: Error) =>
-      toastError(/unique|duplicate|exists/i.test(e.message) ? "Someone with that name already exists. Search for them, or add a surname." : e.message),
+      toastError(/unique|duplicate|exists/i.test(e.message) ? trNow("Someone with that name already exists. Search for them, or add a surname.") : e.message),
   });
   return (
     <form
@@ -278,10 +283,10 @@ function NewCustomerStep({ onCreated }: { onCreated: (c: CustomerDto) => void })
         if (name.trim()) save.mutate();
       }}
     >
-      <Input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="Name" className="h-12 rounded-2xl border-transparent bg-foreground/[0.05] text-[15px]" />
-      <Input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" placeholder="Phone (optional)" className="h-12 rounded-2xl border-transparent bg-foreground/[0.05] text-[15px]" />
+      <Input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder={tr("Name")} className="h-12 rounded-2xl border-transparent bg-foreground/[0.05] text-[15px]" />
+      <Input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" placeholder={tr("Phone (optional)")} className="h-12 rounded-2xl border-transparent bg-foreground/[0.05] text-[15px]" />
       <Button type="submit" disabled={!name.trim() || save.isPending} className="mt-2 h-14 rounded-full text-base font-semibold">
-        Next: their vehicle
+        <T>Next: their vehicle</T>
       </Button>
     </form>
   );
@@ -298,6 +303,7 @@ function NewVehicleStep({ owner, onSaved }: { owner: CustomerDto | null; onSaved
   const [addOwner, setAddOwner] = useState(false);
   const [ownerName, setOwnerName] = useState("");
   const [ownerPhone, setOwnerPhone] = useState("");
+  const tr = useTr();
   const kmNum = km ? Number(km.replace(/[^\d]/g, "")) : 0;
 
   // remembered so a retry after a failed vehicle save doesn't create the owner twice
@@ -335,9 +341,9 @@ function NewVehicleStep({ owner, onSaved }: { owner: CustomerDto | null; onSaved
     onError: (e: Error) =>
       toastError(
         /plate/i.test(e.message)
-          ? "That plate is already saved. Go back and search for it."
+          ? trNow("That plate is already saved. Go back and search for it.")
           : /unique|duplicate|exists/i.test(e.message)
-            ? "Someone with that name already exists. Go back and search for them."
+            ? trNow("Someone with that name already exists. Go back and search for them.")
             : e.message
       ),
   });
@@ -350,7 +356,7 @@ function NewVehicleStep({ owner, onSaved }: { owner: CustomerDto | null; onSaved
         save.mutate();
       }}
     >
-      <div className="grid grid-cols-5 gap-2" role="radiogroup" aria-label="Vehicle type">
+      <div className="grid grid-cols-5 gap-2" role="radiogroup" aria-label={tr("Vehicle type")}>
         {TYPES.map((t) => (
           <button
             key={t.value}
@@ -364,7 +370,7 @@ function NewVehicleStep({ owner, onSaved }: { owner: CustomerDto | null; onSaved
             )}
           >
             <t.icon className="size-6" />
-            {t.label}
+            {tr(t.label)}
           </button>
         ))}
       </div>
@@ -372,11 +378,11 @@ function NewVehicleStep({ owner, onSaved }: { owner: CustomerDto | null; onSaved
         autoFocus
         value={plate}
         onChange={(e) => setPlate(e.target.value.toUpperCase())}
-        placeholder="Plate · partial is fine"
+        placeholder={tr("Plate · partial is fine")}
         className="h-14 rounded-2xl border-transparent bg-foreground/[0.05] text-center font-mono text-xl font-semibold tracking-wider placeholder:font-sans placeholder:text-[15px] placeholder:font-normal placeholder:tracking-normal"
       />
       <div className="grid grid-cols-[1fr_130px] gap-2">
-        <Input value={model} onChange={(e) => setModel(e.target.value)} placeholder="Make & model" className="h-12 rounded-2xl border-transparent bg-foreground/[0.05] text-[15px]" />
+        <Input value={model} onChange={(e) => setModel(e.target.value)} placeholder={tr("Make & model")} className="h-12 rounded-2xl border-transparent bg-foreground/[0.05] text-[15px]" />
         <div className="relative">
           <Input
             value={km}
@@ -385,7 +391,7 @@ function NewVehicleStep({ owner, onSaved }: { owner: CustomerDto | null; onSaved
               setKm(n ? n.toLocaleString() : "");
             }}
             inputMode="numeric"
-            placeholder="Odometer"
+            placeholder={tr("Odometer")}
             className="h-12 rounded-2xl border-transparent bg-foreground/[0.05] pr-10 text-[15px] tabular-nums"
           />
           <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">km</span>
@@ -394,8 +400,8 @@ function NewVehicleStep({ owner, onSaved }: { owner: CustomerDto | null; onSaved
       {!owner &&
         (addOwner ? (
           <div className="grid grid-cols-2 gap-2">
-            <Input autoFocus value={ownerName} onChange={(e) => setOwnerName(e.target.value)} placeholder="Owner name" className="h-12 rounded-2xl border-transparent bg-foreground/[0.05] text-[15px]" />
-            <Input value={ownerPhone} onChange={(e) => setOwnerPhone(e.target.value)} inputMode="tel" placeholder="Phone" className="h-12 rounded-2xl border-transparent bg-foreground/[0.05] text-[15px]" />
+            <Input autoFocus value={ownerName} onChange={(e) => setOwnerName(e.target.value)} placeholder={tr("Owner name")} className="h-12 rounded-2xl border-transparent bg-foreground/[0.05] text-[15px]" />
+            <Input value={ownerPhone} onChange={(e) => setOwnerPhone(e.target.value)} inputMode="tel" placeholder={tr("Phone")} className="h-12 rounded-2xl border-transparent bg-foreground/[0.05] text-[15px]" />
           </div>
         ) : (
           <button
@@ -403,14 +409,14 @@ function NewVehicleStep({ owner, onSaved }: { owner: CustomerDto | null; onSaved
             onClick={() => setAddOwner(true)}
             className="flex h-12 items-center justify-between rounded-2xl border border-dashed border-foreground/20 px-4 text-sm hover:bg-foreground/[0.03]"
           >
-            <span className="text-muted-foreground">Owner · Walk-in</span>
+            <span className="text-muted-foreground"><T>Owner · Walk-in</T></span>
             <span className="inline-flex items-center gap-1 font-medium">
-              <Plus className="size-3.5" /> Add owner
+              <Plus className="size-3.5" /> <T>Add owner</T>
             </span>
           </button>
         ))}
       <Button type="submit" disabled={save.isPending} className="mt-2 h-14 rounded-full text-base font-semibold">
-        {save.isPending ? "Saving…" : "Save and attach"}
+        <T>{save.isPending ? "Saving…" : "Save and attach"}</T>
       </Button>
     </form>
   );

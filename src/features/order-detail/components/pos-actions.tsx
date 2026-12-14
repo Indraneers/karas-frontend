@@ -21,6 +21,7 @@ import { addDays, format, startOfDay } from "date-fns";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { formatMoney } from "@/features/currency/utils/currency";
+import { T, dateKm, trNow, useLang, useTr } from "@/lib/i18n";
 
 interface PosActionsProps {
   className?: string;
@@ -48,6 +49,9 @@ export function POSActions({ saleId, className, handlePayment }: PosActionsProps
   const navigate = useNavigate();
   const auth = useAuth();
   const userId = auth.user?.profile?.sub || "";
+  const tr = useTr();
+  const lang = useLang((s) => s.lang);
+  const dateOpts = lang === "km" ? { locale: dateKm } : undefined;
 
   const total = getTotal({ items, maintenanceServices: maintenance.services, discount });
   const owes = Math.max(0, total - paidAmount);
@@ -69,15 +73,15 @@ export function POSActions({ saleId, className, handlePayment }: PosActionsProps
       return false;
     }
     if (items.length === 0 && maintenance.services.length === 0) {
-      toastError("Cart is empty");
+      toastError(trNow("Cart is empty"));
       return false;
     }
     if (!userId) {
-      toastError("Not signed in");
+      toastError(trNow("Not signed in"));
       return false;
     }
     if (total < 0) {
-      toastError("Total is negative");
+      toastError(trNow("Total is negative"));
       return false;
     }
     return true;
@@ -103,7 +107,7 @@ export function POSActions({ saleId, className, handlePayment }: PosActionsProps
   async function submit(status: StatusEnum) {
     if (saleMutation.isPending) return;
     if (status === StatusEnum.HOLD && paidAmount > total) {
-      toastError("Paid now is more than the total");
+      toastError(trNow("Paid now is more than the total"));
       return;
     }
     // paying everything in the Hold step is simply paid in full
@@ -126,8 +130,8 @@ export function POSActions({ saleId, className, handlePayment }: PosActionsProps
     setSelector(ItemSelectionEnum.CATEGORY);
     // done: back to the sales list with the receipt printing on the side
     printInvoice(data.id);
-    toast.success(`${data.id} saved`, {
-      action: { label: "Open", onClick: () => navigate({ to: "/sales/$saleId", params: { saleId: data.id } }) },
+    toast.success(trNow("{id} saved", { id: data.id }), {
+      action: { label: trNow("Open"), onClick: () => navigate({ to: "/sales/$saleId", params: { saleId: data.id } }) },
     });
     navigate({ to: "/sales" });
   }
@@ -142,21 +146,21 @@ export function POSActions({ saleId, className, handlePayment }: PosActionsProps
         onClick={() => openTray("hold")}
         className="h-14 rounded-full px-6 text-[15px] font-semibold hover:bg-foreground/10"
       >
-        <Pause className="size-4" strokeWidth={2.2} /> Hold
+        <Pause className="size-4" strokeWidth={2.2} /> <T>Hold</T>
       </Button>
       <Button
         disabled={isEmpty}
         onClick={() => openTray("pay")}
         className="h-14 flex-1 rounded-full text-lg font-semibold tabular-nums"
       >
-        {isEmpty ? "Add items" : <>Pay {money(total)}</>}
+        {isEmpty ? tr("Add items") : tr("Pay {amount}", { amount: money(total) })}
       </Button>
 
       <GlassTray
         open={open}
         onOpenChange={(o) => !pending && setOpen(o)}
         kicker={[pos.customer.name, pos.vehicle.plateNumber !== "-" ? pos.vehicle.plateNumber : null].filter(Boolean).join(" · ")}
-        title={step === "pay" ? "Pay" : "Hold"}
+        title={tr(step === "pay" ? "Pay" : "Hold")}
         onBack={step === "hold" ? () => setStep("pay") : undefined}
         stepKey={step}
       >
@@ -164,8 +168,8 @@ export function POSActions({ saleId, className, handlePayment }: PosActionsProps
               <>
                 <div className="flex flex-col items-center gap-3 py-2">
                   <span className="text-[13px] text-muted-foreground tabular-nums">
-                    {count} {count === 1 ? "item" : "items"}
-                    {discount > 0 && <> · {money(discount)} off</>}
+                    {tr(count === 1 ? "{n} item" : "{n} items", { n: count })}
+                    {discount > 0 && <> · {tr("{amount} off", { amount: money(discount) })}</>}
                   </span>
                   <span className="text-[56px] font-semibold leading-none tracking-tight tabular-nums">{money(total)}</span>
                   <IssuedDate />
@@ -177,7 +181,7 @@ export function POSActions({ saleId, className, handlePayment }: PosActionsProps
                     onClick={() => submit(StatusEnum.PAID)}
                     className="h-14 rounded-full bg-success text-base font-semibold text-white hover:bg-success/90"
                   >
-                    Paid in full
+                    <T>Paid in full</T>
                   </Button>
                   <Button
                     size="lg"
@@ -186,7 +190,7 @@ export function POSActions({ saleId, className, handlePayment }: PosActionsProps
                     onClick={() => goHold()}
                     className="h-12 rounded-full bg-warning-soft font-semibold text-warning hover:bg-warning-soft/80"
                   >
-                    Hold · they owe
+                    <T>Hold · they owe</T>
                   </Button>
                 </div>
               </>
@@ -194,7 +198,7 @@ export function POSActions({ saleId, className, handlePayment }: PosActionsProps
               <>
                 <div className="flex flex-col gap-2">
                   <label htmlFor="paid-now" className="text-xs text-muted-foreground">
-                    They paid now
+                    <T>They paid now</T>
                   </label>
                   <div className="flex items-center rounded-2xl bg-muted px-4 h-16 focus-within:ring-2 focus-within:ring-ring">
                     <span className="text-3xl font-semibold text-muted-foreground">$</span>
@@ -214,30 +218,30 @@ export function POSActions({ saleId, className, handlePayment }: PosActionsProps
                           paidAmount === q.cents ? "bg-foreground text-background border-foreground" : "hover:bg-muted"
                         )}
                       >
-                        {q.label}
+                        {tr(q.label)}
                       </button>
                     ))}
                   </div>
                 </div>
 
                 <div className="border-t pt-4 flex items-baseline justify-between">
-                  <span className="font-medium">Still owes</span>
+                  <span className="font-medium"><T>Still owes</T></span>
                   <span className="text-4xl font-semibold tracking-tight tabular-nums text-destructive">
                     {money(owes)}
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-muted-foreground">Sale date</span>
+                  <span className="text-muted-foreground"><T>Sale date</T></span>
                   <IssuedDate />
                 </div>
                 <div className="-mt-2 flex items-center justify-between text-sm">
-                  <span className="text-muted-foreground">Pay by</span>
+                  <span className="text-muted-foreground"><T>Pay by</T></span>
                   <Popover>
                     <PopoverTrigger asChild>
                       <Button variant="secondary" size="sm" className="rounded-full font-semibold tabular-nums">
                         <CalendarClock className="size-4" />
-                        {format(dueAt, "EEE d MMM")}
+                        {format(dueAt, "EEE d MMM", dateOpts)}
                       </Button>
                     </PopoverTrigger>
                     <PopoverContent align="end" className="w-auto p-0">
@@ -263,7 +267,7 @@ export function POSActions({ saleId, className, handlePayment }: PosActionsProps
                         on ? "bg-foreground text-background" : "bg-secondary text-muted-foreground hover:bg-foreground/10 hover:text-foreground"
                       )}
                     >
-                      {d === 7 ? "1 week" : d === 14 ? "2 weeks" : d === 30 ? "1 month" : `${d} days`}
+                      {d === 7 ? tr("1 week") : d === 14 ? tr("2 weeks") : d === 30 ? tr("1 month") : tr("{n} days", { n: d })}
                     </button>
                     );
                   })}
@@ -275,7 +279,7 @@ export function POSActions({ saleId, className, handlePayment }: PosActionsProps
                   onClick={() => submit(StatusEnum.HOLD)}
                   className="h-14 rounded-full bg-foreground text-base font-semibold text-background hover:bg-foreground/90"
                 >
-                  Hold · owes {money(owes)}
+                  {tr("Hold · owes {amount}", { amount: money(owes) })}
                 </Button>
               </>
             )}
@@ -290,6 +294,8 @@ function IssuedDate() {
   const { issuedAt, setIssuedAt } = usePosStore();
   const at = issuedAt ?? new Date();
   const isNow = !issuedAt;
+  const tr = useTr();
+  const lang = useLang((s) => s.lang);
   function setDay(d: Date) {
     const next = new Date(d);
     next.setHours(at.getHours(), at.getMinutes(), 0, 0);
@@ -312,19 +318,19 @@ function IssuedDate() {
               className={cn("rounded-full font-semibold tabular-nums", isNow && "text-muted-foreground")}
             >
               <CalendarClock className="size-4" />
-              {isNow ? "Today, now" : format(at, "EEE d MMM, h:mm a")}
+              {isNow ? tr("Today, now") : format(at, "EEE d MMM, h:mm a", lang === "km" ? { locale: dateKm } : undefined)}
             </Button>
           </PopoverTrigger>
           <PopoverContent align="end" className="w-auto p-0">
             <Calendar mode="single" selected={at} onSelect={(d) => d && setDay(d)} disabled={{ after: new Date() }} />
             <div className="flex items-center gap-2 border-t p-3">
-              <span className="text-xs text-muted-foreground">Time</span>
+              <span className="text-xs text-muted-foreground"><T>Time</T></span>
               <Input type="time" value={format(at, "HH:mm")} onChange={(e) => setTime(e.target.value)} className="h-9 w-32" />
             </div>
           </PopoverContent>
         </Popover>
         {!isNow && (
-          <button type="button" aria-label="Use now" title="Use now" onClick={() => setIssuedAt(null)} className="grid size-8 place-items-center rounded-full text-muted-foreground hover:bg-foreground/5">
+          <button type="button" aria-label={tr("Use now")} title={tr("Use now")} onClick={() => setIssuedAt(null)} className="grid size-8 place-items-center rounded-full text-muted-foreground hover:bg-foreground/5">
             <X className="size-3.5" />
           </button>
         )}

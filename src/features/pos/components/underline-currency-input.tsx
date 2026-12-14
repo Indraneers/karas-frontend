@@ -1,3 +1,4 @@
+import { trNow } from "@/lib/i18n";
 import * as React from "react";
 import CurrencyInput, { CurrencyInputProps } from 'react-currency-input-field';
 import { cn } from "@/lib/utils";
@@ -14,7 +15,7 @@ const UnderlineCurrencyInput = React.forwardRef<HTMLInputElement, CurrencyInputP
     
     const handleValueChange: CurrencyInputProps['onValueChange'] = (value, name, values) => {
       if (Number(value) < 0) {
-        toastError("Currency can't be negative");
+        toastError(trNow("Currency can't be negative"));
         return;
       }
 

@@ -15,6 +15,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { updateVehicle } from "@/features/vehicle/api/vehicle";
 import { VehicleForm } from "@/features/vehicle/components/vehicle-form";
 import { SalesHistory } from "@/features/sale/components/sales-history";
+import { T, useTr } from "@/lib/i18n";
 
 interface VehicleSheetProps {
   vehicle: VehicleDto;
@@ -31,6 +32,7 @@ export function VehicleSheet({ vehicle, open, onOpenChange }: VehicleSheetProps)
   const { setDefaultVehicle, setVehicle } = usePosStore();
   const queryClient = useQueryClient();
   const [editOpen, setEditOpen] = useState(false);
+  const tr = useTr();
 
   const updateMutation = useMutation({
     mutationFn: (dto: VehicleDto) => updateVehicle(vehicle.id || "", dto),
@@ -56,29 +58,29 @@ export function VehicleSheet({ vehicle, open, onOpenChange }: VehicleSheetProps)
         <SheetContent side="right" className="w-[420px] sm:max-w-[420px] gap-0 p-0">
           <SheetHeader className="px-5 py-4 border-b border-border/60">
             <SheetTitle className="font-display text-xl font-medium">
-              {vehicle.plateNumber || "Vehicle"}
+              {vehicle.plateNumber || tr("Vehicle")}
             </SheetTitle>
             <SheetDescription className="text-xs">
-              Details for the vehicle attached to this order.
+              <T>Details for the vehicle attached to this order.</T>
             </SheetDescription>
           </SheetHeader>
 
           <div className="px-5 py-5 space-y-5 overflow-y-auto flex-1">
             <section className="space-y-3">
-              <h3 className="font-display text-sm font-medium text-foreground">Details</h3>
+              <h3 className="font-display text-sm font-medium text-foreground"><T>Details</T></h3>
               <div className="grid grid-cols-2 gap-3">
-                <InfoField label="Plate">{vehicle.plateNumber || "—"}</InfoField>
-                <InfoField label="Type">{vehicle.vehicleType}</InfoField>
-                <InfoField label="Make / Model">{vehicle.makeAndModel || "—"}</InfoField>
-                <InfoField label="Mileage">
+                <InfoField label={tr("Plate")}>{vehicle.plateNumber || "—"}</InfoField>
+                <InfoField label={tr("Type")}>{vehicle.vehicleType}</InfoField>
+                <InfoField label={tr("Make / Model")}>{vehicle.makeAndModel || "—"}</InfoField>
+                <InfoField label={tr("Mileage")}>
                   {vehicle.mileage?.toLocaleString() || 0} km
                 </InfoField>
-                <InfoField label="VIN N.O">{vehicle.vinNo || "—"}</InfoField>
-                <InfoField label="Engine N.O">{vehicle.engineNo || "—"}</InfoField>
+                <InfoField label={tr("VIN N.O")}>{vehicle.vinNo || "—"}</InfoField>
+                <InfoField label={tr("Engine N.O")}>{vehicle.engineNo || "—"}</InfoField>
               </div>
-              {vehicle.note && <InfoField label="Note">{vehicle.note}</InfoField>}
+              {vehicle.note && <InfoField label={tr("Note")}>{vehicle.note}</InfoField>}
               {vehicle.customer?.name && (
-                <InfoField label="Owner">
+                <InfoField label={tr("Owner")}>
                   {vehicle.customer.name}
                   {vehicle.customer.contact && ` · ${vehicle.customer.contact}`}
                 </InfoField>
@@ -86,14 +88,14 @@ export function VehicleSheet({ vehicle, open, onOpenChange }: VehicleSheetProps)
             </section>
 
             <section className="space-y-3">
-              <h3 className="text-sm font-semibold text-foreground">Visits &amp; mileage</h3>
+              <h3 className="text-sm font-semibold text-foreground"><T>{"Visits & mileage"}</T></h3>
               {vehicle.id && <SalesHistory vehicleId={vehicle.id} />}
             </section>
           </div>
 
           <div className="mt-auto px-5 py-3 border-t border-border/60 flex items-center justify-between gap-2">
             <Button variant="ghost" size="sm" onClick={handleClear}>
-              <X className="size-4" /> Remove
+              <X className="size-4" /> <T>Remove</T>
             </Button>
             <Button
               size="sm"
@@ -101,7 +103,7 @@ export function VehicleSheet({ vehicle, open, onOpenChange }: VehicleSheetProps)
               disabled={!vehicle.id}
               className="bg-primary hover:bg-primary text-white"
             >
-              <Edit className="size-4" /> Edit
+              <Edit className="size-4" /> <T>Edit</T>
             </Button>
           </div>
         </SheetContent>
@@ -110,9 +112,9 @@ export function VehicleSheet({ vehicle, open, onOpenChange }: VehicleSheetProps)
       <Sheet open={editOpen} onOpenChange={setEditOpen}>
         <SheetContent side="right" className="w-[480px] sm:max-w-[480px] gap-0 p-0">
           <SheetHeader className="px-5 py-4 border-b border-border/60">
-            <SheetTitle className="font-display text-xl font-medium">Edit Vehicle</SheetTitle>
+            <SheetTitle className="font-display text-xl font-medium"><T>Edit Vehicle</T></SheetTitle>
             <SheetDescription className="text-xs">
-              Make changes to this vehicle.
+              <T>Make changes to this vehicle.</T>
             </SheetDescription>
           </SheetHeader>
           <div className="px-5 py-5 overflow-y-auto flex-1">

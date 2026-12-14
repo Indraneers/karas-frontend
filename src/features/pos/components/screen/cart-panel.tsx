@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { SaleRequestDto, SaleResponseDto } from "@/features/sale/types/sale.dto";
 import { ContactTray } from "./contact-tray";
 import { cn } from "@/lib/utils";
+import { T, useTr } from "@/lib/i18n";
 
 const money = (c: number) => (c < 0 ? "−$" : "$") + convertRawCurrencyToDisplayCurrency(Math.abs(c));
 
@@ -36,7 +37,7 @@ export function CartPanel({ saleId, handlePayment, className }: CartPanelProps) 
   return (
     <aside className={cn("flex min-h-0 flex-col bg-card", className)}>
       <header className="flex h-[58px] items-center justify-between gap-3 px-6 pt-6">
-        <h2 className="text-[26px] font-bold leading-none tracking-tight">{saleId ? "Edit sale" : "New sale"}</h2>
+        <h2 className="text-[26px] font-bold leading-none tracking-tight"><T>{saleId ? "Edit sale" : "New sale"}</T></h2>
         <div className="flex items-center gap-2">
           {saleId && <span className="font-mono text-xs text-muted-foreground">{saleId}</span>}
           {!saleId && (
@@ -50,7 +51,7 @@ export function CartPanel({ saleId, handlePayment, className }: CartPanelProps) 
                 empty && "pointer-events-none opacity-0"
               )}
             >
-              <RotateCcw className="size-3.5" /> Start over
+              <RotateCcw className="size-3.5" /> <T>Start over</T>
             </button>
           )}
         </div>
@@ -63,7 +64,7 @@ export function CartPanel({ saleId, handlePayment, className }: CartPanelProps) 
       <div className="mt-4 min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-6">
         {empty ? (
           <div className="grid h-full min-h-[120px] place-items-center text-center text-sm text-muted-foreground">
-            Tap a product to add it.
+            <T>Tap a product to add it.</T>
           </div>
         ) : (
           <ul className="flex flex-col">
@@ -80,16 +81,16 @@ export function CartPanel({ saleId, handlePayment, className }: CartPanelProps) 
       <footer className="border-t px-6 pb-6 pt-4">
         <dl className="flex flex-col gap-1.5 text-[13px]">
           <div className="flex h-8 items-center justify-between">
-            <dt className="text-muted-foreground tabular-nums">Subtotal · {count} {count === 1 ? "item" : "items"}</dt>
+            <dt className="text-muted-foreground tabular-nums"><T vars={{ n: count }}>{count === 1 ? "Subtotal · {n} item" : "Subtotal · {n} items"}</T></dt>
             <dd className="tabular-nums">{money(total + discount)}</dd>
           </div>
           <div className="flex h-8 items-center justify-between">
-            <dt className="text-muted-foreground">Discount</dt>
+            <dt className="text-muted-foreground"><T>Discount</T></dt>
             <dd><DiscountInput /></dd>
           </div>
         </dl>
         <div className="mt-3 flex items-baseline justify-between border-t pt-3">
-          <span className="text-base font-semibold">Total</span>
+          <span className="text-base font-semibold"><T>Total</T></span>
           <span className="text-[36px] font-bold leading-none tracking-tight tabular-nums">{money(total)}</span>
         </div>
         <PosActions className="mt-5" saleId={saleId} handlePayment={handlePayment} />
@@ -98,11 +99,11 @@ export function CartPanel({ saleId, handlePayment, className }: CartPanelProps) 
       <Dialog open={confirmClear} onOpenChange={setConfirmClear}>
         <DialogContent className="max-w-sm">
           <DialogHeader>
-            <DialogTitle>Start over?</DialogTitle>
-            <DialogDescription>Clears the cart, customer and vehicle on this sale.</DialogDescription>
+            <DialogTitle><T>Start over?</T></DialogTitle>
+            <DialogDescription><T>Clears the cart, customer and vehicle on this sale.</T></DialogDescription>
           </DialogHeader>
           <DialogFooter className="gap-2">
-            <Button variant="secondary" onClick={() => setConfirmClear(false)}>Keep</Button>
+            <Button variant="secondary" onClick={() => setConfirmClear(false)}><T>Keep</T></Button>
             <Button
               variant="destructive"
               onClick={() => {
@@ -110,7 +111,7 @@ export function CartPanel({ saleId, handlePayment, className }: CartPanelProps) 
                 setConfirmClear(false);
               }}
             >
-              Clear sale
+              <T>Clear sale</T>
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -149,8 +150,8 @@ function ContactBlock() {
             <UserPlus className="size-[18px]" strokeWidth={1.8} />
           </span>
           <span className="flex min-w-0 flex-1 flex-col">
-            <span className="text-[15px] font-semibold">Add customer</span>
-            <span className="truncate text-[13px] text-muted-foreground">Find by plate, name or phone, or add new</span>
+            <span className="text-[15px] font-semibold"><T>Add customer</T></span>
+            <span className="truncate text-[13px] text-muted-foreground"><T>Find by plate, name or phone, or add new</T></span>
           </span>
           <span className="grid size-8 shrink-0 place-items-center rounded-full bg-card text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.08)] transition-transform group-hover:translate-x-0.5">
             <ChevronRight className="size-4" />
@@ -169,7 +170,7 @@ function ContactBlock() {
               </span>
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="flex min-w-0 items-baseline gap-2">
-                  <span className="shrink-0 font-mono text-[15px] font-semibold">{plate ?? "No plate"}</span>
+                  <span className="shrink-0 font-mono text-[15px] font-semibold">{plate ?? <T>No plate</T>}</span>
                   {model && <span className="truncate text-[13px] text-muted-foreground">{model}</span>}
                 </span>
                 <span className="truncate text-[13px] text-muted-foreground">
@@ -192,7 +193,8 @@ function ContactBlock() {
   );
 }
 
-function IconBtn({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
+function IconBtn({ label: en, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
+  const label = useTr()(en);
   return (
     <button
       type="button"
@@ -237,7 +239,7 @@ function ItemLine({ item }: { item: Item }) {
           <div className="line-clamp-2 text-sm font-semibold leading-snug" title={unit.product.name}>{unit.product.name}</div>
           <div className="mt-0.5 text-xs text-muted-foreground">
             {size}
-            {changed && <> · list {money(toEach(unit.price))}</>}
+            {changed && <> · <T vars={{ price: money(toEach(unit.price)) }}>{"list {price}"}</T></>}
           </div>
         </div>
         <span className="shrink-0 pt-0.5 text-right text-[15px] font-bold tabular-nums">{money(total)}</span>
@@ -268,6 +270,7 @@ function ItemLine({ item }: { item: Item }) {
 
 /** Small money box typed straight into on the cart line. */
 function LineMoney({ label, value, tone, onChange }: { label: string; value: number; tone?: "changed" | "off"; onChange: (v: number) => void }) {
+  const tr = useTr();
   // Typing uses the raw input; at rest it reads like money everywhere else ("$2,148.50").
   const [editing, setEditing] = useState(false);
   return (
@@ -278,14 +281,14 @@ function LineMoney({ label, value, tone, onChange }: { label: string; value: num
         tone === "off" && "border-success/40 bg-success-soft/60"
       )}
     >
-      <span className="shrink-0 text-xs text-muted-foreground">{label}</span>
+      <span className="shrink-0 text-xs text-muted-foreground">{tr(label)}</span>
       {editing ? (
         <PrefixedCurrencyInput
           value={value}
           onValueChange={onChange}
           prefix="$"
           autoFocus
-          aria-label={label === "Off" ? "Off each" : "Price each"}
+          aria-label={tr(label === "Off" ? "Off each" : "Price each")}
           onFocus={(e: React.FocusEvent<HTMLInputElement>) => e.currentTarget.select()}
           onBlur={() => setEditing(false)}
           className="h-full w-0 min-w-0 flex-1 border-0 bg-transparent p-0 text-[14px] font-semibold tabular-nums [&>span]:hidden [&_input]:w-0 [&_input]:min-w-0 [&_input]:flex-1 [&_input]:text-right"
@@ -295,7 +298,7 @@ function LineMoney({ label, value, tone, onChange }: { label: string; value: num
           type="button"
           onFocus={() => setEditing(true)}
           onClick={() => setEditing(true)}
-          aria-label={label === "Off" ? "Off each" : "Price each"}
+          aria-label={tr(label === "Off" ? "Off each" : "Price each")}
           className={cn(
             "min-w-0 flex-1 truncate text-right text-[14px] font-semibold tabular-nums outline-none",
             tone === "off" && "text-success",
@@ -321,7 +324,7 @@ function ServiceLine({ ms }: { ms: MaintenanceService }) {
         <div className="line-clamp-2 text-sm font-semibold leading-snug">{ms.service.name}</div>
         <Popover>
           <PopoverTrigger className="max-w-full truncate rounded text-left text-xs text-muted-foreground underline decoration-dotted underline-offset-2 hover:text-foreground">
-            Labour · {money(ms.price)}
+            <T vars={{ price: money(ms.price) }}>{"Labour · {price}"}</T>
           </PopoverTrigger>
           <PopoverContent align="start" sideOffset={8} className="w-80 rounded-[20px] p-4">
             <div className="text-[15px] font-semibold">{ms.service.name}</div>
@@ -344,7 +347,7 @@ function ServiceLine({ ms }: { ms: MaintenanceService }) {
 function MoneyField({ label, value, onChange, className }: { label: string; value: number; onChange: (v: number) => void; className?: string }) {
   return (
     <label className={cn("flex flex-col gap-1.5", className)}>
-      <span className="text-xs text-muted-foreground">{label}</span>
+      <span className="text-xs text-muted-foreground"><T>{label}</T></span>
       <PrefixedCurrencyInput
         value={value}
         onValueChange={onChange}
@@ -356,13 +359,14 @@ function MoneyField({ label, value, onChange, className }: { label: string; valu
 }
 
 function Stepper({ value, decimals, compact, onChange }: { value: number; decimals?: boolean; compact?: boolean; onChange: (v: number) => void }) {
+  const tr = useTr();
   const [text, setText] = useState(String(value));
   useEffect(() => setText(String(value)), [value]);
   return (
     <div className={cn("flex shrink-0 items-center rounded-full bg-secondary px-0.5", compact ? "h-9" : "h-11 px-1")}>
       <button
         type="button"
-        aria-label="Less"
+        aria-label={tr("Less")}
         onClick={() => onChange(Math.max(0, Math.round((value - 1) * 1000) / 1000))}
         className={cn("grid place-items-center rounded-full hover:bg-card active:scale-90 transition", compact ? "size-8" : "size-9")}
       >
@@ -370,7 +374,7 @@ function Stepper({ value, decimals, compact, onChange }: { value: number; decima
       </button>
       <input
         inputMode={decimals ? "decimal" : "numeric"}
-        aria-label="Quantity"
+        aria-label={tr("Quantity")}
         value={text}
         onChange={(e) => {
           const t = e.target.value.replace(decimals ? /[^\d.]/g : /[^\d]/g, "");
@@ -383,7 +387,7 @@ function Stepper({ value, decimals, compact, onChange }: { value: number; decima
       />
       <button
         type="button"
-        aria-label="More"
+        aria-label={tr("More")}
         onClick={() => onChange(Math.round((value + 1) * 1000) / 1000)}
         className={cn("grid place-items-center rounded-full hover:bg-card active:scale-90 transition", compact ? "size-8" : "size-9")}
       >
@@ -395,11 +399,12 @@ function Stepper({ value, decimals, compact, onChange }: { value: number; decima
 
 function DiscountInput() {
   const { discount, setDiscount } = usePosStore();
+  const tr = useTr();
   return (
     <PrefixedCurrencyInput
       value={discount}
       onValueChange={(v) => setDiscount(v)}
-      aria-label="Discount on the whole sale"
+      aria-label={tr("Discount on the whole sale")}
       prefix="$"
       className={cn(
         "h-9 w-28 rounded-[10px] border border-input bg-card px-2.5 text-[14px] tabular-nums text-muted-foreground transition-colors hover:border-foreground/30 focus-within:border-foreground/40 focus-within:ring-2 focus-within:ring-ring/40 [&>span]:hidden [&_input]:text-right",

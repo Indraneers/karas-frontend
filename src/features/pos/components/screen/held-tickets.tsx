@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { formatMoney } from "@/features/currency/utils/currency";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { T, dateKm, trNow, useLang, useTr } from "@/lib/i18n";
 
 const money = formatMoney;
 
@@ -31,7 +32,7 @@ export function HeldTickets() {
   const pay = useMutation({
     mutationFn: (id: string) => paySale(id),
     onSuccess: (s) => {
-      toast.success(`${s.id} paid in full`);
+      toast.success(trNow("{id} paid in full", { id: s.id }));
       qc.invalidateQueries({ queryKey: ["sales"] });
     },
   });
@@ -47,11 +48,11 @@ export function HeldTickets() {
           className="inline-flex h-12 shrink-0 items-center gap-2 rounded-full border border-input bg-card px-5 text-sm font-semibold hover:bg-secondary"
         >
           <Pause className="size-4" strokeWidth={2.2} />
-          Held{n > 0 && <span className="tabular-nums">· {n}</span>}
+          <T>Held</T>{n > 0 && <span className="tabular-nums">· {n}</span>}
         </button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-[380px] rounded-2xl p-1.5">
-        <div className="px-2.5 pb-1.5 pt-1 text-xs text-muted-foreground">Still owed</div>
+        <div className="px-2.5 pb-1.5 pt-1 text-xs text-muted-foreground"><T>Still owed</T></div>
         {held.isLoading ? (
           <div className="space-y-2 p-2">
             {[0, 1, 2].map((i) => (
@@ -59,7 +60,7 @@ export function HeldTickets() {
             ))}
           </div>
         ) : list.length === 0 ? (
-          <p className="px-3 py-8 text-center text-sm text-muted-foreground">Nobody owes anything.</p>
+          <p className="px-3 py-8 text-center text-sm text-muted-foreground"><T>Nobody owes anything.</T></p>
         ) : (
           <ul className="max-h-[360px] overflow-y-auto">
             {list.map((s) => (
@@ -75,6 +76,8 @@ export function HeldTickets() {
 function HeldRow({ s, onPay, paying, onOpen }: { s: SaleResponseDto; onPay: () => void; paying: boolean; onOpen: () => void }) {
   // two taps: settling a debt should never be a mis-tap
   const [sure, setSure] = useState(false);
+  const tr = useTr();
+  const lang = useLang((l) => l.lang);
   const owes = Math.max(0, saleTotal(s) - (s.paidAmount ?? 0));
   const due = s.dueAt ? new Date(s.dueAt) : null;
   const late = due && isBefore(startOfDay(due), startOfDay(new Date()));
@@ -83,12 +86,12 @@ function HeldRow({ s, onPay, paying, onOpen }: { s: SaleResponseDto; onPay: () =
     <li className="flex items-center gap-2 rounded-xl px-2.5 py-2 hover:bg-secondary">
       <Link to={"/sales/" + s.id} onClick={onOpen} className="min-w-0 flex-1">
         <div className="truncate text-sm font-medium">
-          {s.customer?.name || "Walk-in"}
+          {s.customer?.name || tr("Walk-in")}
           {plate && <span className="font-mono text-muted-foreground"> · {plate}</span>}
         </div>
         <div className={cn("text-xs text-muted-foreground", late && "text-destructive")}>
-          Owes {money(owes)}
-          {due && <> · by {format(due, "EEE d MMM")}</>}
+          {tr("Owes {amount}", { amount: money(owes) })}
+          {due && <> · {tr("by {date}", { date: format(due, "EEE d MMM", lang === "km" ? { locale: dateKm } : undefined) })}</>}
         </div>
       </Link>
       <Button
@@ -98,7 +101,7 @@ function HeldRow({ s, onPay, paying, onOpen }: { s: SaleResponseDto; onPay: () =
         disabled={paying}
         className={cn("h-10 min-w-[84px] rounded-full", sure && "bg-success text-white hover:bg-success/90")}
       >
-        {paying ? "…" : sure ? `Got ${money(owes)}?` : "Paid"}
+        {paying ? "…" : sure ? tr("Got {amount}?", { amount: money(owes) }) : tr("Paid")}
       </Button>
     </li>
   );

@@ -9,6 +9,7 @@ import { Unit } from "@/features/unit/types/unit";
 import { convertDiscreteQuantityToVariableQuantity, convertDisplayQuantityToVariableQuantity, convertVariableQuantityToDiscreteQuantity, convertVariableQuantityToDisplayQuantity } from "@/features/unit/util/convert";
 import { ProductRequestDto } from "@/features/product/types/product.dto";
 import { cn } from "@/lib/utils";
+import { T } from "@/lib/i18n";
 import { FormEvent } from "react";
 import { ArrowRight, Check, Delete } from "lucide-react";
 import { convertCurrencyStringToRawCurrency, convertRawCurrencyToCurrencyString } from "@/features/currency/utils/currency";
@@ -300,7 +301,7 @@ export function ItemAdderPanelVariable({
         </div>
       </div>
       <div className="flex justify-center items-baseline gap-2 mt-2 text-xl">
-        <span>Qty</span>
+        <span><T>Qty</T></span>
         {
           !isBaseUnit
           &&
@@ -389,7 +390,7 @@ export function ItemAdderPanelCountable({
         />
       </div>
       <div className="flex items-baseline gap-2">
-        <span>Qty</span>
+        <span><T>Qty</T></span>
         <UnderlineInput
           value={states.qtyString}
           className="w-full"
@@ -618,7 +619,7 @@ export function Numpad({
             onClick={() => setCurrentElementIndex(currentElementIndex + 1)}
             className="flex h-12 items-center gap-1.5 rounded-full bg-secondary px-5 text-sm font-medium text-foreground hover:bg-secondary/70"
           >
-            {currentElementIndex === 0 ? "Discount" : "Qty"} <ArrowRight className="size-4" />
+            <T>{currentElementIndex === 0 ? "Discount" : "Qty"}</T> <ArrowRight className="size-4" />
           </button>
         )}
         <button

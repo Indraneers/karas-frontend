@@ -14,6 +14,7 @@ import { UnitFormSheet } from "@/features/unit/components/unit-form-sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useDebounce } from "@/hooks/use-debounce";
 import { cn } from "@/lib/utils";
+import { T, useTr } from "@/lib/i18n";
 import { HeldTickets } from "./held-tickets";
 
 const money = (cents: number) =>
@@ -45,6 +46,7 @@ export function Catalog({ className }: { className?: string }) {
   const [text, setText] = useState("");
   const q = useDebounce(text.trim(), 200);
   const searchRef = useRef<HTMLInputElement>(null);
+  const tr = useTr();
 
   // ⌘K / Ctrl+K focuses search; "/" too when not typing elsewhere
   useEffect(() => {
@@ -81,13 +83,13 @@ export function Catalog({ className }: { className?: string }) {
             value={text}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => e.key === "Escape" && setText("")}
-            placeholder="Search oil, filters, sizes…"
+            placeholder={tr("Search oil, filters, sizes…")}
             className="h-12 w-full rounded-full border border-input bg-card pl-11 pr-16 text-[15px] outline-none placeholder:text-muted-foreground focus:border-foreground/40 focus:ring-2 focus:ring-ring/40"
           />
           {text ? (
             <button
               type="button"
-              aria-label="Clear search"
+              aria-label={tr("Clear search")}
               onClick={() => setText("")}
               className="absolute right-3 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground"
             >
@@ -106,7 +108,7 @@ export function Catalog({ className }: { className?: string }) {
         <div className="mt-3 flex flex-col gap-2">
           <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
             <Chip active={scope.kind === "all"} onClick={() => setScope({ kind: "all" })}>
-              All
+              <T>All</T>
             </Chip>
             {categories.isLoading &&
               [0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-10 w-28 shrink-0 rounded-full" />)}
@@ -120,7 +122,7 @@ export function Catalog({ className }: { className?: string }) {
               </Chip>
             ))}
             <Chip active={scope.kind === "services"} onClick={() => setScope({ kind: "services" })}>
-              <Wrench className="size-4" strokeWidth={1.8} /> Services
+              <Wrench className="size-4" strokeWidth={1.8} /> <T>Services</T>
             </Chip>
           </div>
           {scope.kind === "category" && (subcategories.data?.length ?? 0) > 1 && (
@@ -129,7 +131,7 @@ export function Catalog({ className }: { className?: string }) {
                 active={!scope.subcategoryId}
                 onClick={() => setScope({ kind: "category", categoryId: scope.categoryId })}
               >
-                Everything
+                <T>Everything</T>
               </SubChip>
               {subcategories.data!.map((s) => (
                 <SubChip
@@ -229,8 +231,8 @@ function UnitsGrid({ categoryId, subcategoryId }: { categoryId?: string; subcate
   const units = (query.data?.pages ?? []).flatMap((p) => p.content) as unknown as Unit[];
 
   if (query.isLoading) return <GridSkeleton />;
-  if (query.isError) return <Empty>Couldn't load products. Check the connection.</Empty>;
-  if (units.length === 0) return <Empty>Nothing in here yet.</Empty>;
+  if (query.isError) return <Empty><T>Couldn't load products. Check the connection.</T></Empty>;
+  if (units.length === 0) return <Empty><T>Nothing in here yet.</T></Empty>;
 
   return (
     <>
@@ -247,7 +249,7 @@ function UnitsGrid({ categoryId, subcategoryId }: { categoryId?: string; subcate
             disabled={query.isFetchingNextPage}
             className="h-10 rounded-full border border-input bg-card px-5 text-sm hover:bg-secondary disabled:opacity-50"
           >
-            {query.isFetchingNextPage ? "Loading…" : "Show more"}
+            <T>{query.isFetchingNextPage ? "Loading…" : "Show more"}</T>
           </button>
         </div>
       )}
@@ -258,9 +260,9 @@ function UnitsGrid({ categoryId, subcategoryId }: { categoryId?: string; subcate
 function SearchGrid({ q }: { q: string }) {
   const query = useQuery({ queryKey: ["pos-unit-search", q], queryFn: () => searchUnits(q, 50) });
   if (query.isLoading) return <GridSkeleton />;
-  if (query.isError) return <Empty>Search failed. Try again.</Empty>;
+  if (query.isError) return <Empty><T>Search failed. Try again.</T></Empty>;
   const units = (query.data ?? []) as unknown as Unit[];
-  if (units.length === 0) return <Empty>Nothing matches “{q}”.</Empty>;
+  if (units.length === 0) return <Empty><T vars={{ q }}>{"Nothing matches “{q}”."}</T></Empty>;
   return (
     <div className={GRID}>
       {units.map((u) => (
@@ -279,6 +281,8 @@ function UnitTile({ unit }: { unit: Unit }) {
   );
   const [editOpen, setEditOpen] = useState(false);
   const [bump, setBump] = useState(0);
+  const tr = useTr();
+  const [leftBefore, leftAfter] = tr("{n} left").split("{n}");
 
   const variable = unit.product.variable;
   const packPrice = variable ? Math.round((unit.price * unit.toBaseUnit) / 1000) : unit.price;
@@ -325,7 +329,7 @@ function UnitTile({ unit }: { unit: Unit }) {
             <span className="mt-auto flex items-end justify-between gap-2 pt-3">
               <span className="text-xl font-bold tabular-nums tracking-tight text-foreground">{money(packPrice)}</span>
               <span className={cn("text-[13px] tabular-nums", stockTone)}>
-                <span className="font-semibold">{Math.round(stock * 10) / 10}</span> left
+                {leftBefore}<span className="font-semibold">{Math.round(stock * 10) / 10}</span>{leftAfter}
               </span>
             </span>
           </div>
@@ -345,7 +349,7 @@ function ServicesGrid() {
 
   if (services.isLoading) return <GridSkeleton />;
   const list = (services.data ?? []).filter((s) => s.active !== false);
-  if (list.length === 0) return <Empty>No services set up yet.</Empty>;
+  if (list.length === 0) return <Empty><T>No services set up yet.</T></Empty>;
 
   return (
     <div className={GRID}>
@@ -367,7 +371,7 @@ function ServicesGrid() {
             <span className="mt-3 text-[15px] font-semibold leading-snug">{s.name}</span>
             <span className="mt-auto flex items-end justify-between pt-2">
               <span className="text-xl font-bold tabular-nums">{money(s.price)}</span>
-              {on && <span className="text-[13px] font-medium">Added</span>}
+              {on && <span className="text-[13px] font-medium"><T>Added</T></span>}
             </span>
           </button>
         );
