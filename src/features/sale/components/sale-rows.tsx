@@ -50,9 +50,9 @@ export function SaleRow({ sale: s, showVehicle = true }: { sale: SaleResponseDto
           </span>
         </>
       )}
-      <span className={cn("truncate text-[13px] text-muted-foreground", showVehicle && "hidden lg:block", !showVehicle && "text-sm text-foreground")}>
-        {items.length ? items.slice(0, 3).join(", ") : "—"}
-        {items.length > 3 && ` +${items.length - 3}`}
+      <span title={items.join("\n")} className={cn("truncate text-[13px] text-muted-foreground", showVehicle && "hidden lg:block", !showVehicle && "text-sm text-foreground")}>
+        {items.length ? items[0] : "—"}
+        {items.length > 1 && <span className="text-muted-foreground"> +{items.length - 1} more</span>}
         {!showVehicle && s.mileage ? <span className="text-muted-foreground"> · {s.mileage.toLocaleString()} km</span> : null}
       </span>
       <StatusBadge status={s.status as StatusEnum} owes={owes ? money(owes) : undefined} />

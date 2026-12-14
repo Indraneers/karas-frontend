@@ -72,11 +72,8 @@ export const columns: AppColumnDef<Sale>[] = [
       const names = row.original.items.map((i) => i.unit?.product?.name || i.unit?.name).filter(Boolean);
       const services = row.original.maintenance?.services.map((s) => s.service.name) ?? [];
       const all = [...names, ...services];
-      return (
-        <span className="block max-w-[320px] truncate text-sm text-muted-foreground">
-          {all.length ? all.join(', ') : '—'}
-        </span>
-      );
+      if (!all.length) return <span className="text-sm text-muted-foreground">—</span>;
+      return <ItemsCell names={all} />;
     }
   },
   {
@@ -142,3 +139,18 @@ export const columns: AppColumnDef<Sale>[] = [
     }
   }
 ];
+
+/** First item, then "+2 more" with the full list on hover. */
+export function ItemsCell({ names }: { names: string[] }) {
+  const [first, ...rest] = names;
+  return (
+    <div className="flex max-w-[340px] min-w-0 flex-col" title={names.join("\n")}>
+      <span className="truncate text-sm">{first}</span>
+      {rest.length > 0 && (
+        <span className="truncate text-[13px] text-muted-foreground">
+          +{rest.length} more · {rest.slice(0, 2).join(", ")}{rest.length > 2 ? "…" : ""}
+        </span>
+      )}
+    </div>
+  );
+}
