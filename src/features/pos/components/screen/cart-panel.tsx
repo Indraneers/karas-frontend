@@ -379,8 +379,8 @@ function DiscountInput() {
       aria-label="Discount on the whole sale"
       prefix="$"
       className={cn(
-        "h-8 w-24 rounded-full border-transparent bg-secondary px-3 text-[13px] tabular-nums focus-within:border-foreground/30 focus-within:bg-card focus-within:ring-2 focus-within:ring-ring/40 [&>span]:hidden [&_input]:text-right",
-        discount > 0 && "font-semibold text-foreground"
+        "h-9 w-28 rounded-[10px] border border-input bg-card px-2.5 text-[14px] tabular-nums text-muted-foreground transition-colors hover:border-foreground/30 focus-within:border-foreground/40 focus-within:ring-2 focus-within:ring-ring/40 [&>span]:hidden [&_input]:text-right",
+        discount > 0 && "border-success/40 bg-success-soft/60 font-semibold text-success"
       )}
     />
   );
