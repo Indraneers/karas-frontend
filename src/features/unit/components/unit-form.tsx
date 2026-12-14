@@ -106,20 +106,17 @@ export function UnitForm({
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-10 pb-6">
-        <FormGroup title="General Information">
+        <FormGroup title="Details">
           <div className={isSheet ? 'grid grid-cols-1' : 'gap-8 grid grid-cols-3'}>
             <FormField
               control={form.control}
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Unit Name</FormLabel>
+                  <FormLabel>Unit name</FormLabel>
                   <FormControl>
                     <Input placeholder="Ex: Bottle, Drum, Box, etc" {...field} />
                   </FormControl>
-                  <FormDescription>
-                Set the unit name. Min. 3 Max. 50
-                  </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -130,7 +127,7 @@ export function UnitForm({
             name="productId"
             render={({ field }) => (
               <FormItem className="mt-4">
-                <FormLabel>Select Product</FormLabel>
+                <FormLabel>Select product</FormLabel>
                 <ProductDetailedSearch
                   value={field.value}
                   onChange={field.onChange}
@@ -138,9 +135,6 @@ export function UnitForm({
                   placeholder='Search for products'
                   entityName='product'
                 />
-                <FormDescription>
-                  Select the product that this unit belongs to
-                </FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -180,9 +174,6 @@ export function UnitForm({
                       }}  
                     />
                   </FormControl>
-                  <FormDescription>
-                      Set the unit price in dollar
-                  </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -203,9 +194,6 @@ export function UnitForm({
                         onChange={event => field.onChange(convertQuantityToBaseQuantity(1000, +event.target.value))}
                       />
                     </FormControl>
-                    <FormDescription>
-                        Set the conversion to base unit
-                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 );
@@ -218,7 +206,7 @@ export function UnitForm({
           disabled={isSubmitting}
           className={isSheet ? 'w-full' : undefined}
         >
-          {isSubmitting ? 'Saving…' : 'Submit'}
+          {isSubmitting ? 'Saving…' : 'Save'}
         </Button>
       </form>
     </Form>

@@ -48,7 +48,7 @@ function EditCustomerPage() {
     <Section>
       <SectionHeader>
         <TypographyH1>
-          Update Customer
+          Edit customer
         </TypographyH1>
       </SectionHeader>
       <SectionContent>

@@ -83,19 +83,16 @@ export function SubcategoryForm({
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-10 pb-6">
-        <FormGroup title="General Information">
+        <FormGroup title="Details">
           <FormField
             control={form.control}
             name="name"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Subcategory Name</FormLabel>
+                <FormLabel>Subcategory name</FormLabel>
                 <FormControl>
                   <Input className={isSheet ? "w-full" : "w-[800px]"} placeholder="Ex: Diesel Engine Oil" {...field} />
                 </FormControl>
-                <FormDescription>
-                Set the subcategory name. Min. 3 Max. 50
-                </FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -113,7 +110,7 @@ export function SubcategoryForm({
              
             render={({ field: { value, onChange, ...fieldProps } }) => (
               <FormItem className="mt-4">
-                <FormLabel>Set POS Color</FormLabel>
+                <FormLabel>POS colour</FormLabel>
                 <ColorPicker
                   {...fieldProps}
                   className="block"
@@ -129,7 +126,7 @@ export function SubcategoryForm({
             name="categoryId"
             render={({ field }) => (  
               <FormItem className="mt-4">
-                <FormLabel>Select Category</FormLabel>
+                <FormLabel>Select category</FormLabel>
                 <FormSearch
                   autoQuery
                   value={field.value}

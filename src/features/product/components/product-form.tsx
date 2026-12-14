@@ -115,13 +115,13 @@ export function ProductForm({
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-10 pb-6">
-        <FormGroup title="General Information">
+        <FormGroup title="Details">
           <FormField
             control={form.control}
             name="name"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Product Name</FormLabel>
+                <FormLabel>Product name</FormLabel>
                 <FormControl>
                   <Input
                     className={isSheet ? "w-full" : "w-[300px]"}
@@ -129,9 +129,6 @@ export function ProductForm({
                     {...field}
                   />
                 </FormControl>
-                <FormDescription>
-                  Set the product name. Min. 3 Max. 150
-                </FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -141,7 +138,7 @@ export function ProductForm({
             name="identifier"
             render={({ field }) => (
               <FormItem className="mt-4">
-                <FormLabel>Product Identifier</FormLabel>
+                <FormLabel>Product identifier</FormLabel>
                 <FormControl>
                   <Input
                     className={isSheet ? "w-full" : "w-[200px]"}
@@ -149,9 +146,6 @@ export function ProductForm({
                     {...field}
                   />
                 </FormControl>
-                <FormDescription>
-                  Set the product identifier. Min. 3 Max. 150
-                </FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -161,7 +155,7 @@ export function ProductForm({
             name="subcategoryId"
             render={({ field }) => (
               <FormItem className="mt-4">
-                <FormLabel>Select Subcategory</FormLabel>
+                <FormLabel>Select subcategory</FormLabel>
                 <FormSearch
                   autoQuery
                   value={field.value}
@@ -171,9 +165,6 @@ export function ProductForm({
                   useSearch={useSubcategorySearch}
                   useId
                 />
-                <FormDescription>
-                  Select the subcategory that this product belongs to
-                </FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -194,10 +185,7 @@ export function ProductForm({
               render={({ field }) => (
                 <FormItem className="flex flex-row justify-between items-center bg-surface p-4 border border-border/60 rounded-lg">
                   <div className="space-y-0.5">
-                    <FormLabel>Variable Status</FormLabel>
-                    <FormDescription>
-                      Set if the product is variable (handling partial units)
-                    </FormDescription>
+                    <FormLabel>Variable status</FormLabel>
                   </div>
                   <FormControl>
                     <Switch
@@ -215,15 +203,10 @@ export function ProductForm({
               name="baseUnit"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>
-                    Base Unit Name (Required if Variable Status is on)
-                  </FormLabel>
+                  <FormLabel>Base unit name (required if variable status is on)</FormLabel>
                   <FormControl>
                     <Input placeholder="Ex: L" {...field} />
                   </FormControl>
-                  <FormDescription>
-                    Set the most basic unit of the product
-                  </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}

@@ -46,7 +46,7 @@ function EditVehiclePage() {
     <Section>
       <SectionHeader>
         <TypographyH1>
-          Update Vehicle
+          Edit vehicle
         </TypographyH1>
       </SectionHeader>
       <SectionContent>

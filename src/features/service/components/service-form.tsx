@@ -69,20 +69,17 @@ export function ServiceForm({
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-10 pb-6">
-        <FormGroup title="General Information">
+        <FormGroup title="Details">
           <div className="gap-4 grid grid-cols-3">
             <FormField
               control={form.control}
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Unit Name</FormLabel>
+                  <FormLabel>Unit name</FormLabel>
                   <FormControl>
                     <Input placeholder="Ex: Oil Change" {...field} />
                   </FormControl>
-                  <FormDescription>
-                    Set the Service name. Min. 3 Max. 75
-                  </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -95,7 +92,7 @@ export function ServiceForm({
             name="price"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Service Price ($)</FormLabel>
+                <FormLabel>Service price ($)</FormLabel>
                 <FormControl>
                   <PrefixedCurrencyInput
                     className="w-24 h-9"
@@ -107,9 +104,6 @@ export function ServiceForm({
                     }}
                   />
                 </FormControl>
-                <FormDescription>
-                  Set the service price in dollar
-                </FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -123,9 +117,6 @@ export function ServiceForm({
                 <FormItem className="flex flex-row justify-between items-center bg-surface p-4 border border-border/60 rounded-lg">
                   <div className="space-y-0.5">
                     <FormLabel>Status</FormLabel>
-                    <FormDescription>
-                      Set the visibility status of the service
-                    </FormDescription>
                   </div>
                   <FormControl>
                     <Switch
@@ -139,7 +130,7 @@ export function ServiceForm({
             />
           </div>
         </FormGroup>
-        <Button type="submit">Submit</Button>
+        <Button type="submit">Save</Button>
       </form>
     </Form>
   );

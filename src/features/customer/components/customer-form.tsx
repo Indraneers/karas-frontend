@@ -70,13 +70,13 @@ export function CustomerForm({
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-10 pb-6">
-        <FormGroup title="General Information">
+        <FormGroup title="Details">
           <FormField
             control={form.control}
             name="name"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Customer Name</FormLabel>
+                <FormLabel>Customer name</FormLabel>
                 <FormControl>
                   <Input
                     className="w-[200px]"
@@ -84,9 +84,6 @@ export function CustomerForm({
                     {...field}
                   />
                 </FormControl>
-                <FormDescription>
-                  Set the Customer name. Min. 3 Max. 50
-                </FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -97,7 +94,7 @@ export function CustomerForm({
             name="contact"
             render={({ field }) => (
               <FormItem className="mt-4">
-                <FormLabel>Phone Number</FormLabel>
+                <FormLabel>Phone number</FormLabel>
                 <FormControl>
                   <Input
                     className="w-[200px]"
@@ -105,7 +102,6 @@ export function CustomerForm({
                     {...field}
                   />
                 </FormControl>
-                <FormDescription>Set the Phone Number</FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -124,7 +120,6 @@ export function CustomerForm({
                     {...field}
                   />
                 </FormControl>
-                <FormDescription>Set the Customer Address</FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -139,13 +134,12 @@ export function CustomerForm({
                 <FormControl>
                   <Textarea {...field} />
                 </FormControl>
-                <FormDescription>Set the Customer Note</FormDescription>
                 <FormMessage />
               </FormItem>
             )}
           />
         </FormGroup>
-        <Button type="submit">Submit</Button>
+        <Button type="submit">Save</Button>
       </form>
     </Form>
   );

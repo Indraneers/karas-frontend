@@ -46,7 +46,7 @@ export function InvoiceSettingPage() {
     <Section>
       <SectionHeader>
         <TypographyH1>
-          Invoice Setting
+          Invoice settings
         </TypographyH1>
       </SectionHeader>
       <SectionContent>

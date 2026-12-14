@@ -51,19 +51,16 @@ export function AppConfigForm({ data, handleSubmit }: AppConfigFormProps) {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-10 pb-6">
-        <FormGroup title="Invoice Information">
+        <FormGroup title="On the invoice">
           <FormField
             control={form.control}
             name="branchNameEn"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>English Branch Name</FormLabel>
+                <FormLabel>English branch name</FormLabel>
                 <FormControl>
                   <Input className="w-[500px]" placeholder="Ex: Grantt Oil" {...field} />
                 </FormControl>
-                <FormDescription>
-                  Set the English Branch Name
-                </FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -73,13 +70,10 @@ export function AppConfigForm({ data, handleSubmit }: AppConfigFormProps) {
             name="branchNameKh"
             render={({ field }) => (
               <FormItem className="mt-6">
-                <FormLabel>Khmer Branch Name</FormLabel>
+                <FormLabel>Khmer branch name</FormLabel>
                 <FormControl>
                   <Input className="w-[500px]" placeholder="Ex:" {...field} />
                 </FormControl>
-                <FormDescription>
-                  Set the Khmer Branch Name
-                </FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -89,13 +83,10 @@ export function AppConfigForm({ data, handleSubmit }: AppConfigFormProps) {
             name="addressEn"
             render={({ field }) => (
               <FormItem className="mt-6">
-                <FormLabel>English Address</FormLabel>
+                <FormLabel>English address</FormLabel>
                 <FormControl>
                   <Input className="w-[800px]" placeholder="Ex:" {...field} />
                 </FormControl>
-                <FormDescription>
-                  Set the English Address
-                </FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -105,13 +96,10 @@ export function AppConfigForm({ data, handleSubmit }: AppConfigFormProps) {
             name="addressKh"
             render={({ field }) => (
               <FormItem className="mt-6">
-                <FormLabel>Khmer Address</FormLabel>
+                <FormLabel>Khmer address</FormLabel>
                 <FormControl>
                   <Input className="w-[800px]" placeholder="Ex:" {...field} />
                 </FormControl>
-                <FormDescription>
-                  Set the Khmer Address
-                </FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -122,7 +110,7 @@ export function AppConfigForm({ data, handleSubmit }: AppConfigFormProps) {
             // eslint-disable-next-line @typescript-eslint/no-unused-vars
             render={({ field: { value, onChange, ...fieldProps } }) => (
               <FormItem className="mt-6">
-                <FormLabel>Set Invoice Logo</FormLabel>
+                <FormLabel>Logo</FormLabel>
                 <Input 
                   {...fieldProps}
                   id="picture" 
@@ -133,9 +121,6 @@ export function AppConfigForm({ data, handleSubmit }: AppConfigFormProps) {
                     onChange(event.target.files && event.target.files[0])
                   }
                 />
-                <FormDescription>
-                  Set the image for the invoice logo
-                </FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -146,7 +131,7 @@ export function AppConfigForm({ data, handleSubmit }: AppConfigFormProps) {
              
             render={({ field: { value, onChange, ...fieldProps } }) => (
               <FormItem className="mt-6">
-                <FormLabel>Set Phone Numbers</FormLabel>
+                <FormLabel>Phone numbers</FormLabel>
                 <InputTags
                   {...fieldProps}
                   className="border-foreground w-[500px]"
@@ -154,9 +139,6 @@ export function AppConfigForm({ data, handleSubmit }: AppConfigFormProps) {
                   onChange={onChange}
                   placeholder="Enter phone number"
                 />
-                <FormDescription>
-                  Set phone number for invoice
-                </FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -165,7 +147,7 @@ export function AppConfigForm({ data, handleSubmit }: AppConfigFormProps) {
         <Button 
           type="submit"
         >
-          Submit
+          Save
         </Button>
       </form>
     </Form>

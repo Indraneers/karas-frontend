@@ -112,20 +112,17 @@ export function VehicleForm({
     return (
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-10 pb-6">
-          <FormGroup title="General Information" className="mb-4">
+          <FormGroup title="Details" className="mb-4">
             <div className="gap-4 grid grid-cols-[1fr_2fr]">
               <FormField
                 control={form.control}
                 name="plateNumber"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Plate Number</FormLabel>
+                    <FormLabel>Plate number</FormLabel>
                     <FormControl>
                       <Input placeholder="Ex: 7XLF906" {...field} />
                     </FormControl>
-                    <FormDescription>
-                      Set the Plate Number. Min. 3 Max. 75
-                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -136,13 +133,10 @@ export function VehicleForm({
                 name="makeAndModel"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Make and Model</FormLabel>
+                    <FormLabel>Make and model</FormLabel>
                     <FormControl>
                       <Input placeholder="Ex: Toyota Prius 2024" {...field} />
                     </FormControl>
-                    <FormDescription>
-                      Set the Make and Model. Min. 3 Max. 75
-                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -166,22 +160,19 @@ export function VehicleForm({
                       />
                     </div>
                   </FormControl>
-                  <FormDescription>
-                    Search and Select for Customer
-                  </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
             />
           </FormGroup>
-          <FormGroup title="Vehicle Detail" className="mb-4">
+          <FormGroup title="Vehicle" className="mb-4">
             <div className="gap-4 grid grid-cols-2">
               <FormField
                 control={form.control}
                 name="vehicleType"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Vehicle Type</FormLabel>
+                    <FormLabel>Vehicle type</FormLabel>
                     <FormControl>
                       <Select
                         onValueChange={field.onChange}
@@ -204,7 +195,6 @@ export function VehicleForm({
                         </SelectContent>
                       </Select>
                     </FormControl>
-                    <FormDescription>Set Vehicle Type</FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -214,7 +204,7 @@ export function VehicleForm({
                 name="mileage"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Mileage</FormLabel>
+                    <FormLabel>Odometer (km)</FormLabel>
                     <FormControl>
                       <Input
                         type="number"
@@ -222,7 +212,6 @@ export function VehicleForm({
                         {...field}
                       />
                     </FormControl>
-                    <FormDescription>Set Mileage</FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -235,11 +224,10 @@ export function VehicleForm({
                 name="vinNo"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Vin N.O</FormLabel>
+                    <FormLabel>VIN</FormLabel>
                     <FormControl>
                       <Input placeholder="Ex: 2HGFG21588H705472" {...field} />
                     </FormControl>
-                    <FormDescription>Set Vin Number</FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -250,11 +238,10 @@ export function VehicleForm({
                 name="engineNo"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Engine N.O</FormLabel>
+                    <FormLabel>Engine no.</FormLabel>
                     <FormControl>
                       <Input placeholder="Ex: 2HGFG21588H705472" {...field} />
                     </FormControl>
-                    <FormDescription>Set Engine Number</FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -270,13 +257,12 @@ export function VehicleForm({
                   <FormControl>
                     <Textarea rows={1} {...field} />
                   </FormControl>
-                  <FormDescription>Set the Vehicle Note</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
             />
           </FormGroup>
-          <Button type="submit">Submit</Button>
+          <Button type="submit">Save</Button>
         </form>
       </Form>
     );
@@ -285,14 +271,14 @@ export function VehicleForm({
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-10 pb-6">
-        <FormGroup title="General Information">
+        <FormGroup title="Details">
           <div className="grid grid-cols-3">
             <FormField
               control={form.control}
               name="plateNumber"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Plate Number</FormLabel>
+                  <FormLabel>Plate number</FormLabel>
                   <FormControl>
                     <Input
                       className="w-[200px]"
@@ -300,9 +286,6 @@ export function VehicleForm({
                       {...field}
                     />
                   </FormControl>
-                  <FormDescription>
-                    Set the Plate Number. Min. 3 Max. 75
-                  </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -313,7 +296,7 @@ export function VehicleForm({
               name="makeAndModel"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Make and Model</FormLabel>
+                  <FormLabel>Make and model</FormLabel>
                   <FormControl>
                     <Input
                       className="w-75"
@@ -321,9 +304,6 @@ export function VehicleForm({
                       {...field}
                     />
                   </FormControl>
-                  <FormDescription>
-                    Set the Make and Model. Min. 3 Max. 75
-                  </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -347,22 +327,19 @@ export function VehicleForm({
                     />
                   </div>
                 </FormControl>
-                <FormDescription>
-                  Search and Select for Customer
-                </FormDescription>
                 <FormMessage />
               </FormItem>
             )}
           />
         </FormGroup>
-        <FormGroup title="Vehicle Detail">
+        <FormGroup title="Vehicle">
           <div className="grid grid-cols-3 mt-4">
             <FormField
               control={form.control}
               name="vehicleType"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>VeicleType</FormLabel>
+                  <FormLabel>Vehicle type</FormLabel>
                   <FormControl>
                     <Select
                       onValueChange={field.onChange}
@@ -385,7 +362,6 @@ export function VehicleForm({
                       </SelectContent>
                     </Select>
                   </FormControl>
-                  <FormDescription>Set Vehicle Type</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -395,7 +371,7 @@ export function VehicleForm({
               name="mileage"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Mileage</FormLabel>
+                  <FormLabel>Odometer (km)</FormLabel>
                   <FormControl>
                     <Input
                       type="number"
@@ -404,7 +380,6 @@ export function VehicleForm({
                       {...field}
                     />
                   </FormControl>
-                  <FormDescription>Set Mileage</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -417,7 +392,7 @@ export function VehicleForm({
               name="vinNo"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Vin N.O</FormLabel>
+                  <FormLabel>VIN</FormLabel>
                   <FormControl>
                     <Input
                       className="w-[300px]"
@@ -425,7 +400,6 @@ export function VehicleForm({
                       {...field}
                     />
                   </FormControl>
-                  <FormDescription>Set Vin Number</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -436,7 +410,7 @@ export function VehicleForm({
               name="engineNo"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Engine N.O</FormLabel>
+                  <FormLabel>Engine no.</FormLabel>
                   <FormControl>
                     <Input
                       className="w-[300px]"
@@ -444,7 +418,6 @@ export function VehicleForm({
                       {...field}
                     />
                   </FormControl>
-                  <FormDescription>Set Engine Number</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -460,13 +433,12 @@ export function VehicleForm({
                 <FormControl>
                   <Textarea {...field} />
                 </FormControl>
-                <FormDescription>Set the Vehicle Note</FormDescription>
                 <FormMessage />
               </FormItem>
             )}
           />
         </FormGroup>
-        <Button type="submit">Submit</Button>
+        <Button type="submit">Save</Button>
       </form>
     </Form>
   );
