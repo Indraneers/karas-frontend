@@ -9,7 +9,7 @@ const common: Record<string, string> = {
   Open: "បើក",
   Print: "បោះពុម្ព",
   Search: "ស្វែងរក",
-  Filter: "ចម្រោះ",
+  Filter: "ទម្រង់",
   Back: "ត្រឡប់",
   Close: "បិទ",
   Confirm: "បញ្ជាក់",
