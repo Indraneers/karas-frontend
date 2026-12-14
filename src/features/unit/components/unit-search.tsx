@@ -22,7 +22,7 @@ export function UnitSearch({ className, value, onChange = console.log, onFocus, 
       onInput={handleOnInput}
       icon={Search} 
       iconProps={{ behavior: 'prepend' }}  
-      placeholder="Search Units" 
+      placeholder="Search units" 
       onFocus={onFocus}
       onBlur={onBlur}
     />

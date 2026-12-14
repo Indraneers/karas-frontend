@@ -29,7 +29,7 @@ export const columns: AppColumnDef<Service>[] = [
   },
   {
     accessorKey: 'name',
-    header: 'Service Name',
+    header: 'Service',
     size: 100
   },
   {

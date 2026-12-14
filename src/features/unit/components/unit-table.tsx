@@ -11,7 +11,7 @@ export function ProductCell({ product }: ProductCellProps) {
     <div className="flex gap-1">
       <Badge variant='info-primary'>{product.name}</Badge>
       <Badge 
-        variant='info-amber'
+        variant='outline'
         className={cn([
           "hidden",
           product.identifier && 'inline-flex'
@@ -86,7 +86,7 @@ export function ToBaseUnitCell({ product, toBaseUnit }: ToBaseUnitCellProps) {
         <div className="flex items-center">
           {convertBaseQuantityToDisplayQuantity(toBaseUnit)}
           <span><Dot /></span> 
-          <Badge variant='outline'>1{product.baseUnit}</Badge>
+          <Badge variant='outline'>1 {product.baseUnit}</Badge>
         </div>
       }
       {

@@ -31,7 +31,7 @@ export const columns: AppColumnDef<Product>[] = [
   },
   {
     accessorKey: 'name',
-    header: 'Product Name',
+    header: 'Product',
     cell: ({ row }) => <div className="font-medium">{row.getValue('name')}</div>
   },
   {
@@ -56,23 +56,23 @@ export const columns: AppColumnDef<Product>[] = [
   },
   {
     accessorKey: 'baseUnit',
-    header: 'Base Unit',
+    header: 'Base unit',
     cell: ({ row }) => (
       <>
         {row.original.variable && 
           <Badge variant='outline'>
-            1{row.original.baseUnit}
+            1 {row.original.baseUnit}
           </Badge>
         }
         {
-          !row.original.variable && "N/A"
+          !row.original.variable && <span className="text-muted-foreground">—</span>
         }
       </>
     )
   },
   {
     accessorKey: 'unitCount',
-    header: 'Unit Quantity'
+    header: 'In stock'
   },
   {
     id: "actions",

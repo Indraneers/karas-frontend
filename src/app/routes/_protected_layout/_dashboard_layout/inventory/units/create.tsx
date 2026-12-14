@@ -28,7 +28,7 @@ function CreateUnitPage() {
   return (
     <Section>
       <SectionHeader>
-        <TypographyH1>Create New Unit</TypographyH1>
+        <TypographyH1>New unit</TypographyH1>
       </SectionHeader>
       <SectionContent>
         <UnitForm handleSubmit={mutation.mutate} />

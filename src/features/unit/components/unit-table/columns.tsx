@@ -49,7 +49,7 @@ export const columns: AppColumnDef<Unit>[] = [
   },
   {
     accessorKey: 'toBaseUnit',
-    header: 'Base Unit',
+    header: 'Base unit',
     cell: ({ row }) => 
       <ToBaseUnitCell 
         product={row.original.product}
@@ -67,7 +67,7 @@ export const columns: AppColumnDef<Unit>[] = [
   },
   {
     accessorKey: 'quantity',
-    header: 'Unit Quantity',
+    header: 'In stock',
     cell: ({ row }) => 
       <UnitQuantityCell
         product={row.original.product}

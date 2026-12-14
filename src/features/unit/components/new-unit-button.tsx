@@ -10,7 +10,7 @@ export function NewUnitButton() {
     <>
       <Button onClick={() => setOpen(true)}>
         <span><Plus className='font-bold' size={16} /></span>
-        New Unit
+        New unit
       </Button>
       <UnitFormSheet open={open} onOpenChange={setOpen} />
     </>

@@ -70,7 +70,7 @@ export function UnitFormSheet({
       <SheetContent side="right" className="w-[480px] sm:max-w-[480px] gap-0 p-0">
         <SheetHeader className="px-5 py-4 border-b border-border/60">
           <SheetTitle className="font-display text-xl font-medium">
-            {isEdit ? "Edit Unit" : "New Unit"}
+            {isEdit ? "Edit unit" : "New unit"}
           </SheetTitle>
           <SheetDescription className="text-xs">
             {isEdit

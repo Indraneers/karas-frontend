@@ -32,7 +32,7 @@ const data: InventoryTabNavData[] = [
   {
     icon: Boxes,
     url: '/inventory/units',
-    title: 'Unit Stocks'
+    title: 'Stock'
   }
 ];
 
