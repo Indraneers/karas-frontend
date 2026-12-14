@@ -228,7 +228,8 @@ export function POSActions({ saleId, className, handlePayment }: PosActionsProps
                   <span className="text-muted-foreground">Pay by</span>
                   <Popover>
                     <PopoverTrigger asChild>
-                      <Button variant="outline" size="sm" className="rounded-full font-semibold">
+                      <Button variant="secondary" size="sm" className="rounded-full font-semibold tabular-nums">
+                        <CalendarClock className="size-4" />
                         {format(dueAt, "EEE d MMM")}
                       </Button>
                     </PopoverTrigger>
@@ -243,23 +244,29 @@ export function POSActions({ saleId, className, handlePayment }: PosActionsProps
                   </Popover>
                 </div>
                 <div className="flex gap-2 -mt-2 justify-end">
-                  {[3, 7, 14, 30].map((d) => (
+                  {[3, 7, 14, 30].map((d) => {
+                    const on = startOfDay(dueAt).getTime() === addDays(startOfDay(new Date()), d).getTime();
+                    return (
                     <button
                       key={d}
                       type="button"
                       onClick={() => setDueAt(addDays(startOfDay(new Date()), d))}
-                      className="h-7 rounded-full border px-3 text-xs text-muted-foreground hover:bg-muted"
+                      className={cn(
+                        "h-8 rounded-full px-3 text-xs font-medium transition-colors",
+                        on ? "bg-foreground text-background" : "bg-secondary text-muted-foreground hover:bg-foreground/10 hover:text-foreground"
+                      )}
                     >
                       {d === 7 ? "1 week" : d === 14 ? "2 weeks" : d === 30 ? "1 month" : `${d} days`}
                     </button>
-                  ))}
+                    );
+                  })}
                 </div>
 
                 <Button
                   size="lg"
                   disabled={pending}
                   onClick={() => submit(StatusEnum.HOLD)}
-                  className="h-14 rounded-full bg-warning text-base font-semibold text-white hover:bg-warning/90"
+                  className="h-14 rounded-full bg-foreground text-base font-semibold text-background hover:bg-foreground/90"
                 >
                   Hold · owes {money(owes)}
                 </Button>
@@ -295,7 +302,7 @@ function IssuedDate() {
             <Button
               variant="secondary"
               size="sm"
-              className={cn("rounded-full tabular-nums", isNow ? "text-muted-foreground" : "bg-foreground/[0.08] font-semibold")}
+              className={cn("rounded-full font-semibold tabular-nums", isNow && "text-muted-foreground")}
             >
               <CalendarClock className="size-4" />
               {isNow ? "Today, now" : format(at, "EEE d MMM, h:mm a")}

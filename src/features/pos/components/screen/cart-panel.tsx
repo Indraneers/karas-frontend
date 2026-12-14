@@ -235,7 +235,7 @@ function ItemLine({ item }: { item: Item }) {
         </div>
         <span className="shrink-0 pt-0.5 text-right text-[15px] font-bold tabular-nums">{money(total)}</span>
       </div>
-      <div className="mt-2.5 flex items-center gap-2 pl-14 pr-0.5">
+      <div className="mt-2.5 flex items-center gap-2">
         <LineMoney
           label="Each"
           value={toEach(item.price)}
@@ -253,7 +253,7 @@ function ItemLine({ item }: { item: Item }) {
             <RotateCcw className="size-4" />
           </IconBtn>
         )}
-        <Stepper value={n} decimals={variable} onChange={(v) => setItemCount(item.id, v)} />
+        <Stepper compact value={n} decimals={variable} onChange={(v) => setItemCount(item.id, v)} />
       </div>
     </li>
   );
@@ -332,16 +332,16 @@ function MoneyField({ label, value, onChange, className }: { label: string; valu
   );
 }
 
-function Stepper({ value, decimals, onChange }: { value: number; decimals?: boolean; onChange: (v: number) => void }) {
+function Stepper({ value, decimals, compact, onChange }: { value: number; decimals?: boolean; compact?: boolean; onChange: (v: number) => void }) {
   const [text, setText] = useState(String(value));
   useEffect(() => setText(String(value)), [value]);
   return (
-    <div className="flex h-11 shrink-0 items-center rounded-full bg-secondary px-1">
+    <div className={cn("flex shrink-0 items-center rounded-full bg-secondary px-0.5", compact ? "h-9" : "h-11 px-1")}>
       <button
         type="button"
         aria-label="Less"
         onClick={() => onChange(Math.max(0, Math.round((value - 1) * 1000) / 1000))}
-        className="grid size-9 place-items-center rounded-full hover:bg-card active:scale-90 transition"
+        className={cn("grid place-items-center rounded-full hover:bg-card active:scale-90 transition", compact ? "size-8" : "size-9")}
       >
         {value <= 1 ? <Trash2 className="size-4 text-muted-foreground" /> : <Minus className="size-4" />}
       </button>
@@ -356,13 +356,13 @@ function Stepper({ value, decimals, onChange }: { value: number; decimals?: bool
           if (t && !t.endsWith(".") && n > 0) onChange(n);
         }}
         onBlur={() => setText(String(value))}
-        className="w-9 bg-transparent text-center text-[15px] font-semibold tabular-nums outline-none"
+        className={cn("bg-transparent text-center text-[15px] font-semibold tabular-nums outline-none", compact ? "w-7" : "w-9")}
       />
       <button
         type="button"
         aria-label="More"
         onClick={() => onChange(Math.round((value + 1) * 1000) / 1000)}
-        className="grid size-9 place-items-center rounded-full hover:bg-card active:scale-90 transition"
+        className={cn("grid place-items-center rounded-full hover:bg-card active:scale-90 transition", compact ? "size-8" : "size-9")}
       >
         <Plus className="size-4" />
       </button>
