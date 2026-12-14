@@ -20,7 +20,7 @@ export function CustomerSearch({ value, className, onChange = console.log } : Cu
       className={className}
       icon={Search} 
       iconProps={{ behavior: 'prepend' }}  
-      placeholder="Search Customer" 
+      placeholder="Search name or phone" 
     />
   );
 }

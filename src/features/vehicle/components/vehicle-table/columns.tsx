@@ -1,12 +1,10 @@
 import { AppColumnDef } from "@/lib/table";
 import { Vehicle } from "../../types/vehicle";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Badge } from "@/components/ui/badge";
-import { CustomLink } from "@/components/link";
 import { VehicleActions } from "../vehicle-actions";
 import { deleteVehicle } from "../../api/vehicle";
-import { vehicleTypeList } from "../../utils/vehicle";
-import { VehicleIcon } from "../vehicle-icon";
+import { getVehicleIcon, vehicleTypeList } from "../../utils/vehicle";
+
 
 export const columns: AppColumnDef<Vehicle>[] = [
   {
@@ -33,39 +31,46 @@ export const columns: AppColumnDef<Vehicle>[] = [
   },
   {
     accessorKey: 'plateNumber',
-    header: 'Plate Number',
-    cell: ({ row }) => <div className="font-semibold text-primary">{row.original.plateNumber}</div> 
-  },
-  {
-    accessorKey: 'makeAndModel',
-    header: 'Make & Model'
-  },
-  {
-    accessorKey: 'Vehicle Type',
-    header: 'Vehicle Type',
+    header: 'Plate',
     cell: ({ row }) => {
-      const vehicleType = vehicleTypeList.find(t => t.value === row.original.vehicleType) || vehicleTypeList[0];
+      const v = row.original;
+      const plate = v.plateNumber && v.plateNumber !== '-' ? v.plateNumber : null;
       return (
-        <div className="flex items-center gap-2">
-          <VehicleIcon icon={vehicleType.icon} /> {vehicleType.content}
+        <div className="flex items-center gap-3">
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-secondary [&_svg]:size-5">{getVehicleIcon(v.vehicleType)}</span>
+          <span className={plate ? "font-mono text-sm font-semibold" : "text-sm text-muted-foreground"}>{plate ?? 'No plate'}</span>
         </div>
       );
     }
   },
   {
+    accessorKey: 'makeAndModel',
+    header: 'Make and model',
+    cell: ({ row }) => <span className="text-sm">{row.original.makeAndModel && row.original.makeAndModel !== '-' ? row.original.makeAndModel : '—'}</span>
+  },
+  {
+    accessorKey: 'Vehicle Type',
+    header: 'Type',
+    cell: ({ row }) => {
+      const vehicleType = vehicleTypeList.find(t => t.value === row.original.vehicleType);
+      return <span className="text-sm text-muted-foreground">{vehicleType?.content ?? 'Other'}</span>;
+    }
+  },
+  {
     accessorKey: 'mileage',
-    header: 'Mileage',
-    cell: ({ row }) => <Badge variant='info-primary'>{row.original.mileage} km</Badge> 
+    header: () => <div className="text-right">Odometer</div>,
+    cell: ({ row }) => <div className="text-right text-sm tabular-nums">{row.original.mileage ? row.original.mileage.toLocaleString() + ' km' : '—'}</div>
   },
   {
     accessorKey: 'vinNo',
-    header: 'VIN N.O'
+    header: 'VIN',
+    cell: ({ row }) => <span className="font-mono text-xs text-muted-foreground">{row.original.vinNo && row.original.vinNo !== '-' ? row.original.vinNo : '—'}</span>
   },
   {
     accessorKey: 'customer.name',
     header: 'Owner',
     cell: ({ row }) => (
-      <CustomLink to={'/customers/edit/' + row.original.customer?.id || ''}>{row.original.customer?.name}</CustomLink>
+      <span className="text-sm">{row.original.customer?.name ?? '—'}</span>
     )
   },
   {

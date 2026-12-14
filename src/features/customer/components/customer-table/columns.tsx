@@ -29,15 +29,27 @@ export const columns: AppColumnDef<Customer>[] = [
   },
   {
     accessorKey: 'name',
-    header: 'Customer Name'
+    header: 'Name',
+    cell: ({ row }) => {
+      const name = row.original.name ?? '';
+      const initials = name.split(/\s+/).map((p) => p[0]).filter(Boolean).slice(0, 2).join('').toUpperCase();
+      return (
+        <div className="flex items-center gap-3">
+          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-foreground text-xs font-semibold text-background">{initials || '?'}</span>
+          <span className="text-sm font-semibold">{name}</span>
+        </div>
+      );
+    }
   },
   {
     accessorKey: 'contact',
-    header: 'Phone Number'
+    header: 'Phone',
+    cell: ({ row }) => <span className="text-sm tabular-nums">{row.original.contact || '—'}</span>
   },
   {
     accessorKey: 'address',
-    header: 'Address'
+    header: 'Address',
+    cell: ({ row }) => <span className="block max-w-[420px] truncate text-sm text-muted-foreground">{row.original.address || '—'}</span>
   },
   {
     id: 'actions',

@@ -20,7 +20,7 @@ export function VehicleSearch({ value, className, onChange = console.log } : Veh
       className={className}
       icon={Search} 
       iconProps={{ behavior: 'prepend' }}  
-      placeholder="Search Vehicle" 
+      placeholder="Search plate, model or owner" 
     />
   );
 }

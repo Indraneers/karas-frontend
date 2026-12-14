@@ -10,7 +10,7 @@ export function NewProductButton() {
     <>
       <Button onClick={() => setOpen(true)}>
         <span><Plus className='font-bold' size={16} /></span>
-        New Product
+        New product
       </Button>
       <ProductFormSheet open={open} onOpenChange={setOpen} />
     </>

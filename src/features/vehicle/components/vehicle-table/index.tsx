@@ -62,6 +62,7 @@ export function VehicleTable({
         onRowSelectionChange={setRowSelection}
         paginationDetail={paginationDetail}
         data={data.map((v) => convertVehicleDtoToVehicle(v))}
+        onRowClick={(v) => navigate({ to: "/vehicles/$vehicleId", params: { vehicleId: v.id! } })}
         columns={columns}
         contextLabel="Vehicle Actions"
         contextOptions={contextOptions}

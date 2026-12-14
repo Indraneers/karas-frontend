@@ -197,7 +197,7 @@ export function TotalWeeklySalesCard() {
   const { data, isLoading } = useWeeklySales();
   return (
     <StatCard
-      label="Total Weekly Sale"
+      label="Sales this week"
       description="Past 7 days"
       isLoading={isLoading}
       value={formatCurrency(sumValues(data))}
@@ -209,7 +209,7 @@ export function TotalMonthlySalesCard() {
   const { data, isLoading } = useMonthlySales();
   return (
     <StatCard
-      label="Total Monthly Sale"
+      label="Sales this month"
       description="Past 30 days"
       isLoading={isLoading}
       value={formatCurrency(sumValues(data))}
@@ -221,7 +221,7 @@ export function TotalWeeklyCustomersCard() {
   const { data, isLoading } = useWeeklyCustomers();
   return (
     <StatCard
-      label="New Customers — Week"
+      label="New customers this week"
       description="Past 7 days"
       isLoading={isLoading}
       value={String(sumValues(data))}
@@ -233,7 +233,7 @@ export function TotalMonthlCustomersCard() {
   const { data, isLoading } = useMonthlyCustomers();
   return (
     <StatCard
-      label="New Customers — Month"
+      label="New customers this month"
       description="Past 30 days"
       isLoading={isLoading}
       value={String(sumValues(data))}
@@ -245,7 +245,7 @@ export function TotalWeeklyVehiclesCard() {
   const { data, isLoading } = useWeeklyVehicles();
   return (
     <StatCard
-      label="New Vehicles — Week"
+      label="New vehicles this week"
       description="Past 7 days"
       isLoading={isLoading}
       value={String(sumValues(data))}
@@ -257,7 +257,7 @@ export function TotalMonthlVehiclesCard() {
   const { data, isLoading } = useMonthlyVehicles();
   return (
     <StatCard
-      label="New Vehicles — Month"
+      label="New vehicles this month"
       description="Past 30 days"
       isLoading={isLoading}
       value={String(sumValues(data))}
@@ -273,7 +273,7 @@ export function WeeklySalesCard() {
   const { data, isLoading } = useWeeklySales();
   return (
     <ChartCard
-      label="Weekly Sale"
+      label="Sales by day"
       description="Revenue for the past 7 days"
       isLoading={isLoading}
       data={data}
@@ -286,7 +286,7 @@ export function MonthlySalesCard() {
   const { data, isLoading } = useMonthlySales();
   return (
     <ChartCard
-      label="Monthly Sale"
+      label="Sales, 30 days"
       description="Revenue for the past 30 days"
       isLoading={isLoading}
       data={data}
@@ -299,7 +299,7 @@ export function WeeklyCustomerCard() {
   const { data, isLoading } = useWeeklyCustomers();
   return (
     <ChartCard
-      label="Weekly New Customers"
+      label="New customers by day"
       description="New customers for the past 7 days"
       isLoading={isLoading}
       data={data}
@@ -312,7 +312,7 @@ export function MonthlyCustomersCard() {
   const { data, isLoading } = useMonthlyCustomers();
   return (
     <ChartCard
-      label="Monthly New Customers"
+      label="New customers, 30 days"
       description="New customers for the past 30 days"
       isLoading={isLoading}
       data={data}
@@ -325,7 +325,7 @@ export function WeeklyVehiclesCard() {
   const { data, isLoading } = useWeeklyVehicles();
   return (
     <ChartCard
-      label="Weekly New Vehicles"
+      label="New vehicles by day"
       description="New vehicles for the past 7 days"
       isLoading={isLoading}
       data={data}
@@ -338,7 +338,7 @@ export function MonthlyVehiclesCard() {
   const { data, isLoading } = useMonthlyVehicles();
   return (
     <ChartCard
-      label="Monthly New Vehicles"
+      label="New vehicles, 30 days"
       description="New vehicles for the past 30 days"
       isLoading={isLoading}
       data={data}
@@ -578,7 +578,7 @@ export function TopCustomersCard() {
   });
   return (
     <RevenueBreakdownCard
-      label="Top Customers"
+      label="Top customers"
       description="Highest spenders for the past 30 days"
       isLoading={isLoading}
       items={data ?? []}
@@ -594,7 +594,7 @@ export function PaymentMixCard() {
   });
   return (
     <RevenueBreakdownCard
-      label="Payment Mix"
+      label="Payment mix"
       description="Revenue by payment type — past 30 days"
       isLoading={isLoading}
       items={data ?? []}
@@ -610,7 +610,7 @@ export function StaffPerformanceCard() {
   });
   return (
     <RevenueBreakdownCard
-      label="Staff Performance"
+      label="Staff"
       description="Revenue closed by staff — past 30 days"
       isLoading={isLoading}
       items={data ?? []}

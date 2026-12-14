@@ -27,7 +27,7 @@ function CreateCustomerPage() {
     <Section>
       <SectionHeader>
         <TypographyH1>
-          Create New Customer
+          New customer
         </TypographyH1>
       </SectionHeader>
       <SectionContent>

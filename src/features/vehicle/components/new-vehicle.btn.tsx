@@ -9,7 +9,7 @@ export function NewVehicleButton() {
       onClick={() => navigate({ to: 'create' })}
     >
       <span><Plus className='font-bold' size={16} /></span>
-      New Vehicle
+      New vehicle
     </Button>
   );
 }

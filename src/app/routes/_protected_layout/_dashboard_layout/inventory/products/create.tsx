@@ -27,7 +27,7 @@ function CreateProductPage() {
     <Section>
       <SectionHeader>
         <TypographyH1>
-        Create New Product
+        New product
         </TypographyH1>
       </SectionHeader>
       <SectionContent>

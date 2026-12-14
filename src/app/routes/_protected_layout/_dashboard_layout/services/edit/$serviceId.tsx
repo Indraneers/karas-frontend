@@ -44,7 +44,7 @@ export function EditServicePage() {
     <Section>
       <SectionHeader>
         <TypographyH1>
-            Create New Service
+            New service
         </TypographyH1>
       </SectionHeader>
       <SectionContent>

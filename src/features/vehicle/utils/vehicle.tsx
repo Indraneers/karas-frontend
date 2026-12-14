@@ -53,22 +53,22 @@ export function getVehicleIcon(vehicleType: VehicleType): React.ReactNode {
 export const vehicleTypeList = [
   {
     value: VehicleType.PASSENGER_CAR,
-    content: "Passenger Car",
+    content: "Car",
     icon: CarIcon
   },
   {
     value: VehicleType.MOTORBIKE,
-    content: "Motorbike",
+    content: "Motorcycle",
     icon: MotorbikeIcon
   },
   {
     value: VehicleType.COMMERCIAL_VEHICLE,
-    content: "Commercial Vehicle",
+    content: "Truck",
     icon: TruckIcon
   },
   {
     value: VehicleType.TUK_TUK,
-    content: "Tuktuk",
+    content: "Tuk-tuk",
     icon: TuktukIcon
   },
   {

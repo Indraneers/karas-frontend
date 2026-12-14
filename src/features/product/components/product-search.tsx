@@ -20,6 +20,6 @@ export function ProductSearch({ className, value, onChange = console.log } : Pro
       className={className}
       icon={Search} 
       iconProps={{ behavior: 'prepend' }}  
-      placeholder="Search Product" />
+      placeholder="Search products" />
   );
 }

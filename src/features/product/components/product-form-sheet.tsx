@@ -25,7 +25,7 @@ interface ProductFormSheetProps {
 
 /**
  * Reusable create/edit panel for a Product. Shared by the Products table
- * ("New Product" + row edit) and the POS right-click → edit flow, so both get
+ * ("New product" + row edit) and the POS right-click → edit flow, so both get
  * the same form — including POS icon upload — without a page reroute.
  */
 export function ProductFormSheet({
@@ -71,7 +71,7 @@ export function ProductFormSheet({
       <SheetContent side="right" className="w-[480px] sm:max-w-[480px] gap-0 p-0">
         <SheetHeader className="px-5 py-4 border-b border-border/60">
           <SheetTitle className="font-display text-xl font-medium">
-            {isEdit ? "Edit Product" : "New Product"}
+            {isEdit ? "Edit product" : "New product"}
           </SheetTitle>
           <SheetDescription className="text-xs">
             {isEdit

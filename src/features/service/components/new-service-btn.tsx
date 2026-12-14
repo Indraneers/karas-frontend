@@ -9,7 +9,7 @@ export function NewServiceButton() {
       onClick={() => navigate({ to: 'create' })}
     >
       <span><Plus className='font-bold' size={16} /></span>
-      New Service
+      New service
     </Button>
   );
 }

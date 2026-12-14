@@ -27,7 +27,7 @@ function CreateSalePage() {
     <Section>
       <SectionHeader>
         <TypographyH1>
-          Create New Service
+          New service
         </TypographyH1>
       </SectionHeader>
       <SectionContent>

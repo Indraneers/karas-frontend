@@ -51,7 +51,7 @@ function UpdateProductPage() {
     <Section>
       <SectionHeader>
         <TypographyH1>
-          Update New Product
+          Edit product
         </TypographyH1>
       </SectionHeader>
       <SectionContent>

@@ -27,7 +27,7 @@ function CreateVehiclePage() {
     <Section>
       <SectionHeader>
         <TypographyH1>
-          Create New Vehicle
+          New vehicle
         </TypographyH1>
       </SectionHeader>
       <SectionContent>
