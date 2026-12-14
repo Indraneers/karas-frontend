@@ -47,6 +47,7 @@ export const columns: AppColumnDef<Sale>[] = [
     cell: ({ row }) => {
       const { vehicle, customer } = row.original;
       const plate = vehicle?.plateNumber && vehicle.plateNumber !== '-' ? vehicle.plateNumber : null;
+      const model = vehicle?.makeAndModel && vehicle.makeAndModel.trim() && vehicle.makeAndModel !== '-' ? vehicle.makeAndModel : null;
       return (
         <div className="flex min-w-0 items-center gap-3">
           <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-secondary [&_svg]:size-5">
@@ -54,10 +55,10 @@ export const columns: AppColumnDef<Sale>[] = [
           </span>
           <div className="flex min-w-0 flex-col leading-tight">
             <span className={plate ? "font-mono text-sm font-semibold text-foreground" : "text-sm font-semibold text-foreground"}>
-              {plate ?? vehicle?.makeAndModel ?? 'Walk-in'}
+              {plate ?? model ?? 'Walk-in'}
             </span>
             <span className="text-[13px] text-muted-foreground truncate max-w-[280px]">
-              {[customer?.name && customer.name !== (plate ?? vehicle?.makeAndModel ?? 'Walk-in') ? customer.name : null, plate ? vehicle?.makeAndModel : null].filter(Boolean).join(' · ') || 'No plate'}
+              {[customer?.name && customer.name !== (plate ?? model ?? 'Walk-in') ? customer.name : null, plate ? model : null].filter(Boolean).join(' · ') || 'No plate'}
             </span>
           </div>
         </div>
