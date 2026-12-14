@@ -54,7 +54,7 @@ function UnitPage() {
   }, [stock, all.data, q]);
 
   return (
-    <SectionContent className="flex h-full flex-col gap-5">
+    <SectionContent className="mt-0 flex h-full flex-col gap-5 [&>*]:shrink-0">
       <StockSummary units={all.data} filter={stock} onFilter={(f) => setSearch({ stock: f })} />
 
       <div className="flex flex-wrap items-center gap-3">

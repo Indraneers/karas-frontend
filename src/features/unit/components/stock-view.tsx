@@ -34,7 +34,7 @@ export function StockSummary({ units, filter, onFilter }: { units?: Unit[]; filt
   const s = units ? summarize(units) : null;
   const cell = "flex flex-col gap-1 px-4 py-5 text-left lg:px-6";
   return (
-    <div className="-mx-4 grid grid-cols-2 border-y lg:-mx-6 lg:grid-cols-4 [&>*]:border-border [&>*:nth-child(odd)]:border-r lg:[&>*]:border-r lg:[&>*:last-child]:border-r-0 [&>*:nth-child(-n+2)]:border-b lg:[&>*]:border-b-0">
+    <div className="-mx-4 -mt-5 grid grid-cols-2 border-b lg:-mx-6 lg:grid-cols-4 [&>*]:border-border [&>*:nth-child(odd)]:border-r lg:[&>*]:border-r lg:[&>*:last-child]:border-r-0 [&>*:nth-child(-n+2)]:border-b lg:[&>*]:border-b-0">
       <div className={cell}>
         <span className="text-[13px] font-medium text-muted-foreground"><T>Items</T></span>
         {s ? <span className="text-[34px] font-semibold leading-tight tracking-tight tabular-nums">{s.count}</span> : <Skeleton className="h-9 w-16" />}
@@ -87,7 +87,7 @@ export function CategoryChips({ value, onChange }: { value?: string; onChange: (
       active ? "border-foreground bg-foreground text-background" : "border-input bg-card hover:bg-secondary"
     );
   return (
-    <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
+    <div className="-mx-1 flex shrink-0 gap-2 overflow-x-auto px-1 py-0.5 [scrollbar-width:none]">
       <button type="button" className={chip(!value)} onClick={() => onChange(undefined)}>
         <T>All</T>
       </button>
