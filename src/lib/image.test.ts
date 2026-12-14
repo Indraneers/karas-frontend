@@ -1,18 +1,13 @@
-import { describe, expect, it, vi } from "vitest";
-import { getImageUrl } from "./image";
+import { describe, expect, it } from "vitest";
+import { getLogoSrc } from "./image";
 
-describe("getImageUrl", () => {
-  it("joins the MinIO url, bucket and object path", () => {
-    vi.stubEnv("VITE_MINIO_URL", "https://minio.example.com");
-    vi.stubEnv("VITE_BUCKET_NAME", "karas");
-
-    expect(getImageUrl("/units/oil.webp")).toBe("https://minio.example.com/karas/units/oil.webp");
+describe("getLogoSrc", () => {
+  it("uses the backend-signed url", () => {
+    expect(getLogoSrc({ logoUrl: "https://signed/logo" })).toBe("https://signed/logo");
   });
 
-  it("expects object paths to start with a slash", () => {
-    vi.stubEnv("VITE_MINIO_URL", "https://minio.example.com");
-    vi.stubEnv("VITE_BUCKET_NAME", "karas");
-
-    expect(getImageUrl("units/oil.webp")).toBe("https://minio.example.com/karasunits/oil.webp");
+  it("returns undefined without a signed url so the default logo shows", () => {
+    expect(getLogoSrc({ logoUrl: null })).toBeUndefined();
+    expect(getLogoSrc({})).toBeUndefined();
   });
 });
