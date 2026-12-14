@@ -34,7 +34,15 @@ export default defineConfig(({ mode }) => {
       usePolling: true,
     },
     proxy: proxyTarget
-      ? { "/api": { target: proxyTarget, changeOrigin: true, secure: true } }
+      ? {
+          "/api": {
+            target: proxyTarget,
+            changeOrigin: true,
+            secure: true,
+            // The backend's CORS only allows its own origin; writes carry an Origin header.
+            headers: { Origin: proxyTarget },
+          },
+        }
       : undefined,
   },
   };

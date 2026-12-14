@@ -3,7 +3,9 @@ import { Vehicle, VehicleType } from "../types/vehicle";
 import { VehicleDto } from "../types/vehicle.dto";
 import MotorbikeIcon from '../assets/motorbike.svg?react';
 import TuktukIcon from '../assets/tuktuk.svg?react';
-import { Car, Gauge, Truck } from "lucide-react";
+import CarIcon from '../assets/car.svg?react';
+import TruckIcon from '../assets/truck.svg?react';
+import { Ellipsis } from "lucide-react";
 
 export function convertVehicleDtoToVehicle(vehicleDto: VehicleDto): Vehicle {
   return {
@@ -38,13 +40,13 @@ export function getVehicleIcon(vehicleType: VehicleType): React.ReactNode {
   case VehicleType.MOTORBIKE:
     return <MotorbikeIcon />;
   case VehicleType.PASSENGER_CAR:
-    return <Car />;
+    return <CarIcon />;
   case VehicleType.COMMERCIAL_VEHICLE:
-    return <Truck />;
+    return <TruckIcon />;
   case VehicleType.TUK_TUK:
     return <TuktukIcon />;
   default :
-    return <Gauge />;
+    return <Ellipsis />;
   }
 }
 
@@ -52,7 +54,7 @@ export const vehicleTypeList = [
   {
     value: VehicleType.PASSENGER_CAR,
     content: "Passenger Car",
-    icon: Car
+    icon: CarIcon
   },
   {
     value: VehicleType.MOTORBIKE,
@@ -62,7 +64,7 @@ export const vehicleTypeList = [
   {
     value: VehicleType.COMMERCIAL_VEHICLE,
     content: "Commercial Vehicle",
-    icon: Truck
+    icon: TruckIcon
   },
   {
     value: VehicleType.TUK_TUK,
@@ -72,6 +74,6 @@ export const vehicleTypeList = [
   {
     value: VehicleType.OTHER,
     content: "Other",
-    icon: Gauge
+    icon: Ellipsis
   }
 ];

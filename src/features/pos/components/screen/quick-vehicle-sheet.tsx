@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Car, CircleEllipsis, Truck } from "lucide-react";
+import { Ellipsis } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,15 +11,17 @@ import { VehicleType } from "@/features/vehicle/types/vehicle";
 import { CustomerDto } from "@/features/customer/types/customer.dto";
 import MotorbikeIcon from "@/features/vehicle/assets/motorbike.svg?react";
 import TuktukIcon from "@/features/vehicle/assets/tuktuk.svg?react";
+import CarIcon from "@/features/vehicle/assets/car.svg?react";
+import TruckIcon from "@/features/vehicle/assets/truck.svg?react";
 import { toastError } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
 const TYPES: { value: VehicleType; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { value: VehicleType.MOTORBIKE, label: "Motorcycle", icon: MotorbikeIcon },
   { value: VehicleType.TUK_TUK, label: "Tuk-tuk", icon: TuktukIcon },
-  { value: VehicleType.PASSENGER_CAR, label: "Car", icon: Car },
-  { value: VehicleType.COMMERCIAL_VEHICLE, label: "Truck", icon: Truck },
-  { value: VehicleType.OTHER, label: "Other", icon: CircleEllipsis },
+  { value: VehicleType.PASSENGER_CAR, label: "Car", icon: CarIcon },
+  { value: VehicleType.COMMERCIAL_VEHICLE, label: "Truck", icon: TruckIcon },
+  { value: VehicleType.OTHER, label: "Other", icon: Ellipsis },
 ];
 
 const WALK_IN = "Walk-in";
@@ -125,7 +127,7 @@ export function QuickVehicleSheet({ open, onOpenChange }: { open: boolean; onOpe
                   type === t.value ? "border-foreground bg-foreground text-background" : "border-input bg-card hover:bg-secondary"
                 )}
               >
-                <t.icon className="size-6 [&_*]:fill-current" />
+                <t.icon className="size-7" />
                 {t.label}
               </button>
             ))}
