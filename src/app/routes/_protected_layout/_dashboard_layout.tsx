@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import { createFileRoute, Outlet, useLocation } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { MainContent } from "@/components/main-content";
@@ -15,7 +16,7 @@ export const Route = createFileRoute("/_protected_layout/_dashboard_layout")({
 
 function DashboardLayout() {
   const { pathname } = useLocation();
-  const onPos = pathname === "/pos" || pathname.startsWith("/sales/edit");
+  const onPos = isPosPath(pathname);
   // The POS gets the room: the sidebar folds to icons there and comes back as it was elsewhere.
   const [open, setOpen] = useState(() => !onPos && readSidebarCookie());
   const before = useRef(readSidebarCookie());
@@ -33,7 +34,8 @@ function DashboardLayout() {
   return (
     <SidebarProvider open={open} onOpenChange={setOpen}>
       <AppSidebar />
-      <SidebarInset className="flex flex-col h-svh md:h-[calc(100svh-1rem)] overflow-hidden bg-card md:rounded-2xl md:border md:shadow-[0_1px_2px_rgba(18,18,17,0.06)]">
+      {/* One flat surface: no framed panel, the sidebar is set apart by a hairline only. */}
+      <SidebarInset className="flex h-svh flex-col overflow-hidden bg-card">
         <Header className="md:hidden">
           <SidebarTrigger />
         </Header>
@@ -50,7 +52,11 @@ function DashboardLayout() {
 function PageTransition() {
   const { pathname } = useLocation();
   return (
-    <div key={pathname} className="karas-page-in h-full">
+    <div
+      key={pathname}
+      // back-office pages read best at a comfortable width; the POS uses the whole screen
+      className={cn("karas-page-in h-full", !isPosPath(pathname) && "mx-auto w-full max-w-[1280px]")}
+    >
       <Outlet />
     </div>
   );
@@ -59,4 +65,8 @@ function PageTransition() {
 function readSidebarCookie() {
   const m = document.cookie.match(/(?:^|; )sidebar:state=(true|false)/);
   return m ? m[1] === "true" : true;
+}
+
+function isPosPath(pathname: string) {
+  return pathname === "/pos" || pathname.startsWith("/sales/edit");
 }

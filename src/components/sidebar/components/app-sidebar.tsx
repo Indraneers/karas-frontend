@@ -54,7 +54,7 @@ export function AppSidebar() {
     .toUpperCase() || "?";
 
   return (
-    <Sidebar collapsible="icon" variant="inset">
+    <Sidebar collapsible="icon" variant="sidebar">
       <SidebarHeader className="px-2 pt-3 pb-2">
         <div className="flex items-center gap-2 px-1 group-data-[collapsible=icon]:flex-col">
           <img src="/logo.png" alt="Grantt" className="h-6 w-auto shrink-0 object-contain" />

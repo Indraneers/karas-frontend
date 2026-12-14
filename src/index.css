@@ -109,7 +109,7 @@
   --tab: #EEEDE8;
   --tab-foreground: #6B6A64;
   /* Sidebar recedes into the ground; content sits in an inset white panel. */
-  --sidebar: #F3F2EE;
+  --sidebar: #FFFFFF;
   --sidebar-foreground: #5E5D57;
   --sidebar-primary: #121211;
   --sidebar-primary-foreground: #FFFFFF;
@@ -158,7 +158,7 @@
   --chart-5: #F06A54;
   --tab: #232321;
   --tab-foreground: #9A9890;
-  --sidebar: #0F0F0E;
+  --sidebar: #181816;
   --sidebar-foreground: #A8A69E;
   --sidebar-primary: #F3F2EE;
   --sidebar-primary-foreground: #121211;
