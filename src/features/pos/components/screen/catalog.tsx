@@ -222,7 +222,7 @@ function UnitsGrid({ categoryId, subcategoryId }: { categoryId?: string; subcate
   const query = useInfiniteQuery({
     queryKey: ["pos-units", { categoryId, subcategoryId }],
     queryFn: ({ pageParam }) =>
-      getUnits({ page: pageParam, size: PAGE, categoryId, subcategoryId }),
+      getUnits({ page: pageParam, size: PAGE, categoryId, subcategoryId, sort: "popular" }),
     initialPageParam: 0,
     getNextPageParam: (last, _all, page) => (last.last ? undefined : page + 1),
   });

@@ -8,6 +8,8 @@ interface UnitQuery extends APIQuery {
   categoryId?: string;
   subcategoryId?: string;
   size?: number;
+  /** "popular": best sellers of the last 90 days first */
+  sort?: "popular";
 }
 
 export const getUnits = async (query?: UnitQuery): Promise<Page<UnitResponseDto>>  =>
