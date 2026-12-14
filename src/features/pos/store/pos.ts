@@ -41,6 +41,10 @@ const defaultVehicle: VehicleDto = {
   }
 };
 
+function newRequestId(): string {
+  return typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2);
+}
+
 function getDefaultPosState(): PosState {
   return {
     maintenance: {
@@ -67,6 +71,7 @@ function getDefaultPosState(): PosState {
     mileage: null,
     paidAmount: 0,
     issuedAt: null,
+    requestId: newRequestId(),
     isInit: false
   };
 }
@@ -85,6 +90,8 @@ export interface PosState {
   paidAmount: number;
   /** when the sale happened; null = now (back-entering paper receipts) */
   issuedAt: Date | null;
+  /** one id per sale being rung up: a retried submit can't make a second sale */
+  requestId: string;
   isInit: boolean;
 }
 
@@ -283,7 +290,7 @@ export const usePosStore = create<PosStateWithFunctions>((set) => ({
  * editing an existing sale, which lives on the server already).
  */
 const DRAFT_KEY = 'karas.pos.draft.v1';
-type Draft = Pick<PosState, 'items' | 'maintenance' | 'vehicle' | 'customer' | 'discount' | 'dueAt' | 'mileage' | 'paidAmount' | 'issuedAt'>;
+type Draft = Pick<PosState, 'items' | 'maintenance' | 'vehicle' | 'customer' | 'discount' | 'dueAt' | 'mileage' | 'paidAmount' | 'issuedAt' | 'requestId'>;
 
 function readDraft(): Partial<Draft> {
   try {
@@ -307,7 +314,7 @@ usePosStore.subscribe((s) => {
   try {
     const d: Draft = {
       items: s.items, maintenance: s.maintenance, vehicle: s.vehicle, customer: s.customer,
-      discount: s.discount, dueAt: s.dueAt, mileage: s.mileage, paidAmount: s.paidAmount, issuedAt: s.issuedAt
+      discount: s.discount, dueAt: s.dueAt, mileage: s.mileage, paidAmount: s.paidAmount, issuedAt: s.issuedAt, requestId: s.requestId
     };
     localStorage.setItem(DRAFT_KEY, JSON.stringify(d));
   } catch { /* storage full / private mode */ }

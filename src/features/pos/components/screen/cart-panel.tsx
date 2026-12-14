@@ -272,7 +272,8 @@ function PriceEditor({ item, children }: { item: Item; children: React.ReactNode
   // Cashiers quote the bottle/can, not the litre: edit "each", store per base unit.
   const factor = unit.product.variable ? unit.toBaseUnit / 1000 : 1;
   const toEach = (perBase: number) => Math.round(perBase * factor);
-  const fromEach = (each: number) => Math.round(each / factor);
+  // exact: 2550¢ for a 4 L can is stored as 637.5¢/L, the line rounds once
+  const fromEach = (each: number) => Math.round((each / factor) * 10000) / 10000;
   const listEach = toEach(unit.price);
   const changed = item.price !== unit.price;
   const lineTotal = calculateUnitItemTotalCost(item.price, item.discount, item);

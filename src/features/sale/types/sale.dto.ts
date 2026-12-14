@@ -9,6 +9,7 @@ export interface SaleRequestDto {
   id: string;
   dueAt: string;
   createdAt?: string;
+  requestId?: string;
   discount: number;
   userId: string;
   customerId: string;

@@ -67,8 +67,9 @@ export function calculateServiceItemTotalCost(price: number, discount: number) {
   );
 }
 
+/** Line total in whole cents. Per-litre prices may carry fractions of a cent. */
 export function calculateTotalCost(price: number, discount: number, qty: number) {
-  return (price - discount) * qty;
+  return Math.round((price - discount) * qty);
 }
 
 export function getUnitsTotal(items: Item[]): number {

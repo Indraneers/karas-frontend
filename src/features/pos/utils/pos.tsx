@@ -48,6 +48,7 @@ export function convertPosStoreToSaleRequestDto
     paymentType,
     mileage: posState.mileage,
     paidAmount: status === StatusEnum.HOLD ? posState.paidAmount : 0,
-    createdAt: posState.issuedAt ? posState.issuedAt.toISOString() : undefined
+    createdAt: posState.issuedAt ? posState.issuedAt.toISOString() : undefined,
+    requestId: posState.isInit ? undefined : posState.requestId
   };
 }
