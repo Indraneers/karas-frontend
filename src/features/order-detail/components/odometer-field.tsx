@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
  * stored on the sale (the per-vehicle mileage log). Never blocks: an odd value
  * (lower than last time, or a jump > 20,000 km) just gets a warning.
  */
-export function OdometerField({ className }: { className?: string }) {
+export function OdometerField({ className, bare }: { className?: string; bare?: boolean }) {
   const t = useT();
   const { vehicle, mileage, setMileage } = usePosStore();
   const last = vehicle?.mileage || 0;
@@ -35,8 +35,11 @@ export function OdometerField({ className }: { className?: string }) {
   return (
     <label
       className={cn(
-        "flex h-10 items-center gap-2 rounded-[10px] border border-input bg-card px-3 focus-within:border-foreground/40 focus-within:ring-2 focus-within:ring-ring/40",
-        warn && "border-warning/60",
+        "flex items-center gap-2",
+        bare
+          ? "h-11 px-3 focus-within:bg-secondary/60"
+          : "h-10 rounded-[10px] border border-input bg-card px-3 focus-within:border-foreground/40 focus-within:ring-2 focus-within:ring-ring/40",
+        warn && !bare && "border-warning/60",
         className
       )}
     >
@@ -45,7 +48,7 @@ export function OdometerField({ className }: { className?: string }) {
       <input
         inputMode="numeric"
         aria-label={t("mileage.now")}
-        className="min-w-0 flex-1 bg-transparent text-right font-mono text-[15px] font-semibold tabular-nums outline-none placeholder:font-normal placeholder:text-muted-foreground/60"
+        className="min-w-0 flex-1 bg-transparent text-right text-[15px] font-semibold text-foreground tabular-nums outline-none placeholder:font-normal placeholder:text-muted-foreground/60"
         placeholder={last ? last.toLocaleString() : "0"}
         value={text}
         onChange={(e) => {

@@ -1,26 +1,20 @@
 import { useEffect, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { Box, Car, ChevronRight, UserPlus, History, Minus, Plus, RotateCcw, Trash2, User, Wrench, X } from "lucide-react";
+import { Box, ChevronRight, UserPlus, Minus, Plus, RotateCcw, Trash2, Wrench, X } from "lucide-react";
 import { usePosStore, itemCount } from "@/features/pos/store/pos";
 import { Item } from "@/features/sale/types/item";
 import { MaintenanceService } from "@/features/maintenance/types/maintenance-service";
 import { calculateTotalCost, calculateUnitItemTotalCost, getTotal } from "@/features/sale/utils/sale";
 import { convertRawCurrencyToDisplayCurrency } from "@/features/currency/utils/currency";
-import { getVehiclesByCustomerId } from "@/features/vehicle/api/vehicle";
 import { getVehicleIcon } from "@/features/vehicle/utils/vehicle";
-import { VehicleCustomerSearch } from "@/features/order-detail/components/vehicle-customer-search";
-import { CustomerSheet } from "@/features/order-detail/components/customer-sheet";
 import { VehicleSheet } from "@/features/order-detail/components/vehicle-sheet";
-import { CustomerCreateSheet } from "@/features/order-detail/components/customer-create-sheet";
 import { OdometerField } from "@/features/order-detail/components/odometer-field";
 import { POSActions as PosActions } from "@/features/order-detail/components/pos-actions";
-import { SalesHistorySheet } from "@/features/sale/components/sales-history";
 import { PrefixedCurrencyInput } from "@/components/prefixed-currency-input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { SaleRequestDto, SaleResponseDto } from "@/features/sale/types/sale.dto";
-import { QuickVehicleSheet } from "./quick-vehicle-sheet";
+import { ContactTray } from "./contact-tray";
 import { cn } from "@/lib/utils";
 
 const money = (c: number) => (c < 0 ? "−$" : "$") + convertRawCurrencyToDisplayCurrency(Math.abs(c));
@@ -123,122 +117,65 @@ export function CartPanel({ saleId, handlePayment, className }: CartPanelProps) 
 /* ── Customer & vehicle ──────────────────────────────────────────── */
 
 function ContactBlock() {
-  const { customer, vehicle, setVehicleAndCustomer, setDefaultVehicleAndCustomer, setDefaultVehicle } = usePosStore();
-  const hasCustomer = !!customer?.id;
+  const { customer, vehicle, setDefaultVehicleAndCustomer } = usePosStore();
   const hasVehicle = !!vehicle?.id;
-  const [sheet, setSheet] = useState<null | "customer" | "vehicle" | "newCustomer" | "newVehicle" | "history">(null);
-
-  const vehicles = useQuery({
-    queryKey: ["customer-vehicles", customer?.id],
-    queryFn: () => getVehiclesByCustomerId(customer.id!),
-    enabled: hasCustomer && !hasVehicle,
-  });
+  const [tray, setTray] = useState(false);
+  const [details, setDetails] = useState(false);
 
   const plate = hasVehicle && vehicle.plateNumber && vehicle.plateNumber !== "-" ? vehicle.plateNumber : null;
   const model = hasVehicle && vehicle.makeAndModel && vehicle.makeAndModel !== "-" ? vehicle.makeAndModel : null;
+  const phone = customer?.contact && customer.contact !== "-" ? customer.contact : null;
 
   return (
     <div className="flex flex-col gap-2">
-      {!hasCustomer ? (
-        <>
-          <VehicleCustomerSearch variant="dashed" />
-          <div className="grid grid-cols-2 gap-2">
-            <QuickLink onClick={() => setSheet("newVehicle")} icon={<Car className="size-4" strokeWidth={1.8} />}>New vehicle</QuickLink>
-            <QuickLink onClick={() => setSheet("newCustomer")} icon={<UserPlus className="size-4" strokeWidth={1.8} />}>New customer</QuickLink>
-          </div>
-        </>
+      {!hasVehicle ? (
+        <button
+          type="button"
+          onClick={() => setTray(true)}
+          className="group flex h-16 items-center gap-3 rounded-2xl border bg-card px-3 text-left transition-all hover:border-foreground/25 active:scale-[0.99]"
+        >
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-foreground text-background">
+            <UserPlus className="size-[18px]" strokeWidth={1.8} />
+          </span>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="text-[15px] font-semibold">Add customer</span>
+            <span className="truncate text-[13px] text-muted-foreground">Find by plate, name or phone, or add new</span>
+          </span>
+          <ChevronRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+        </button>
       ) : (
-        <div className="rounded-2xl border bg-card">
-          <div className="flex items-center gap-3 p-3">
-            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-secondary [&_svg]:size-5">
-              {hasVehicle ? getVehicleIcon(vehicle.vehicleType) : <User strokeWidth={1.8} />}
-            </span>
+        <div className="overflow-hidden rounded-2xl border bg-card">
+          <div className="flex items-center gap-1 pr-2">
             <button
               type="button"
-              onClick={() => setSheet(hasVehicle ? "vehicle" : "customer")}
-              className="flex min-w-0 flex-1 flex-col text-left"
+              onClick={() => setDetails(true)}
+              className="flex min-w-0 flex-1 items-center gap-3 p-3 text-left hover:bg-secondary/50"
             >
-              <span className={cn("truncate text-[15px] font-semibold", plate && "font-mono")}>
-                {plate ?? model ?? customer.name}
+              <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-secondary [&_svg]:size-6">
+                {getVehicleIcon(vehicle.vehicleType)}
               </span>
-              <span className="truncate text-[13px] text-muted-foreground">
-                {[hasVehicle && plate ? model : null, customer.name !== (plate ?? model) ? customer.name : null, customer.contact]
-                  .filter(Boolean)
-                  .join(" · ") || "—"}
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="flex min-w-0 items-baseline gap-2">
+                  <span className="shrink-0 font-mono text-[15px] font-semibold">{plate ?? "No plate"}</span>
+                  {model && <span className="truncate text-[13px] text-muted-foreground">{model}</span>}
+                </span>
+                <span className="truncate text-[13px] text-muted-foreground">
+                  {[customer.name, phone].filter(Boolean).join(" · ")}
+                </span>
               </span>
+              <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
             </button>
-            <IconBtn label="History" onClick={() => setSheet("history")}>
-              <History className="size-4" />
-            </IconBtn>
             <IconBtn label="Remove" onClick={() => setDefaultVehicleAndCustomer()}>
               <X className="size-4" />
             </IconBtn>
           </div>
-
-          {!hasVehicle && (
-            <div className="flex flex-wrap gap-1.5 border-t px-3 py-2.5">
-              {vehicles.isLoading && <span className="text-[13px] text-muted-foreground">Loading vehicles…</span>}
-              {(vehicles.data ?? []).map((v) => (
-                <button
-                  key={v.id}
-                  type="button"
-                  onClick={() => setVehicleAndCustomer({ ...v, customer })}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-full border border-input px-3 text-[13px] hover:bg-secondary [&_svg]:size-3.5"
-                >
-                  {getVehicleIcon(v.vehicleType)}
-                  <span className="font-mono">{v.plateNumber !== "-" ? v.plateNumber : v.makeAndModel}</span>
-                </button>
-              ))}
-              <button
-                type="button"
-                onClick={() => setSheet("newVehicle")}
-                className="inline-flex h-8 items-center gap-1 rounded-full px-3 text-[13px] font-medium hover:bg-secondary"
-              >
-                <Plus className="size-3.5" /> Vehicle
-              </button>
-            </div>
-          )}
-          {hasVehicle && (
-            <button
-              type="button"
-              onClick={() => setDefaultVehicle()}
-              className="flex w-full items-center justify-between border-t px-3 py-2 text-[13px] text-muted-foreground hover:text-foreground"
-            >
-              Another vehicle of {customer.name}
-              <ChevronRight className="size-3.5" />
-            </button>
-          )}
+          <OdometerField bare className="border-t" />
         </div>
       )}
 
-      {hasVehicle && <OdometerField />}
-
-      {hasCustomer && <CustomerSheet customer={customer} open={sheet === "customer"} onOpenChange={(o) => setSheet(o ? "customer" : null)} />}
-      {hasVehicle && <VehicleSheet vehicle={vehicle} open={sheet === "vehicle"} onOpenChange={(o) => setSheet(o ? "vehicle" : null)} />}
-      <CustomerCreateSheet open={sheet === "newCustomer"} onOpenChange={(o) => setSheet(o ? "newCustomer" : null)} />
-      <QuickVehicleSheet open={sheet === "newVehicle"} onOpenChange={(o) => setSheet(o ? "newVehicle" : null)} />
-      {sheet === "history" && (
-        <SalesHistorySheet
-          open
-          onOpenChange={(o) => !o && setSheet(null)}
-          {...(hasVehicle ? { vehicleId: vehicle.id } : { customerId: customer.id })}
-          title={hasVehicle ? plate ?? model ?? "Vehicle" : customer.name}
-          subtitle={hasVehicle ? [model, customer.name].filter(Boolean).join(" · ") : customer.contact}
-        />
-      )}
+      <ContactTray open={tray} onOpenChange={setTray} />
+      {hasVehicle && <VehicleSheet vehicle={vehicle} open={details} onOpenChange={setDetails} />}
     </div>
-  );
-}
-
-function QuickLink({ onClick, icon, children }: { onClick: () => void; icon: React.ReactNode; children: React.ReactNode }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-secondary text-[13px] font-medium text-foreground transition-colors hover:bg-secondary/70 active:scale-[0.98]"
-    >
-      {icon} {children}
-    </button>
   );
 }
 
@@ -277,7 +214,7 @@ function ItemLine({ item }: { item: Item }) {
         )}
       </span>
       <div className="min-w-0 flex-1">
-        <div className="truncate text-sm font-semibold">{unit.product.name}</div>
+        <div className="line-clamp-2 text-sm font-semibold leading-snug" title={unit.product.name}>{unit.product.name}</div>
         <PriceEditor item={item}>
           <span className="truncate">
             {size} · {money(each)}
@@ -300,7 +237,7 @@ function ServiceLine({ ms }: { ms: MaintenanceService }) {
         <Wrench className="size-4" strokeWidth={1.8} />
       </span>
       <div className="min-w-0 flex-1">
-        <div className="truncate text-sm font-semibold">{ms.service.name}</div>
+        <div className="line-clamp-2 text-sm font-semibold leading-snug">{ms.service.name}</div>
         <Popover>
           <PopoverTrigger className="max-w-full truncate rounded text-left text-xs text-muted-foreground underline decoration-dotted underline-offset-2 hover:text-foreground">
             Labour · {money(ms.price)}

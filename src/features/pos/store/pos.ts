@@ -66,6 +66,7 @@ function getDefaultPosState(): PosState {
     dueAt: new Date(),
     mileage: null,
     paidAmount: 0,
+    issuedAt: null,
     isInit: false
   };
 }
@@ -82,6 +83,8 @@ export interface PosState {
   mileage: number | null;
   /** cents paid now when holding a sale */
   paidAmount: number;
+  /** when the sale happened; null = now (back-entering paper receipts) */
+  issuedAt: Date | null;
   isInit: boolean;
 }
 
@@ -111,6 +114,7 @@ export interface PosStateWithFunctions extends PosState {
   setDueAt: (date: Date | undefined) => void;
   setMileage: (km: number | null) => void;
   setPaidAmount: (cents: number) => void;
+  setIssuedAt: (at: Date | null) => void;
 }
 
 export const usePosStore = create<PosStateWithFunctions>((set) => ({
@@ -169,13 +173,8 @@ export const usePosStore = create<PosStateWithFunctions>((set) => ({
     return newState;
   }),
   addOneUnit: (unit: Unit) => set((state) => {
+    // every tap is its own line: the same unit can be sold twice at different counts or prices
     const step = oneUnitQty(unit);
-    const existing = state.items.find((i) => i.unit.id === unit.id);
-    if (existing) {
-      return {
-        items: state.items.map((i) => (i.id === existing.id ? { ...i, quantity: i.quantity + step } : i))
-      };
-    }
     const line: Item = { id: crypto.randomUUID(), unit, price: unit.price, discount: 0, quantity: step };
     return { items: [...state.items, line] };
   }),
@@ -268,12 +267,14 @@ export const usePosStore = create<PosStateWithFunctions>((set) => ({
       user: sale.user,
       discount: sale.discount,
       mileage: saleDto.mileage ?? null,
-      paidAmount: saleDto.paidAmount ?? 0
+      paidAmount: saleDto.paidAmount ?? 0,
+      issuedAt: saleDto.createdAt ? new Date(saleDto.createdAt) : null
     };
   }),
   setDueAt: (dueAt: Date | undefined) => set((state) => ({ ...state, dueAt })),
   setMileage: (mileage: number | null) => set((state) => ({ ...state, mileage })),
-  setPaidAmount: (paidAmount: number) => set((state) => ({ ...state, paidAmount }))
+  setPaidAmount: (paidAmount: number) => set((state) => ({ ...state, paidAmount })),
+  setIssuedAt: (issuedAt: Date | null) => set((state) => ({ ...state, issuedAt }))
 }));
 
 /*
@@ -282,7 +283,7 @@ export const usePosStore = create<PosStateWithFunctions>((set) => ({
  * editing an existing sale, which lives on the server already).
  */
 const DRAFT_KEY = 'karas.pos.draft.v1';
-type Draft = Pick<PosState, 'items' | 'maintenance' | 'vehicle' | 'customer' | 'discount' | 'dueAt' | 'mileage' | 'paidAmount'>;
+type Draft = Pick<PosState, 'items' | 'maintenance' | 'vehicle' | 'customer' | 'discount' | 'dueAt' | 'mileage' | 'paidAmount' | 'issuedAt'>;
 
 function readDraft(): Partial<Draft> {
   try {
@@ -292,6 +293,7 @@ function readDraft(): Partial<Draft> {
     return {
       ...d,
       dueAt: d.dueAt ? new Date(d.dueAt) : new Date(),
+      issuedAt: d.issuedAt ? new Date(d.issuedAt) : null,
       maintenance: d.maintenance ? { ...d.maintenance, createdAt: new Date(d.maintenance.createdAt) } : undefined
     } as Partial<Draft>;
   } catch {
@@ -305,7 +307,7 @@ usePosStore.subscribe((s) => {
   try {
     const d: Draft = {
       items: s.items, maintenance: s.maintenance, vehicle: s.vehicle, customer: s.customer,
-      discount: s.discount, dueAt: s.dueAt, mileage: s.mileage, paidAmount: s.paidAmount
+      discount: s.discount, dueAt: s.dueAt, mileage: s.mileage, paidAmount: s.paidAmount, issuedAt: s.issuedAt
     };
     localStorage.setItem(DRAFT_KEY, JSON.stringify(d));
   } catch { /* storage full / private mode */ }

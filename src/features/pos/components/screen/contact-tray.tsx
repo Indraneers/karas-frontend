@@ -1,0 +1,417 @@
+import { useEffect, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ChevronRight, Ellipsis, Plus, Search, X } from "lucide-react";
+import { GlassTray } from "@/components/glass-tray";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
+import { usePosStore } from "@/features/pos/store/pos";
+import { createVehicle, getVehicles, getVehiclesByCustomerId } from "@/features/vehicle/api/vehicle";
+import { createCustomer, getCustomers } from "@/features/customer/api/customer";
+import { VehicleType } from "@/features/vehicle/types/vehicle";
+import { VehicleDto } from "@/features/vehicle/types/vehicle.dto";
+import { CustomerDto } from "@/features/customer/types/customer.dto";
+import { getVehicleIcon } from "@/features/vehicle/utils/vehicle";
+import { useInfiniteSearch } from "@/hooks/use-infinite-search";
+import MotorbikeIcon from "@/features/vehicle/assets/motorbike.svg?react";
+import TuktukIcon from "@/features/vehicle/assets/tuktuk.svg?react";
+import CarIcon from "@/features/vehicle/assets/car.svg?react";
+import TruckIcon from "@/features/vehicle/assets/truck.svg?react";
+import { toastError } from "@/lib/toast";
+import { cn } from "@/lib/utils";
+
+export type ContactStep = "who" | "vehicles" | "newCustomer" | "newVehicle";
+
+const TYPES: { value: VehicleType; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+  { value: VehicleType.MOTORBIKE, label: "Motorcycle", icon: MotorbikeIcon },
+  { value: VehicleType.TUK_TUK, label: "Tuk-tuk", icon: TuktukIcon },
+  { value: VehicleType.PASSENGER_CAR, label: "Car", icon: CarIcon },
+  { value: VehicleType.COMMERCIAL_VEHICLE, label: "Truck", icon: TruckIcon },
+  { value: VehicleType.OTHER, label: "Other", icon: Ellipsis },
+];
+
+const WALK_IN = "Walk-in";
+const shown = (s?: string) => (s && s.trim() && s !== "-" ? s : null);
+
+/** Customer names are unique in the DB, so walk-ins share one record. */
+async function findOrCreateWalkIn(): Promise<CustomerDto> {
+  const page = await getCustomers({ q: WALK_IN, page: 0 });
+  const hit = page.content.find((c) => c.name?.trim().toLowerCase() === WALK_IN.toLowerCase());
+  if (hit) return hit;
+  return createCustomer({ id: "", name: WALK_IN, note: "", address: "", contact: "" });
+}
+
+/**
+ * Doop "Trays · customer → vehicle": one glass tray, four steps. A sale is
+ * only ever attached to one vehicle (and its owner), so nothing is attached
+ * until a vehicle is chosen or created.
+ */
+export function ContactTray({
+  open,
+  onOpenChange,
+  initialStep = "who",
+}: {
+  open: boolean;
+  onOpenChange: (o: boolean) => void;
+  initialStep?: ContactStep;
+}) {
+  const { setVehicleAndCustomer, setMileage } = usePosStore();
+  const [step, setStep] = useState<ContactStep>(initialStep);
+  const [owner, setOwner] = useState<CustomerDto | null>(null);
+  const [trail, setTrail] = useState<ContactStep[]>([]);
+
+  useEffect(() => {
+    if (open) {
+      setStep(initialStep);
+      setOwner(null);
+      setTrail([]);
+    }
+  }, [open, initialStep]);
+
+  function go(next: ContactStep) {
+    setTrail((t) => [...t, step]);
+    setStep(next);
+  }
+  function back() {
+    setTrail((t) => {
+      const prev = t[t.length - 1];
+      if (prev) setStep(prev);
+      if (prev === "who") setOwner(null);
+      return t.slice(0, -1);
+    });
+  }
+
+  function attach(v: VehicleDto, km?: number) {
+    setVehicleAndCustomer(v);
+    if (km) setMileage(km);
+    onOpenChange(false);
+  }
+
+  const titles: Record<ContactStep, string> = {
+    who: "Who's this for?",
+    vehicles: "Which vehicle?",
+    newCustomer: "New customer",
+    newVehicle: "New vehicle",
+  };
+  const kicker =
+    step === "who" ? "Customer" : owner ? [owner.name, shown(owner.contact)].filter(Boolean).join(" · ") : "Walk-in";
+
+  return (
+    <GlassTray
+      open={open}
+      onOpenChange={onOpenChange}
+      kicker={kicker}
+      title={titles[step]}
+      onBack={trail.length ? back : undefined}
+      stepKey={step}
+    >
+      {step === "who" && (
+        <WhoStep
+          onVehicle={(v) => attach(v)}
+          onCustomer={(c) => {
+            setOwner(c);
+            go("vehicles");
+          }}
+          onNewCustomer={() => go("newCustomer")}
+          onNewVehicle={() => {
+            setOwner(null);
+            go("newVehicle");
+          }}
+        />
+      )}
+      {step === "vehicles" && owner && (
+        <VehiclesStep owner={owner} onPick={(v) => attach({ ...v, customer: owner })} onAdd={() => go("newVehicle")} />
+      )}
+      {step === "newCustomer" && (
+        <NewCustomerStep
+          onCreated={(c) => {
+            setOwner(c);
+            go("newVehicle");
+          }}
+        />
+      )}
+      {step === "newVehicle" && <NewVehicleStep owner={owner} onSaved={attach} />}
+    </GlassTray>
+  );
+}
+
+/* ── Step 1: search ─────────────────────────────────────────────── */
+
+function WhoStep({
+  onVehicle,
+  onCustomer,
+  onNewCustomer,
+  onNewVehicle,
+}: {
+  onVehicle: (v: VehicleDto) => void;
+  onCustomer: (c: CustomerDto) => void;
+  onNewCustomer: () => void;
+  onNewVehicle: () => void;
+}) {
+  const [text, setText] = useState("");
+  const vq = useInfiniteSearch({ getEntity: getVehicles, key: ["vehicles"] });
+  const cq = useInfiniteSearch({ getEntity: getCustomers, key: ["customers"] });
+  const typing = text.trim() !== "";
+  const vehicles = typing ? vq.data?.pages.flatMap((p) => p.content).slice(0, 4) ?? [] : [];
+  const customers = typing ? cq.data?.pages.flatMap((p) => p.content).slice(0, 4) ?? [] : [];
+  const loading = typing && (vq.isLoading || cq.isLoading);
+
+  return (
+    <>
+      <div className="relative">
+        <Search className="pointer-events-none absolute left-4 top-1/2 size-[18px] -translate-y-1/2 text-muted-foreground" strokeWidth={1.8} />
+        <Input
+          autoFocus
+          value={text}
+          onChange={(e) => {
+            setText(e.target.value);
+            vq.setQ(e.target.value);
+            cq.setQ(e.target.value);
+          }}
+          placeholder="Name, phone or plate"
+          className="h-12 rounded-2xl border-transparent bg-foreground/[0.05] pl-11 pr-10 text-[15px]"
+        />
+        {typing && (
+          <button
+            type="button"
+            aria-label="Clear"
+            onClick={() => {
+              setText("");
+              vq.setQ("");
+              cq.setQ("");
+            }}
+            className="absolute right-3 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-foreground/5"
+          >
+            <X className="size-4" />
+          </button>
+        )}
+      </div>
+
+      {loading && (
+        <div className="flex flex-col gap-2">
+          <Skeleton className="h-16 rounded-2xl" />
+          <Skeleton className="h-16 rounded-2xl" />
+        </div>
+      )}
+
+      {!loading && (vehicles.length > 0 || customers.length > 0) && (
+        <div className="-mt-1 flex flex-col gap-2">
+          {vehicles.map((v) => (
+            <Row
+              key={"v" + v.id}
+              onClick={() => onVehicle(v)}
+              icon={<span className="[&_svg]:size-5">{getVehicleIcon(v.vehicleType)}</span>}
+              title={<span className="font-mono">{shown(v.plateNumber) ?? "No plate"}</span>}
+              meta={[shown(v.makeAndModel), v.customer?.name].filter(Boolean).join(" · ")}
+            />
+          ))}
+          {customers.map((c) => (
+            <Row
+              key={"c" + c.id}
+              onClick={() => onCustomer(c)}
+              icon={<Initials name={c.name} />}
+              title={c.name}
+              meta={shown(c.contact) ?? "No phone"}
+            />
+          ))}
+        </div>
+      )}
+
+      {typing && !loading && vehicles.length === 0 && customers.length === 0 && (
+        <p className="-mt-1 text-center text-sm text-muted-foreground">Nothing matches “{text.trim()}”.</p>
+      )}
+
+      <div className="flex flex-col">
+        <AddRow onClick={onNewCustomer} title="New customer" meta="Name and phone, then their vehicle" />
+        <AddRow onClick={onNewVehicle} title="Walk-in vehicle" meta="No name needed. Type, plate, km" />
+      </div>
+    </>
+  );
+}
+
+/* ── Step 2: the owner's vehicles ────────────────────────────────── */
+
+function VehiclesStep({ owner, onPick, onAdd }: { owner: CustomerDto; onPick: (v: VehicleDto) => void; onAdd: () => void }) {
+  const q = useQuery({
+    queryKey: ["customer-vehicles", owner.id],
+    queryFn: () => getVehiclesByCustomerId(owner.id!),
+  });
+  return (
+    <>
+      {q.isLoading && <Skeleton className="h-16 rounded-2xl" />}
+      {(q.data ?? []).length > 0 && (
+        <div className="flex flex-col gap-2">
+          {(q.data ?? []).map((v) => (
+            <Row
+              key={v.id}
+              onClick={() => onPick(v)}
+              icon={<span className="[&_svg]:size-5">{getVehicleIcon(v.vehicleType)}</span>}
+              title={<span className="font-mono">{shown(v.plateNumber) ?? "No plate"}</span>}
+              meta={[shown(v.makeAndModel), v.mileage ? `${v.mileage.toLocaleString()} km` : null].filter(Boolean).join(" · ") || "—"}
+            />
+          ))}
+        </div>
+      )}
+      {q.data && q.data.length === 0 && <p className="text-sm text-muted-foreground">No vehicles yet.</p>}
+      <AddRow onClick={onAdd} title="Add a vehicle" meta="Motorcycle, tuk-tuk, car…" />
+    </>
+  );
+}
+
+/* ── New customer ────────────────────────────────────────────────── */
+
+function NewCustomerStep({ onCreated }: { onCreated: (c: CustomerDto) => void }) {
+  const qc = useQueryClient();
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const save = useMutation({
+    mutationFn: () => createCustomer({ id: "", name: name.trim(), contact: phone.trim(), note: "", address: "" }),
+    onSuccess: (c) => {
+      qc.invalidateQueries({ queryKey: ["customers"] });
+      onCreated(c);
+    },
+    onError: (e: Error) =>
+      toastError(/unique|duplicate|exists/i.test(e.message) ? "Someone with that name already exists. Search for them, or add a surname." : e.message),
+  });
+  return (
+    <form
+      className="flex flex-col gap-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (name.trim()) save.mutate();
+      }}
+    >
+      <Input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="Name" className="h-12 rounded-2xl border-transparent bg-foreground/[0.05] text-[15px]" />
+      <Input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" placeholder="Phone (optional)" className="h-12 rounded-2xl border-transparent bg-foreground/[0.05] text-[15px]" />
+      <Button type="submit" disabled={!name.trim() || save.isPending} className="mt-2 h-14 rounded-full text-base font-semibold">
+        Next: their vehicle
+      </Button>
+    </form>
+  );
+}
+
+/* ── New vehicle ─────────────────────────────────────────────────── */
+
+function NewVehicleStep({ owner, onSaved }: { owner: CustomerDto | null; onSaved: (v: VehicleDto, km?: number) => void }) {
+  const qc = useQueryClient();
+  const [type, setType] = useState<VehicleType>(VehicleType.MOTORBIKE);
+  const [plate, setPlate] = useState("");
+  const [model, setModel] = useState("");
+  const [km, setKm] = useState("");
+  const kmNum = km ? Number(km.replace(/[^\d]/g, "")) : 0;
+
+  const save = useMutation({
+    mutationFn: async () =>
+      createVehicle({
+        id: "",
+        customer: owner ?? (await findOrCreateWalkIn()),
+        plateNumber: plate.trim().toUpperCase() || "-",
+        makeAndModel: model.trim() || "-",
+        vehicleType: type,
+        mileage: kmNum,
+        vinNo: "",
+        engineNo: "",
+        note: "",
+      }),
+    onSuccess: (v) => {
+      qc.invalidateQueries({ queryKey: ["vehicles"] });
+      qc.invalidateQueries({ queryKey: ["customers"] });
+      qc.invalidateQueries({ queryKey: ["customer-vehicles"] });
+      onSaved(v, kmNum || undefined);
+    },
+    onError: (e: Error) => toastError(e.message),
+  });
+
+  return (
+    <form
+      className="flex flex-col gap-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        save.mutate();
+      }}
+    >
+      <div className="grid grid-cols-5 gap-2" role="radiogroup" aria-label="Vehicle type">
+        {TYPES.map((t) => (
+          <button
+            key={t.value}
+            type="button"
+            role="radio"
+            aria-checked={type === t.value}
+            onClick={() => setType(t.value)}
+            className={cn(
+              "flex h-[76px] flex-col items-center justify-center gap-1.5 rounded-2xl text-xs font-medium transition-all active:scale-95",
+              type === t.value ? "bg-foreground text-background" : "bg-card/80 ring-1 ring-border hover:bg-card"
+            )}
+          >
+            <t.icon className="size-6" />
+            {t.label}
+          </button>
+        ))}
+      </div>
+      <Input
+        autoFocus
+        value={plate}
+        onChange={(e) => setPlate(e.target.value.toUpperCase())}
+        placeholder="Plate · partial is fine"
+        className="h-14 rounded-2xl border-transparent bg-foreground/[0.05] text-center font-mono text-xl font-semibold tracking-wider placeholder:font-sans placeholder:text-[15px] placeholder:font-normal placeholder:tracking-normal"
+      />
+      <div className="grid grid-cols-[1fr_130px] gap-2">
+        <Input value={model} onChange={(e) => setModel(e.target.value)} placeholder="Make & model" className="h-12 rounded-2xl border-transparent bg-foreground/[0.05] text-[15px]" />
+        <div className="relative">
+          <Input
+            value={km}
+            onChange={(e) => {
+              const n = Number(e.target.value.replace(/[^\d]/g, ""));
+              setKm(n ? n.toLocaleString() : "");
+            }}
+            inputMode="numeric"
+            placeholder="Odometer"
+            className="h-12 rounded-2xl border-transparent bg-foreground/[0.05] pr-10 text-[15px] tabular-nums"
+          />
+          <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">km</span>
+        </div>
+      </div>
+      <Button type="submit" disabled={save.isPending} className="mt-2 h-14 rounded-full text-base font-semibold">
+        {save.isPending ? "Saving…" : "Save and attach"}
+      </Button>
+    </form>
+  );
+}
+
+/* ── Rows ────────────────────────────────────────────────────────── */
+
+function Row({ onClick, icon, title, meta }: { onClick: () => void; icon: React.ReactNode; title: React.ReactNode; meta: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex items-center gap-3 rounded-2xl bg-card/85 p-3 text-left ring-1 ring-border transition-all hover:bg-card active:scale-[0.99]"
+    >
+      <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-secondary">{icon}</span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="truncate text-[15px] font-semibold">{title}</span>
+        <span className="truncate text-[13px] text-muted-foreground">{meta}</span>
+      </span>
+      <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+    </button>
+  );
+}
+
+function AddRow({ onClick, title, meta }: { onClick: () => void; title: string; meta: string }) {
+  return (
+    <button type="button" onClick={onClick} className="flex items-center gap-3 rounded-2xl p-2 -mx-2 text-left hover:bg-foreground/[0.04]">
+      <span className="grid size-11 shrink-0 place-items-center rounded-full border border-dashed border-foreground/30">
+        <Plus className="size-4" />
+      </span>
+      <span className="flex min-w-0 flex-col">
+        <span className="text-[15px] font-semibold">{title}</span>
+        <span className="text-[13px] text-muted-foreground">{meta}</span>
+      </span>
+    </button>
+  );
+}
+
+function Initials({ name }: { name: string }) {
+  const s = name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+  return <span className="grid size-11 place-items-center rounded-xl bg-foreground text-sm font-semibold text-background">{s || "?"}</span>;
+}

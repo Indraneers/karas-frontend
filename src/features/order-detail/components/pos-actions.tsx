@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { ArrowLeft } from "lucide-react";
-import { usePosStore } from "../../pos/store/pos";
+import { CalendarClock } from "lucide-react";
+import { itemCount, usePosStore } from "../../pos/store/pos";
 import { SaleRequestDto, SaleResponseDto } from "@/features/sale/types/sale.dto";
 import { PaymentType, StatusEnum } from "@/features/sale/types/sale";
 import { convertPosStoreToSaleRequestDto } from "../../pos/utils/pos";
@@ -10,8 +10,9 @@ import { useNavigate } from "@tanstack/react-router";
 import { useItemSelectionStore } from "@/features/item-selector/store/item-selection";
 import { ItemSelectionEnum } from "@/features/item-selector/types/item-selection-enum";
 import { toastError } from "@/lib/toast";
-import { getTotal } from "@/features/sale/utils/sale";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { calculateUnitItemTotalCost, getTotal } from "@/features/sale/utils/sale";
+import { GlassTray } from "@/components/glass-tray";
+import { Input } from "@/components/ui/input";
 import { useState } from "react";
 import { useAuth } from "react-oidc-context";
 import { addDays, format, startOfDay } from "date-fns";
@@ -121,7 +122,7 @@ export function POSActions({ saleId, className, handlePayment }: PosActionsProps
         variant="outline"
         disabled={isEmpty}
         onClick={() => openTray("hold")}
-        className="h-14 rounded-full px-7 text-[15px] font-semibold"
+        className="h-14 rounded-full border-warning/30 px-7 text-[15px] font-semibold text-warning hover:bg-warning-soft hover:text-warning"
       >
         Hold
       </Button>
@@ -133,32 +134,15 @@ export function POSActions({ saleId, className, handlePayment }: PosActionsProps
         {isEmpty ? "Add items" : <>Pay {money(total)}</>}
       </Button>
 
-      <Dialog open={open} onOpenChange={(o) => !pending && setOpen(o)}>
-        <DialogContent className="sm:max-w-[420px] rounded-[28px] p-6 gap-5 overflow-hidden">
-          <div className="flex items-start gap-3">
-            {step === "hold" && (
-              <button
-                type="button"
-                onClick={() => setStep("pay")}
-                className="mt-0.5 -ml-1 grid size-8 place-items-center rounded-full hover:bg-muted"
-                aria-label="Back"
-              >
-                <ArrowLeft className="size-4" />
-              </button>
-            )}
-            <div className="min-w-0">
-              <DialogDescription className="text-xs truncate">
-                {[pos.customer.name, pos.vehicle.plateNumber !== "-" ? pos.vehicle.plateNumber : null]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </DialogDescription>
-              <DialogTitle className="text-xl font-semibold">
-                {step === "pay" ? "Pay" : "Hold"}
-              </DialogTitle>
-            </div>
-          </div>
-
-          <div key={step} className="flex flex-col gap-5 animate-in fade-in slide-in-from-right-3 duration-200">
+      <GlassTray
+        open={open}
+        onOpenChange={(o) => !pending && setOpen(o)}
+        kicker={[pos.customer.name, pos.vehicle.plateNumber !== "-" ? pos.vehicle.plateNumber : null].filter(Boolean).join(" · ")}
+        title={step === "pay" ? "Pay" : "Hold"}
+        onBack={step === "hold" ? () => setStep("pay") : undefined}
+        stepKey={step}
+      >
+            <IssuedDate />
             {step === "pay" ? (
               <>
                 <ul className="flex flex-col gap-2 text-sm max-h-48 overflow-y-auto">
@@ -166,10 +150,10 @@ export function POSActions({ saleId, className, handlePayment }: PosActionsProps
                     <li key={i.id} className="flex justify-between gap-3">
                       <span className="truncate">
                         {i.unit.product?.name ? `${i.unit.product.name} · ` : ""}
-                        {i.unit.name} × {i.quantity}
+                        {i.unit.name} × {itemCount(i)}
                       </span>
                       <b className="tabular-nums shrink-0">
-                        {money(i.price * i.quantity - i.discount)}
+                        {money(calculateUnitItemTotalCost(i.price, i.discount, i))}
                       </b>
                     </li>
                   ))}
@@ -194,7 +178,7 @@ export function POSActions({ saleId, className, handlePayment }: PosActionsProps
                     size="lg"
                     disabled={pending}
                     onClick={() => submit(StatusEnum.PAID)}
-                    className="h-14 rounded-full text-base font-semibold"
+                    className="h-14 rounded-full bg-success text-base font-semibold text-white hover:bg-success/90"
                   >
                     Paid in full
                   </Button>
@@ -203,7 +187,7 @@ export function POSActions({ saleId, className, handlePayment }: PosActionsProps
                     variant="secondary"
                     disabled={pending}
                     onClick={() => goHold()}
-                    className="h-12 rounded-full"
+                    className="h-12 rounded-full bg-warning-soft font-semibold text-warning hover:bg-warning-soft/80"
                   >
                     Hold · they owe
                   </Button>
@@ -292,15 +276,60 @@ export function POSActions({ saleId, className, handlePayment }: PosActionsProps
                   size="lg"
                   disabled={pending}
                   onClick={() => submit(StatusEnum.HOLD)}
-                  className="h-14 rounded-full text-base font-semibold"
+                  className="h-14 rounded-full bg-warning text-base font-semibold text-white hover:bg-warning/90"
                 >
                   Hold · owes {money(owes)}
                 </Button>
               </>
             )}
-          </div>
-        </DialogContent>
-      </Dialog>
+      </GlassTray>
+    </div>
+  );
+}
+
+
+/** When the sale happened. Defaults to now; set it to back-enter a paper receipt. */
+function IssuedDate() {
+  const { issuedAt, setIssuedAt } = usePosStore();
+  const at = issuedAt ?? new Date();
+  const isNow = !issuedAt;
+  function setDay(d: Date) {
+    const next = new Date(d);
+    next.setHours(at.getHours(), at.getMinutes(), 0, 0);
+    setIssuedAt(next > new Date() ? new Date() : next);
+  }
+  function setTime(v: string) {
+    const [h, m] = v.split(":").map(Number);
+    if (!Number.isFinite(h) || !Number.isFinite(m)) return;
+    const next = new Date(at);
+    next.setHours(h, m, 0, 0);
+    setIssuedAt(next > new Date() ? new Date() : next);
+  }
+  return (
+    <div className="-mt-2 flex items-center justify-between gap-3 text-sm">
+      <span className="text-muted-foreground">Date</span>
+      <div className="flex items-center gap-1">
+        {!isNow && (
+          <button type="button" onClick={() => setIssuedAt(null)} className="h-8 rounded-full px-3 text-xs text-muted-foreground hover:bg-foreground/5">
+            Use now
+          </button>
+        )}
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button variant="outline" size="sm" className="rounded-full font-semibold tabular-nums">
+              <CalendarClock className="size-4" />
+              {isNow ? "Now" : format(at, "d MMM yyyy, h:mm a")}
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent align="end" className="w-auto p-0">
+            <Calendar mode="single" selected={at} onSelect={(d) => d && setDay(d)} disabled={{ after: new Date() }} />
+            <div className="flex items-center gap-2 border-t p-3">
+              <span className="text-xs text-muted-foreground">Time</span>
+              <Input type="time" value={format(at, "HH:mm")} onChange={(e) => setTime(e.target.value)} className="h-9 w-32" />
+            </div>
+          </PopoverContent>
+        </Popover>
+      </div>
     </div>
   );
 }
