@@ -152,8 +152,8 @@ function WhoStep({
   const vq = useInfiniteSearch({ getEntity: getVehicles, key: ["vehicles"] });
   const cq = useInfiniteSearch({ getEntity: getCustomers, key: ["customers"] });
   const typing = text.trim() !== "";
-  const vehicles = typing ? vq.data?.pages.flatMap((p) => p.content).slice(0, 3) ?? [] : [];
-  const customers = typing ? cq.data?.pages.flatMap((p) => p.content).slice(0, 3) ?? [] : [];
+  const vehicles = typing ? vq.data?.pages.flatMap((p) => p.content).slice(0, 8) ?? [] : [];
+  const customers = typing ? cq.data?.pages.flatMap((p) => p.content).slice(0, 8) ?? [] : [];
   const loading = typing && (vq.isLoading || cq.isLoading);
 
   return (
@@ -300,10 +300,15 @@ function NewVehicleStep({ owner, onSaved }: { owner: CustomerDto | null; onSaved
   const [ownerPhone, setOwnerPhone] = useState("");
   const kmNum = km ? Number(km.replace(/[^\d]/g, "")) : 0;
 
+  // remembered so a retry after a failed vehicle save doesn't create the owner twice
+  const [createdOwner, setCreatedOwner] = useState<CustomerDto | null>(null);
   async function resolveOwner(): Promise<CustomerDto> {
     if (owner) return owner;
     if (addOwner && ownerName.trim()) {
-      return createCustomer({ id: "", name: ownerName.trim(), contact: ownerPhone.trim(), note: "", address: "" });
+      if (createdOwner && createdOwner.name === ownerName.trim()) return createdOwner;
+      const c = await createCustomer({ id: "", name: ownerName.trim(), contact: ownerPhone.trim(), note: "", address: "" });
+      setCreatedOwner(c);
+      return c;
     }
     return findOrCreateWalkIn();
   }
@@ -313,7 +318,7 @@ function NewVehicleStep({ owner, onSaved }: { owner: CustomerDto | null; onSaved
       createVehicle({
         id: "",
         customer: await resolveOwner(),
-        plateNumber: plate.trim().toUpperCase() || "-",
+        plateNumber: plate.trim().toUpperCase(),
         makeAndModel: model.trim() || "-",
         vehicleType: type,
         mileage: kmNum,
@@ -328,7 +333,13 @@ function NewVehicleStep({ owner, onSaved }: { owner: CustomerDto | null; onSaved
       onSaved(v, kmNum || undefined);
     },
     onError: (e: Error) =>
-      toastError(/unique|duplicate|exists/i.test(e.message) ? "Someone with that name already exists. Go back and search for them." : e.message),
+      toastError(
+        /plate/i.test(e.message)
+          ? "That plate is already saved. Go back and search for it."
+          : /unique|duplicate|exists/i.test(e.message)
+            ? "Someone with that name already exists. Go back and search for them."
+            : e.message
+      ),
   });
 
   return (

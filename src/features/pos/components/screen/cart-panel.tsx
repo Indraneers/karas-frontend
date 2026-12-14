@@ -252,7 +252,7 @@ function ServiceLine({ ms }: { ms: MaintenanceService }) {
             <div className="text-[15px] font-semibold">{ms.service.name}</div>
             <div className="mt-4 grid grid-cols-2 gap-2">
               <MoneyField label="Price" value={ms.price} onChange={(v) => updateService(ms.service.id, { ...ms, price: v })} />
-              <MoneyField label="Off" value={ms.discount} onChange={(v) => updateService(ms.service.id, { ...ms, discount: v })} />
+              <MoneyField label="Off" value={ms.discount} onChange={(v) => updateService(ms.service.id, { ...ms, discount: Math.min(v, ms.price) })} />
             </div>
           </PopoverContent>
         </Popover>
@@ -293,7 +293,7 @@ function PriceEditor({ item, children }: { item: Item; children: React.ReactNode
         </div>
         <div className="grid grid-cols-2 gap-2 px-4 pt-4">
           <MoneyField label="Price each" value={toEach(item.price)} onChange={(v) => updateItem(item.id, { ...item, price: fromEach(v) })} />
-          <MoneyField label="Off each" value={toEach(item.discount)} onChange={(v) => updateItem(item.id, { ...item, discount: fromEach(v) })} />
+          <MoneyField label="Off each" value={toEach(item.discount)} onChange={(v) => updateItem(item.id, { ...item, discount: Math.min(fromEach(v), item.price) })} />
         </div>
         <div className="mt-4 flex items-center justify-between border-t px-2 py-2">
           <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive" onClick={() => setItemCount(item.id, 0)}>

@@ -30,7 +30,7 @@ export function convertPosStoreToSaleRequestDto
   posState.maintenance.services.length > 0 ?
     {
       ...posState.maintenance,
-      createdAt: posState.maintenance.createdAt.toISOString()
+      createdAt: (posState.issuedAt ?? new Date()).toISOString()
     }
     :
     undefined;

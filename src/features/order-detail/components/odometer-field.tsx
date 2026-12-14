@@ -49,7 +49,7 @@ export function OdometerField({ className, bare }: { className?: string; bare?: 
         inputMode="numeric"
         aria-label={t("mileage.now")}
         className="min-w-0 flex-1 bg-transparent text-right text-[15px] font-semibold text-foreground tabular-nums outline-none placeholder:font-normal placeholder:text-muted-foreground/60"
-        placeholder={last ? last.toLocaleString() : "0"}
+        placeholder="Enter km"
         value={text}
         onChange={(e) => {
           const digits = e.target.value.replace(/[^\d]/g, "").slice(0, 8);

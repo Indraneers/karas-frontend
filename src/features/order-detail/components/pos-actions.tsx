@@ -99,19 +99,28 @@ export function POSActions({ saleId, className, handlePayment }: PosActionsProps
   }
 
   async function submit(status: StatusEnum) {
+    if (saleMutation.isPending) return;
     if (status === StatusEnum.HOLD && paidAmount > total) {
       toastError("Paid now is more than the total");
       return;
     }
+    // paying everything in the Hold step is simply paid in full
+    if (status === StatusEnum.HOLD && total > 0 && paidAmount >= total) status = StatusEnum.PAID;
     const dto = convertPosStoreToSaleRequestDto(
       { ...pos, serviceSelectorItems: [], isInit: false },
       status,
       PaymentType.CASH,
       userId
     );
-    const data = await saleMutation.mutateAsync(dto);
+    let data: SaleResponseDto;
+    try {
+      data = await saleMutation.mutateAsync(dto);
+    } catch {
+      return; // onError already told them; the tray stays open with the cart intact
+    }
     setOpen(false);
-    resetPos();
+    // editing an existing sale: leaving the screen restores the parked new-sale draft
+    if (!saleId) resetPos();
     setSelector(ItemSelectionEnum.CATEGORY);
     navigate({ to: "/sales/$saleId", params: { saleId: data.id }, search: { print: true } });
   }
@@ -324,7 +333,7 @@ function DepositInput({ cents, onChange }: { cents: number; onChange: (c: number
       value={text}
       placeholder="0"
       onChange={(e) => {
-        let v = e.target.value.replace(/[^0-9.]/g, "");
+        let v = e.target.value.replace(/,/g, ".").replace(/[^0-9.]/g, "");
         const [whole, ...rest] = v.split(".");
         if (rest.length) v = whole + "." + rest.join("").slice(0, 2);
         setText(v);

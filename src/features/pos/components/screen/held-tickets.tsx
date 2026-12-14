@@ -73,6 +73,8 @@ export function HeldTickets() {
 }
 
 function HeldRow({ s, onPay, paying, onOpen }: { s: SaleResponseDto; onPay: () => void; paying: boolean; onOpen: () => void }) {
+  // two taps: settling a debt should never be a mis-tap
+  const [sure, setSure] = useState(false);
   const owes = Math.max(0, saleTotal(s) - (s.paidAmount ?? 0));
   const due = s.dueAt ? new Date(s.dueAt) : null;
   const late = due && isBefore(startOfDay(due), startOfDay(new Date()));
@@ -89,8 +91,14 @@ function HeldRow({ s, onPay, paying, onOpen }: { s: SaleResponseDto; onPay: () =
           {due && <> · by {format(due, "EEE d MMM")}</>}
         </div>
       </Link>
-      <Button size="sm" variant="secondary" onClick={onPay} disabled={paying}>
-        {paying ? "…" : "Paid"}
+      <Button
+        variant={sure ? "default" : "secondary"}
+        onClick={() => (sure ? onPay() : setSure(true))}
+        onBlur={() => setSure(false)}
+        disabled={paying}
+        className={cn("h-10 min-w-[84px] rounded-full", sure && "bg-success text-white hover:bg-success/90")}
+      >
+        {paying ? "…" : sure ? `Got ${money(owes)}?` : "Paid"}
       </Button>
     </li>
   );
