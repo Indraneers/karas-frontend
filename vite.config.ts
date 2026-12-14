@@ -1,11 +1,17 @@
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import { tanstackRouter } from '@tanstack/router-plugin/vite'
 import tailwindcss from "@tailwindcss/vite";
 import svgr from "vite-plugin-svgr";
 import path from "path";
 
-export default defineConfig({
+// `npm run dev:remote` runs this UI against the dev server's backend.
+// /api is proxied (same origin, so no CORS); login goes to dev's Keycloak,
+// whose karas-frontend client allows http://localhost:5173.
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), "");
+  const proxyTarget = env.DEV_PROXY_TARGET;
+  return {
   plugins: [
     tanstackRouter({
       target: 'react',
@@ -27,5 +33,9 @@ export default defineConfig({
     watch: {
       usePolling: true,
     },
+    proxy: proxyTarget
+      ? { "/api": { target: proxyTarget, changeOrigin: true, secure: true } }
+      : undefined,
   },
+  };
 });
