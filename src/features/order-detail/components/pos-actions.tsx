@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { CalendarClock, X } from "lucide-react";
+import { CalendarClock, X, Pause } from "lucide-react";
 import { itemCount, usePosStore } from "../../pos/store/pos";
 import { SaleRequestDto, SaleResponseDto } from "@/features/sale/types/sale.dto";
 import { PaymentType, StatusEnum } from "@/features/sale/types/sale";
@@ -130,12 +130,12 @@ export function POSActions({ saleId, className, handlePayment }: PosActionsProps
   return (
     <div className={cn("flex items-center gap-2", className)}>
       <Button
-        variant="outline"
+        variant="secondary"
         disabled={isEmpty}
         onClick={() => openTray("hold")}
-        className="h-14 rounded-full border-warning/30 px-7 text-[15px] font-semibold text-warning hover:bg-warning-soft hover:text-warning"
+        className="h-14 rounded-full px-6 text-[15px] font-semibold hover:bg-foreground/10"
       >
-        Hold
+        <Pause className="size-4" strokeWidth={2.2} /> Hold
       </Button>
       <Button
         disabled={isEmpty}

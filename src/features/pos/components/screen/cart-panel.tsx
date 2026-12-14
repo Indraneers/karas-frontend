@@ -143,7 +143,7 @@ function ContactBlock() {
         <button
           type="button"
           onClick={() => setTray(true)}
-          className="group flex h-16 items-center gap-3 rounded-2xl border bg-card px-3 text-left transition-all hover:border-foreground/25 active:scale-[0.99]"
+          className="group flex h-16 items-center gap-3 rounded-2xl border border-dashed border-foreground/25 bg-secondary/40 px-3 text-left transition-all hover:border-solid hover:border-foreground/40 hover:bg-card hover:shadow-[0_6px_20px_-12px_rgba(0,0,0,0.25)] active:scale-[0.99]"
         >
           <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-foreground text-background">
             <UserPlus className="size-[18px]" strokeWidth={1.8} />
@@ -152,7 +152,9 @@ function ContactBlock() {
             <span className="text-[15px] font-semibold">Add customer</span>
             <span className="truncate text-[13px] text-muted-foreground">Find by plate, name or phone, or add new</span>
           </span>
-          <ChevronRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-card text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.08)] transition-transform group-hover:translate-x-0.5">
+            <ChevronRight className="size-4" />
+          </span>
         </button>
       ) : (
         <div className="overflow-hidden rounded-2xl border bg-card">
