@@ -235,7 +235,7 @@ function ItemLine({ item }: { item: Item }) {
         </div>
         <span className="shrink-0 pt-0.5 text-right text-[15px] font-bold tabular-nums">{money(total)}</span>
       </div>
-      <div className="mt-2.5 flex items-center gap-2 pl-14">
+      <div className="mt-2.5 flex items-center gap-2 pl-14 pr-0.5">
         <LineMoney
           label="Each"
           value={toEach(item.price)}
@@ -253,9 +253,7 @@ function ItemLine({ item }: { item: Item }) {
             <RotateCcw className="size-4" />
           </IconBtn>
         )}
-        <div className="ml-auto">
-          <Stepper value={n} decimals={variable} onChange={(v) => setItemCount(item.id, v)} />
-        </div>
+        <Stepper value={n} decimals={variable} onChange={(v) => setItemCount(item.id, v)} />
       </div>
     </li>
   );
@@ -266,7 +264,7 @@ function LineMoney({ label, value, tone, onChange }: { label: string; value: num
   return (
     <label
       className={cn(
-        "flex h-9 w-[104px] cursor-text items-center gap-1 rounded-[10px] border border-input bg-card pl-2.5 pr-1 transition-colors hover:border-foreground/30 focus-within:border-foreground/40 focus-within:ring-2 focus-within:ring-ring/40",
+        "flex h-9 min-w-0 flex-1 cursor-text items-center gap-1 rounded-[10px] border border-input bg-card pl-2.5 pr-1 transition-colors hover:border-foreground/30 focus-within:border-foreground/40 focus-within:ring-2 focus-within:ring-ring/40",
         tone === "changed" && "border-warning/50 bg-warning-soft/50",
         tone === "off" && "border-success/40 bg-success-soft/60"
       )}
