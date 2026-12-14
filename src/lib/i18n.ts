@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { createElement, Fragment } from "react";
 
 /**
  * Tiny EN/KH localization. Strings live here by key; components call
@@ -81,7 +82,7 @@ const en = {
 type Key = keyof typeof en;
 
 const km: Partial<Record<Key, string>> = {
-  "nav.newSale": "លក់ថ្មី",
+  "nav.newSale": "វិក្កយបត្រថ្មី",
   "nav.home": "ទំព័រដើម",
   "nav.sales": "ការលក់",
   "nav.customers": "អតិថិជន",
@@ -187,3 +188,44 @@ export function useT() {
 }
 
 export type TKey = Key;
+
+/* ── Text-keyed Khmer ────────────────────────────────────────────────
+ * For everything else the English text is the key: wrap it and add the
+ * Khmer to the area's file in src/lib/i18n-km/<area>.ts (default export,
+ * Record<English, Khmer>). A missing entry just shows the English.
+ *
+ *   const tr = useTr();  tr("Save")            // strings, props, toasts in components
+ *   <T>Save</T>                                // JSX anywhere, incl. column headers
+ *   tr("{n} items", { n: 3 })                  // {name} placeholders
+ *   trNow("Saved")                             // outside React (toasts in callbacks)
+ */
+const areaFiles = import.meta.glob<Record<string, string>>("./i18n-km/*.ts", { eager: true, import: "default" });
+export const kmText: Record<string, string> = Object.assign({}, ...Object.values(areaFiles));
+
+type Vars = Record<string, string | number>;
+function fill(s: string, vars?: Vars) {
+  return vars ? s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)) : s;
+}
+
+export function trIn(lang: Lang, text: string, vars?: Vars): string {
+  return fill(lang === "km" ? kmText[text] ?? text : text, vars);
+}
+
+/** Current language, outside React. */
+export function trNow(text: string, vars?: Vars): string {
+  return trIn(useLang.getState().lang, text, vars);
+}
+
+export function useTr() {
+  const lang = useLang((s) => s.lang);
+  return (text: string, vars?: Vars) => trIn(lang, text, vars);
+}
+
+/** <T>Save</T> or <T vars={{ n }}>{"{n} items"}</T>: re-renders on language change. */
+export function T({ children, vars }: { children: string; vars?: Vars }) {
+  const lang = useLang((s) => s.lang);
+  return createElement(Fragment, null, trIn(lang, children, vars));
+}
+
+/** date-fns locale for the current language. */
+export { km as dateKm } from "date-fns/locale";
