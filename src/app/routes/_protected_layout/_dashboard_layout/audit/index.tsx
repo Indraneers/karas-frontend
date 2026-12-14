@@ -19,6 +19,7 @@ import { AuditServiceEnum } from "@/features/audit/types/AuditServiceEnum";
 import { useSearchPagination } from "@/hooks/use-search-pagination";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
+import { RowSelectionState } from "@tanstack/react-table";
 
 export const Route = createFileRoute(
   "/_protected_layout/_dashboard_layout/audit/",
@@ -62,7 +63,7 @@ export function AuditPage() {
   const [auditService, setAuditService] = useState<AuditServiceEnum>(
     AuditServiceEnum.SALE,
   );
-  const [rowSelection, setRowSelection] = useState<Record<string, boolean>>({});
+  const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
 
   const getAudits = useMemo(
     () => getAuditsHOF(auditService || AuditServiceEnum.SALE),

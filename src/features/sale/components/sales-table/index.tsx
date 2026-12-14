@@ -13,6 +13,7 @@ import { onClickUrl } from "@/lib/link";
 import { BadgeDollarSign, Printer, SquarePen } from "lucide-react";
 import { useSearchPagination } from "@/hooks/use-search-pagination";
 import { DeleteWithConfirmation } from "@/components/delete-with-confirmation";
+import { RowSelectionState } from "@tanstack/react-table";
 
 export function SalesTable({
   className,
@@ -31,7 +32,7 @@ export function SalesTable({
     ? data.content.map((s) => convertSaleResponseDtoToSale(s))
     : [];
 
-  const [rowSelection, setRowSelection] = useState<Record<string, boolean>>({});
+  const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
   const queryClient = useQueryClient();
   const payMutation = useMutation({
     mutationFn: async (id: string) => paySale(id),

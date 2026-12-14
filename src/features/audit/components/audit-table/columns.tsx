@@ -1,9 +1,9 @@
-import { ColumnDef } from "@tanstack/react-table";
+import { AppColumnDef } from "@/lib/table";
 import { AuditDTO } from "../../types/AuditDTO";
 import { format } from "date-fns";
 import { Badge } from "@/components/ui/badge";
 
-export const columns: ColumnDef<AuditDTO>[] = [
+export const columns: AppColumnDef<AuditDTO>[] = [
   {
     accessorKey: 'name',
     header: 'Name'

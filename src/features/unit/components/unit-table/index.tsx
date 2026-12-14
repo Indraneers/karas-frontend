@@ -10,6 +10,7 @@ import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { SquarePen } from "lucide-react";
 import { DeleteWithConfirmation } from "@/components/delete-with-confirmation";
+import { RowSelectionState } from "@tanstack/react-table";
 
 interface UnitTablePage {
   className?: string;
@@ -24,7 +25,7 @@ export function UnitTable({
   units,
   paginationDetail,
 }: UnitTablePage) {
-  const [rowSelection, setRowSelection] = useState<Record<string, boolean>>({});
+  const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const mutation = useMutation({

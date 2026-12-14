@@ -6,9 +6,9 @@ import { collateUnitItem } from "../../utils/collate";
  
 import {
   flexRender,
-  getCoreRowModel,
-  useReactTable
+  useTable
 } from "@tanstack/react-table";
+import { appTableFeatures } from "@/lib/table";
  
 import {
   Table,
@@ -35,16 +35,16 @@ export function InvoiceTable({ sale, className } : { sale: Sale, className?: str
   // const serviceItems = data.filter((i) => i.type === 'service');
   const subTotal = getSubtotal({ items, maintenanceServices: services });
   
-  const itemTable = useReactTable({
+  const itemTable = useTable({
     data: items,
     columns: itemColumns,
-    getCoreRowModel: getCoreRowModel()
+    features: appTableFeatures,
   });
   
-  const serviceTable = useReactTable({
+  const serviceTable = useTable({
     data: services,
     columns: serviceColumns,
-    getCoreRowModel: getCoreRowModel()
+    features: appTableFeatures,
   });
    
     

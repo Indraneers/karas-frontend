@@ -1,9 +1,9 @@
 import {
-  ColumnDef,
   flexRender,
-  getCoreRowModel,
-  useReactTable,
+  useTable,
+  RowData,
 } from "@tanstack/react-table";
+import { AppColumnDef, appTableFeatures } from "@/lib/table";
 
 import {
   Table,
@@ -14,19 +14,19 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
-interface DataTableProps<TData, TValue> {
-  columns: ColumnDef<TData, TValue>[];
+interface DataTableProps<TData extends RowData> {
+  columns: AppColumnDef<TData>[];
   data: TData[];
 }
 
-export function DataTable<TData, TValue>({
+export function DataTable<TData extends RowData>({
   columns,
   data,
-}: DataTableProps<TData, TValue>) {
-  const table = useReactTable({
+}: DataTableProps<TData>) {
+  const table = useTable({
     data,
     columns,
-    getCoreRowModel: getCoreRowModel(),
+    features: appTableFeatures,
   });
 
   return (
