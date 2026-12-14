@@ -55,7 +55,7 @@ export function CartPanel({ saleId, handlePayment, className }: CartPanelProps) 
         <ContactBlock />
       </div>
 
-      <div className="mt-4 min-h-0 flex-1 overflow-y-auto px-6">
+      <div className="mt-4 min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-6">
         {empty ? (
           <div className="grid h-full min-h-[120px] place-items-center text-center text-sm text-muted-foreground">
             Tap a product to add it.
@@ -277,7 +277,7 @@ function LineMoney({ label, value, tone, onChange }: { label: string; value: num
         aria-label={label === "Off" ? "Off each" : "Price each"}
         onFocus={(e: React.FocusEvent<HTMLInputElement>) => e.currentTarget.select()}
         className={cn(
-          "h-full min-w-0 flex-1 border-0 bg-transparent p-0 text-[14px] font-semibold tabular-nums [&>span]:hidden [&_input]:text-right",
+          "h-full w-0 min-w-0 flex-1 border-0 bg-transparent p-0 text-[14px] font-semibold tabular-nums [&>span]:hidden [&_input]:w-0 [&_input]:min-w-0 [&_input]:flex-1 [&_input]:text-right",
           tone === "off" && "text-success",
           !value && label === "Off" && "font-normal text-muted-foreground"
         )}
