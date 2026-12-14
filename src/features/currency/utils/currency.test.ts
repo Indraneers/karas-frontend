@@ -16,6 +16,7 @@ describe("currency conversion (amounts are stored in cents)", () => {
     expect(convertRawCurrencyToDisplayCurrency(1250)).toBe("12.50");
     expect(convertRawCurrencyToDisplayCurrency(5)).toBe("0.05");
     expect(convertRawCurrencyToDisplayCurrency(-300)).toBe("-3.00");
+    expect(convertRawCurrencyToDisplayCurrency(214850)).toBe("2,148.50");
   });
 
   it("returns an empty string for a missing amount", () => {

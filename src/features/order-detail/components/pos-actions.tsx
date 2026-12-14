@@ -18,7 +18,7 @@ import { useAuth } from "react-oidc-context";
 import { addDays, format, startOfDay } from "date-fns";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { convertRawCurrencyToDisplayCurrency } from "@/features/currency/utils/currency";
+import { formatMoney } from "@/features/currency/utils/currency";
 
 interface PosActionsProps {
   className?: string;
@@ -28,7 +28,7 @@ interface PosActionsProps {
 
 type Step = "pay" | "hold";
 
-const money = (cents: number) => "$" + convertRawCurrencyToDisplayCurrency(cents);
+const money = formatMoney;
 
 /**
  * Pay is one tray with two steps (Family-style: the tray resizes, nothing stacks):

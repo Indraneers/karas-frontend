@@ -10,11 +10,11 @@ import { saleTotal } from "@/features/sale/components/sales-history";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
-import { convertRawCurrencyToDisplayCurrency } from "@/features/currency/utils/currency";
+import { formatMoney } from "@/features/currency/utils/currency";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
-const money = (c: number) => "$" + convertRawCurrencyToDisplayCurrency(c);
+const money = formatMoney;
 
 /**
  * "Held · N": sales put on Hold (customer still owes). The cashier sees who
