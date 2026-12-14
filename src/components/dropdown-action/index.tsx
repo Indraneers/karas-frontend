@@ -1,61 +1,21 @@
-import { EllipsisVertical } from "lucide-react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "../ui/dropdown-menu";
-import { Button } from "../ui/button";
+import { useState } from "react";
 import { DropdownActionItem } from "@/types/context-options";
+import { ConfirmDialog, PendingConfirm, RowActionsButton } from "@/components/row-context-menu";
 
-function resolveContent<TData>(
-  content: DropdownActionItem<TData>["content"],
-  value: TData,
-) {
-  return typeof content === "function" ? content(value) : content;
-}
-
+/** Stand-alone ⋮ menu (outside tables). Same items, look and confirm as the right-click menu. */
 export function DropdownAction<TData>({
-  label,
   items,
   value,
 }: {
-  label: string;
+  label?: string;
   items: DropdownActionItem<TData>[];
   value: TData;
 }) {
+  const [pending, setPending] = useState<PendingConfirm | null>(null);
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          className="hover:bg-transparent focus-visible:ring-0 w-4 h-4 hover:text-primary"
-          size="icon"
-          variant="ghost"
-        >
-          <EllipsisVertical />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-40">
-        <DropdownMenuLabel>{label}</DropdownMenuLabel>
-        <DropdownMenuSeparator />
-        <DropdownMenuGroup>
-          {items.map((i) => (
-            <DropdownMenuItem
-              className="cursor-pointer"
-              key={i.key}
-              onClick={(e) => {
-                e.stopPropagation();
-                i.onClick?.(value);
-              }}
-            >
-              {resolveContent(i.content, value)}
-            </DropdownMenuItem>
-          ))}
-        </DropdownMenuGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <>
+      <RowActionsButton row={value} options={items} onConfirm={setPending} />
+      <ConfirmDialog pending={pending} onClose={() => setPending(null)} />
+    </>
   );
 }

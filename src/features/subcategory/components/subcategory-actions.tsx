@@ -33,7 +33,7 @@ export function SubcategoryActions({
       },
       content: (
         <>
-          <SquarePen /> Edit Subcategory
+          <SquarePen /> Edit
         </>
       ),
     },

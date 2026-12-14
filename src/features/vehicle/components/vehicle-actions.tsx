@@ -28,7 +28,7 @@ export function VehicleActions({ value, handleDelete }: VehicleActionsProps) {
       },
       content: (
         <>
-          <SquarePen /> Edit Vehicle
+          <SquarePen /> Edit
         </>
       ),
     },

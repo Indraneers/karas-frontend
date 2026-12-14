@@ -41,7 +41,7 @@ export function UnitTable({
       },
       content: (
         <>
-          <SquarePen /> Edit Unit
+          <SquarePen /> Edit
         </>
       ),
     },

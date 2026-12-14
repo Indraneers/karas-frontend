@@ -1,5 +1,12 @@
 import { isValidElement, ReactElement } from "react";
-import { Trash2 } from "lucide-react";
+import { EllipsisVertical, Trash2 } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   ContextMenuContent,
   ContextMenuItem,
@@ -25,7 +32,7 @@ export interface PendingConfirm {
   run: () => void;
 }
 
-interface Resolved {
+export interface Resolved {
   key: string | number;
   node: React.ReactNode;
   destructive: boolean;
@@ -38,7 +45,7 @@ interface Resolved {
  * rendered inside a menu item dies when the menu closes, so the confirm never
  * showed. Unwrap it into a plain red item + a dialog owned by the table.
  */
-function resolve<T>(o: ContextOption<T>, row: T): Resolved | null {
+export function resolve<T>(o: ContextOption<T>, row: T): Resolved | null {
   if (o.hidden?.(row)) return null;
   const content = typeof o.content === "function" ? o.content(row) : o.content;
 
@@ -49,7 +56,7 @@ function resolve<T>(o: ContextOption<T>, row: T): Resolved | null {
       destructive: true,
       node: (
         <>
-          <Trash2 /> Delete {p.object}
+          <Trash2 /> Delete
         </>
       ),
       confirm: {
@@ -139,5 +146,58 @@ export function ConfirmDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  );
+}
+
+
+/** The ⋮ button: same items, order, look and confirm as the right-click menu. */
+export function RowActionsButton<T>({
+  row,
+  options,
+  onConfirm,
+}: {
+  row: T;
+  options: ContextOption<T>[];
+  onConfirm: (c: PendingConfirm) => void;
+}) {
+  const items = options.map((o) => resolve(o, row)).filter((x): x is Resolved => x !== null);
+  const normal = items.filter((i) => !i.destructive);
+  const danger = items.filter((i) => i.destructive);
+  if (!items.length) return null;
+
+  const render = (i: Resolved) => (
+    <DropdownMenuItem
+      key={i.key}
+      variant={i.destructive ? "destructive" : "default"}
+      className="h-9 cursor-pointer gap-2.5 px-2.5 [&_svg]:size-4 [&_svg]:text-muted-foreground data-[variant=destructive]:[&_svg]:text-destructive"
+      onClick={(e) => e.stopPropagation()}
+      onSelect={() => {
+        if (i.confirm) onConfirm(i.confirm);
+        else i.run?.();
+      }}
+    >
+      {i.node}
+    </DropdownMenuItem>
+  );
+
+  return (
+    <DropdownMenu modal={false}>
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label="Actions"
+          className="size-8 rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground focus-visible:ring-2"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <EllipsisVertical className="size-4" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="min-w-52 rounded-xl p-1" onClick={(e) => e.stopPropagation()}>
+        {normal.map(render)}
+        {normal.length > 0 && danger.length > 0 && <DropdownMenuSeparator />}
+        {danger.map(render)}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

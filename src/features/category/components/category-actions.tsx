@@ -30,7 +30,7 @@ export function CategoryActions({ value, handleDelete }: CategoryActionsProps) {
       },
       content: (
         <>
-          <SquarePen /> Edit Category
+          <SquarePen /> Edit
         </>
       ),
     },

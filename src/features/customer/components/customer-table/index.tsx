@@ -9,7 +9,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { Customer } from "../../types/customer";
 import { ContextOption } from "@/types/context-options";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
-import { SquarePen } from "lucide-react";
+import { SquarePen, ArrowUpRight } from "lucide-react";
 import { deleteCustomer } from "../../api/customer";
 import { DeleteWithConfirmation } from "@/components/delete-with-confirmation";
 import { RowSelectionState } from "@tanstack/react-table";
@@ -34,13 +34,22 @@ export function CustomerTable({
 
   const contextOptions: ContextOption<Customer>[] = [
     {
+      key: "open",
+      onClick: (r) => r.id && navigate({ to: "/customers/$customerId", params: { customerId: r.id } }),
+      content: (
+        <>
+          <ArrowUpRight /> Open
+        </>
+      ),
+    },
+    {
       key: 1,
       onClick: (customer) => {
         openEditSheet({ kind: "customer", id: customer.id });
       },
       content: (
         <>
-          <SquarePen /> Edit Customer
+          <SquarePen /> Edit
         </>
       ),
     },

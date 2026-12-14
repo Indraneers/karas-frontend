@@ -24,7 +24,7 @@ import { useMemo, useState } from "react";
 import { Skeleton } from "./ui/skeleton";
 import { PaginationDetail } from "@/types/pagination";
 import { ContextOption } from "@/types/context-options";
-import { ConfirmDialog, PendingConfirm, RowContextMenu } from "@/components/row-context-menu";
+import { ConfirmDialog, PendingConfirm, RowActionsButton, RowContextMenu } from "@/components/row-context-menu";
 import {
   ContextMenu,
   ContextMenuTrigger,
@@ -162,9 +162,17 @@ export function DataTablePagination<TData extends RowData>({
                               {isLoading ? (
                                 <Skeleton className="h-6" />
                               ) : (
-                                flexRender(
-                                  cell.column.columnDef.cell,
-                                  cell.getContext(),
+                                cell.column.id === "actions" ? (
+                                  <RowActionsButton
+                                    row={row.original as TData}
+                                    options={contextOptions}
+                                    onConfirm={setPendingConfirm}
+                                  />
+                                ) : (
+                                  flexRender(
+                                    cell.column.columnDef.cell,
+                                    cell.getContext(),
+                                  )
                                 )
                               )}
                             </TableCell>
@@ -375,9 +383,17 @@ export function DataTableAutoPagination<TData extends RowData>({
                               {isLoading ? (
                                 <Skeleton className="h-6" />
                               ) : (
-                                flexRender(
-                                  cell.column.columnDef.cell,
-                                  cell.getContext(),
+                                cell.column.id === "actions" ? (
+                                  <RowActionsButton
+                                    row={row.original as TData}
+                                    options={contextOptions}
+                                    onConfirm={setPendingConfirm}
+                                  />
+                                ) : (
+                                  flexRender(
+                                    cell.column.columnDef.cell,
+                                    cell.getContext(),
+                                  )
                                 )
                               )}
                             </TableCell>

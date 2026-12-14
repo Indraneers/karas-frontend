@@ -28,7 +28,7 @@ export function CustomerActions({ value, handleDelete }: CustomerActionsProps) {
       },
       content: (
         <>
-          <SquarePen /> Edit Customer
+          <SquarePen /> Edit
         </>
       ),
     },

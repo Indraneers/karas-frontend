@@ -8,7 +8,7 @@ import { useState } from "react";
 import { ContextOption } from "@/types/context-options";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { SquarePen } from "lucide-react";
+import { SquarePen, ArrowUpRight } from "lucide-react";
 import { Vehicle } from "../../types/vehicle";
 import { deleteVehicle } from "../../api/vehicle";
 import { DeleteWithConfirmation } from "@/components/delete-with-confirmation";
@@ -35,13 +35,22 @@ export function VehicleTable({
 
   const contextOptions: ContextOption<Vehicle>[] = [
     {
+      key: "open",
+      onClick: (r) => r.id && navigate({ to: "/vehicles/$vehicleId", params: { vehicleId: r.id } }),
+      content: (
+        <>
+          <ArrowUpRight /> Open
+        </>
+      ),
+    },
+    {
       key: 1,
       onClick: (vehicle) => {
         openEditSheet({ kind: "vehicle", id: vehicle.id });
       },
       content: (
         <>
-          <SquarePen /> Edit Vehicle
+          <SquarePen /> Edit
         </>
       ),
     },

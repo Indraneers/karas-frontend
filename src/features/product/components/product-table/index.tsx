@@ -41,7 +41,7 @@ export function ProductTable({
       },
       content: (
         <>
-          <SquarePen /> Edit Product
+          <SquarePen /> Edit
         </>
       ),
     },

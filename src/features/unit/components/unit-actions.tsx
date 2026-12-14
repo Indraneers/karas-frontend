@@ -29,7 +29,7 @@ export function UnitActions({ value, handleDelete }: UnitActionsProps) {
       },
       content: (
         <>
-          <SquarePen /> Edit Unit
+          <SquarePen /> Edit
         </>
       ),
     },

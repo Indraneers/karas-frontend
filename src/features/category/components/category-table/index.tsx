@@ -37,7 +37,7 @@ export function CategoryTable({
       },
       content: (
         <>
-          <SquarePen /> Edit Category
+          <SquarePen /> Edit
         </>
       ),
     },

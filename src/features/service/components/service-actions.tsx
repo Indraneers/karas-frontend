@@ -28,7 +28,7 @@ export function ServiceActions({ value, handleDelete }: ServiceActionsProps) {
       },
       content: (
         <>
-          <SquarePen /> Edit Service
+          <SquarePen /> Edit
         </>
       ),
     },

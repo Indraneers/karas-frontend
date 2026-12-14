@@ -1,3 +1,4 @@
+import { AppConfig } from "@/features/app-config/types/app-config";
 import { CustomerDto } from "@/features/customer/types/customer.dto";
 import { MaintenanceService } from "@/features/maintenance/types/maintenance-service";
 import { ProductRequestDto } from "@/features/product/types/product.dto";
@@ -149,6 +150,20 @@ export function makeSaleResponseDto(overrides: Partial<SaleResponseDto> = {}): S
     ],
     status: StatusEnum.HOLD,
     paymentType: PaymentType.CASH,
+    ...overrides,
+  };
+}
+
+export function makeAppConfig(overrides: Partial<AppConfig> = {}): AppConfig {
+  return {
+    id: 1,
+    branchNameEn: "Karas Auto Service",
+    branchNameKh: "ការ៉ាស់ សេវាកម្មរថយន្ត",
+    logo: "",
+    logoUrl: null,
+    addressEn: "12 Street 271, Phnom Penh",
+    addressKh: "ផ្លូវ ២៧១ ភ្នំពេញ",
+    phoneNumbers: ["012 345 678", "", "098 765 432"],
     ...overrides,
   };
 }

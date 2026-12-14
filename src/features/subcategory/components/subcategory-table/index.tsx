@@ -37,7 +37,7 @@ export function SubcategoryTable({
       },
       content: (
         <>
-          <SquarePen /> Edit Subcategory
+          <SquarePen /> Edit
         </>
       ),
     },

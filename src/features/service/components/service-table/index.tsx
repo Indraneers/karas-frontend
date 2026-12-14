@@ -33,7 +33,7 @@ export function ServiceTable({ className }: { className?: string }) {
       },
       content: (
         <>
-          <SquarePen /> Edit Service
+          <SquarePen /> Edit
         </>
       ),
     },

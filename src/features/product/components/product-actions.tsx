@@ -29,7 +29,7 @@ export function ProductActions({ value, handleDelete }: ProductActionsProps) {
       },
       content: (
         <>
-          <SquarePen /> Edit Product
+          <SquarePen /> Edit
         </>
       ),
     },
