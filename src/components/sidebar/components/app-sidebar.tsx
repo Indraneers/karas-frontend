@@ -10,7 +10,6 @@ import {
 import { useAuth } from "react-oidc-context";
 import { LogOut, Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useLang, useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { useLayoutEffect, useRef, useState } from "react";
@@ -94,57 +93,94 @@ export function AppSidebar() {
         })}
       </SidebarContent>
 
-      <SidebarFooter className="px-3 pb-3">
-        {/* One plain row (design language): avatar · name · EN / ខ្មែរ.
-            Theme and sign-out live in the menu behind the name. */}
+      <SidebarFooter className="gap-3 px-3 pb-3">
+        {/* Theme and language are always in view: two small switches, one row. */}
+        <div className="grid grid-cols-2 gap-2 group-data-[collapsible=icon]:hidden">
+          <Segmented
+            label={t("shell.theme")}
+            value={dark ? "dark" : "light"}
+            onChange={(v) => setTheme(v)}
+            options={[
+              { value: "light", label: <Sun className="size-4" strokeWidth={1.8} />, title: t("shell.light") },
+              { value: "dark", label: <Moon className="size-4" strokeWidth={1.8} />, title: t("shell.dark") },
+            ]}
+          />
+          <Segmented
+            label={t("shell.language")}
+            value={lang}
+            onChange={(v) => setLang(v as "en" | "km")}
+            options={[
+              { value: "en", label: "EN", title: "English" },
+              { value: "km", label: "ខ្មែរ", title: "ភាសាខ្មែរ" },
+            ]}
+          />
+        </div>
+        <button
+          type="button"
+          onClick={() => setTheme(dark ? "light" : "dark")}
+          title={dark ? t("shell.light") : t("shell.dark")}
+          className="mx-auto hidden size-8 place-items-center rounded-full text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-foreground group-data-[collapsible=icon]:grid"
+        >
+          {dark ? <Sun className="size-4" strokeWidth={1.8} /> : <Moon className="size-4" strokeWidth={1.8} />}
+        </button>
+
         <div className="flex items-center gap-2 group-data-[collapsible=icon]:justify-center">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button
-                type="button"
-                className="flex min-w-0 items-center gap-2 rounded-md py-1 pr-1.5 text-left hover:text-foreground"
-              >
-                <span className="grid size-[22px] shrink-0 place-items-center rounded-full bg-foreground text-[10px] font-semibold text-background">
-                  {initials}
-                </span>
-                <span className="truncate text-sm text-sidebar-foreground group-data-[collapsible=icon]:hidden">
-                  {name}
-                </span>
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent side="top" align="start" className="w-52">
-              <DropdownMenuItem onSelect={() => setTheme(dark ? "light" : "dark")}>
-                {dark ? <Sun className="size-4" strokeWidth={1.8} /> : <Moon className="size-4" strokeWidth={1.8} />}
-                {dark ? t("shell.light") : t("shell.dark")}
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onSelect={() => void auth.signoutRedirect()}>
-                <LogOut className="size-4" strokeWidth={1.8} />
-                {t("shell.signOut")}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-          <span className="ml-auto flex items-center text-xs group-data-[collapsible=icon]:hidden" aria-label={t("shell.language")}>
-            <button
-              type="button"
-              onClick={() => setLang("en")}
-              aria-pressed={lang === "en"}
-              className={cn("px-0.5", lang === "en" ? "font-semibold text-foreground" : "text-sidebar-foreground/50 hover:text-foreground")}
-            >
-              EN
-            </button>
-            <span className="px-0.5 text-sidebar-foreground/30">/</span>
-            <button
-              type="button"
-              onClick={() => setLang("km")}
-              aria-pressed={lang === "km"}
-              className={cn("px-0.5", lang === "km" ? "font-semibold text-foreground" : "text-sidebar-foreground/50 hover:text-foreground")}
-            >
-              ខ្មែរ
-            </button>
+          <span className="grid size-7 shrink-0 place-items-center rounded-full bg-foreground text-[11px] font-semibold text-background" title={name}>
+            {initials}
           </span>
+          <span className="min-w-0 flex-1 truncate text-sm text-sidebar-foreground group-data-[collapsible=icon]:hidden">{name}</span>
+          <button
+            type="button"
+            onClick={() => void auth.signoutRedirect()}
+            title={t("shell.signOut")}
+            aria-label={t("shell.signOut")}
+            className="grid size-8 shrink-0 place-items-center rounded-full text-sidebar-foreground/60 hover:bg-sidebar-accent hover:text-foreground group-data-[collapsible=icon]:hidden"
+          >
+            <LogOut className="size-4" strokeWidth={1.8} />
+          </button>
         </div>
       </SidebarFooter>
     </Sidebar>
+  );
+}
+
+
+/** Two-option switch with a sliding white lozenge. */
+function Segmented({
+  label,
+  value,
+  onChange,
+  options,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  options: { value: string; label: React.ReactNode; title: string }[];
+}) {
+  const i = Math.max(0, options.findIndex((o) => o.value === value));
+  return (
+    <div role="radiogroup" aria-label={label} className="relative grid h-9 grid-cols-2 rounded-full bg-sidebar-accent p-0.5">
+      <span
+        aria-hidden
+        className="absolute inset-y-0.5 left-0.5 w-[calc(50%-2px)] rounded-full bg-card shadow-[0_1px_2px_rgba(18,18,17,.12)] transition-transform duration-300 ease-[cubic-bezier(.2,.9,.25,1.15)]"
+        style={{ transform: `translateX(${i * 100}%)` }}
+      />
+      {options.map((o) => (
+        <button
+          key={o.value}
+          type="button"
+          role="radio"
+          aria-checked={o.value === value}
+          title={o.title}
+          onClick={() => onChange(o.value)}
+          className={cn(
+            "relative z-[1] grid place-items-center rounded-full text-xs font-medium transition-colors",
+            o.value === value ? "text-foreground" : "text-sidebar-foreground/55 hover:text-foreground"
+          )}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
   );
 }

@@ -22,6 +22,7 @@ const en = {
   "shell.dark": "Dark mode",
   "shell.light": "Light mode",
   "shell.language": "Language",
+  "shell.theme": "Theme",
 
   "pay.addItems": "Add items",
   "pay.pay": "Pay",
@@ -94,6 +95,7 @@ const km: Partial<Record<Key, string>> = {
   "shell.dark": "ពណ៌ងងឹត",
   "shell.light": "ពណ៌ភ្លឺ",
   "shell.language": "ភាសា",
+  "shell.theme": "រូបរាង",
 
   "pay.addItems": "បន្ថែមទំនិញ",
   "pay.pay": "បង់ប្រាក់",

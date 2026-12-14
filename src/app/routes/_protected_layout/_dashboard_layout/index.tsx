@@ -21,7 +21,9 @@ import {
   WeeklySalesCard,
   WeeklyVehiclesCard
 } from "@/features/analytic/components/analytic-card";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { format } from "date-fns";
+import { TodayPanel } from "@/features/analytic/components/today-panel";
 
 export const Route = createFileRoute("/_protected_layout/_dashboard_layout/")({
   component: () => <Homepage />
@@ -46,14 +48,17 @@ function Block({ label, children }: BlockProps) {
 export function Homepage() {
   return (
     <Section className="pb-12">
-      <SectionHeader>
-        <TypographyH1>Dashboard</TypographyH1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          A snapshot of revenue, customers, and vehicles across the past month.
-        </p>
+      <SectionHeader className="flex items-center gap-3">
+        <TypographyH1>Home</TypographyH1>
+        <span className="text-sm text-muted-foreground">{format(new Date(), "EEE d MMM")}</span>
+        <Link to="/pos" className="ml-auto inline-flex h-9 items-center rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90">
+          New sale
+        </Link>
       </SectionHeader>
       <SectionContent className="space-y-10">
-        <Block label="At a glance">
+        <TodayPanel />
+
+        <Block label="This week and month">
           <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
             <TotalWeeklySalesCard />
             <TotalWeeklyCustomersCard />
