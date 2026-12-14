@@ -102,7 +102,7 @@ export function WeeklySalesCard() {
                     className="w-[150px]"
                     nameKey="views"
                     labelFormatter={(value) => {
-                      return new Date(value).toLocaleDateString("en-US", {
+                      return new Date(String(value)).toLocaleDateString("en-US", {
                         month: "short",
                         day: "numeric",
                         year: "numeric"
@@ -213,7 +213,7 @@ export function MonthlySalesCard() {
                     className="w-[150px]"
                     nameKey="views"
                     labelFormatter={(value) => {
-                      return new Date(value).toLocaleDateString("en-US", {
+                      return new Date(String(value)).toLocaleDateString("en-US", {
                         month: "short",
                         day: "numeric",
                         year: "numeric"
@@ -324,7 +324,7 @@ export function WeeklyCustomerCard() {
                     className="w-[150px]"
                     nameKey="views"
                     labelFormatter={(value) => {
-                      return new Date(value).toLocaleDateString("en-US", {
+                      return new Date(String(value)).toLocaleDateString("en-US", {
                         month: "short",
                         day: "numeric",
                         year: "numeric"
@@ -435,7 +435,7 @@ export function MonthlyCustomersCard() {
                     className="w-[150px]"
                     nameKey="views"
                     labelFormatter={(value) => {
-                      return new Date(value).toLocaleDateString("en-US", {
+                      return new Date(String(value)).toLocaleDateString("en-US", {
                         month: "short",
                         day: "numeric",
                         year: "numeric"
@@ -546,7 +546,7 @@ export function WeeklyVehiclesCard() {
                     className="w-[150px]"
                     nameKey="views"
                     labelFormatter={(value) => {
-                      return new Date(value).toLocaleDateString("en-US", {
+                      return new Date(String(value)).toLocaleDateString("en-US", {
                         month: "short",
                         day: "numeric",
                         year: "numeric"
@@ -657,7 +657,7 @@ export function MonthlyVehiclesCard() {
                     className="w-[150px]"
                     nameKey="views"
                     labelFormatter={(value) => {
-                      return new Date(value).toLocaleDateString("en-US", {
+                      return new Date(String(value)).toLocaleDateString("en-US", {
                         month: "short",
                         day: "numeric",
                         year: "numeric"
