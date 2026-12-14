@@ -1,5 +1,6 @@
+import { openEditSheet } from "@/features/edit-sheet/store";
 import { ServiceDto } from "../types/service.dto";
-import { useNavigate } from "@tanstack/react-router";
+
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { DropdownAction } from "@/components/dropdown-action";
 import { SquarePen } from "lucide-react";
@@ -14,7 +15,6 @@ interface ServiceActionsProps {
 
 export function ServiceActions({ value, handleDelete }: ServiceActionsProps) {
   const queryClient = useQueryClient();
-  const navigate = useNavigate();
   const mutation = useMutation({
     mutationFn: async (id: string) => handleDelete(id),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["services"] }),
@@ -24,7 +24,7 @@ export function ServiceActions({ value, handleDelete }: ServiceActionsProps) {
     {
       key: 1,
       onClick: (service) => {
-        navigate({ to: `/services/edit/` + service.id });
+        openEditSheet({ kind: "service", id: service.id });
       },
       content: (
         <>

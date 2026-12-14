@@ -1,3 +1,4 @@
+import { openEditSheet } from "@/features/edit-sheet/store";
 import { Section } from "@/components/section";
 import { SectionContent } from "@/components/section-content";
 import { SectionHeader } from "@/components/section-header";
@@ -55,10 +56,8 @@ function VehicleDetailPage() {
                 </div>
               )}
             </div>
-            <Button variant="outline" className="h-10 rounded-full px-4" asChild>
-              <Link to="/vehicles/edit/$vehicleId" params={{ vehicleId }}>
-                <Pencil className="size-4" /> Edit
-              </Link>
+            <Button variant="outline" className="h-10 rounded-full px-4" onClick={() => openEditSheet({ kind: "vehicle", id: vehicleId })}>
+              <Pencil className="size-4" /> Edit
             </Button>
           </section>
           <aside className="space-y-4">

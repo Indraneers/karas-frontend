@@ -1,3 +1,4 @@
+import { openEditSheet } from "@/features/edit-sheet/store";
 import { Section } from "@/components/section";
 import { SectionContent } from "@/components/section-content";
 import { SectionHeader } from "@/components/section-header";
@@ -11,7 +12,7 @@ import { SaleHistory } from "@/features/sale/components/sale-rows";
 import { Facts } from "@/features/sale/components/sale-detail";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ChevronRight, Pencil } from "lucide-react";
+import { ChevronRight, Pencil, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_protected_layout/_dashboard_layout/customers/$customerId")({
@@ -48,10 +49,8 @@ function CustomerDetailPage() {
                 {c ? shown(c.contact) ?? "No phone" : <Skeleton className="h-4 w-40" />}
               </div>
             </div>
-            <Button variant="outline" className="h-10 rounded-full px-4" asChild>
-              <Link to="/customers/edit/$customerId" params={{ customerId }}>
-                <Pencil className="size-4" /> Edit
-              </Link>
+            <Button variant="outline" className="h-10 rounded-full px-4" onClick={() => openEditSheet({ kind: "customer", id: customerId })}>
+              <Pencil className="size-4" /> Edit
             </Button>
           </section>
           <aside className="rounded-[20px] border bg-card p-5">
@@ -66,7 +65,12 @@ function CustomerDetailPage() {
         </div>
 
         <section>
-          <h2 className="mb-3 text-lg font-semibold tracking-tight">Vehicles</h2>
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-lg font-semibold tracking-tight">Vehicles</h2>
+            <Button variant="ghost" size="sm" className="rounded-full" disabled={!c} onClick={() => c && openEditSheet({ kind: "vehicle", customer: c })}>
+              <Plus className="size-4" /> Add vehicle
+            </Button>
+          </div>
           {vehicles.isLoading ? (
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               <Skeleton className="h-20 rounded-[20px]" />

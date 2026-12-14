@@ -1,5 +1,6 @@
+import { openEditSheet } from "@/features/edit-sheet/store";
 import { useQuery } from "@tanstack/react-query";
-import { Link, useNavigate } from "@tanstack/react-router";
+
 import { Plus, Wrench } from "lucide-react";
 import { deleteAutoService, getAutoServices } from "../api/auto-services";
 import { convertServiceDtoToService } from "../utils/service";
@@ -11,7 +12,6 @@ import { cn } from "@/lib/utils";
 
 /** Labour the shop charges for, as tiles: name, price, tap to edit. */
 export function ServiceGrid({ className }: { className?: string }) {
-  const navigate = useNavigate();
   const { isError, isLoading, data } = useQuery({
     queryKey: ["services"],
     queryFn: () => getAutoServices(),
@@ -31,8 +31,8 @@ export function ServiceGrid({ className }: { className?: string }) {
           key={s.id}
           role="link"
           tabIndex={0}
-          onClick={() => navigate({ to: "/services/edit/$serviceId", params: { serviceId: s.id } })}
-          onKeyDown={(e) => e.key === "Enter" && navigate({ to: "/services/edit/$serviceId", params: { serviceId: s.id } })}
+          onClick={() => openEditSheet({ kind: "service", id: s.id })}
+          onKeyDown={(e) => e.key === "Enter" && openEditSheet({ kind: "service", id: s.id })}
           className={cn(
             "group relative flex h-[148px] cursor-pointer flex-col justify-between rounded-2xl border bg-card p-4 transition-[border-color,box-shadow,transform] hover:-translate-y-0.5 hover:border-foreground/20 hover:shadow-[0_8px_24px_-12px_rgba(0,0,0,0.18)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
             !s.active && "bg-secondary/40"
@@ -57,15 +57,16 @@ export function ServiceGrid({ className }: { className?: string }) {
         </div>
       ))}
       {!isLoading && (
-        <Link
-          to="/services/create"
+        <button
+          type="button"
+          onClick={() => openEditSheet({ kind: "service" })}
           className="flex h-[148px] flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-foreground/20 text-sm font-medium text-muted-foreground transition-colors hover:border-foreground/40 hover:bg-secondary/40 hover:text-foreground"
         >
           <span className="grid size-10 place-items-center rounded-full bg-secondary">
             <Plus className="size-[18px]" />
           </span>
           {services.length ? "Add a service" : "Add your first service"}
-        </Link>
+        </button>
       )}
     </div>
   );

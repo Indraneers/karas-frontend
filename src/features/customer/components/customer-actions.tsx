@@ -1,6 +1,7 @@
+import { openEditSheet } from "@/features/edit-sheet/store";
 import { DropdownAction } from "@/components/dropdown-action";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
+
 import { SquarePen } from "lucide-react";
 import { CustomerDto } from "../types/customer.dto";
 import { Customer } from "../types/customer";
@@ -14,7 +15,6 @@ interface CustomerActionsProps {
 
 export function CustomerActions({ value, handleDelete }: CustomerActionsProps) {
   const queryClient = useQueryClient();
-  const navigate = useNavigate();
   const mutation = useMutation({
     mutationFn: async (id: string) => handleDelete(id),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["customers"] }),
@@ -24,7 +24,7 @@ export function CustomerActions({ value, handleDelete }: CustomerActionsProps) {
     {
       key: 1,
       onClick: (customer) => {
-        navigate({ to: `/customers/edit/` + customer.id });
+        openEditSheet({ kind: "customer", id: customer.id });
       },
       content: (
         <>

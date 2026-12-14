@@ -1,3 +1,4 @@
+import { openEditSheet } from "@/features/edit-sheet/store";
 import { DataTablePagination } from "@/components/data-table-pagination";
 import { columns } from "./columns";
 import { convertCustomerDtoToCustomer } from "../../utils/customer";
@@ -35,7 +36,7 @@ export function CustomerTable({
     {
       key: 1,
       onClick: (customer) => {
-        navigate({ to: `/customers/edit/` + customer.id });
+        openEditSheet({ kind: "customer", id: customer.id });
       },
       content: (
         <>

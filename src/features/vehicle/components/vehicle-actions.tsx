@@ -1,7 +1,8 @@
+import { openEditSheet } from "@/features/edit-sheet/store";
 import { VehicleDto } from "../types/vehicle.dto";
 import { DropdownAction } from "@/components/dropdown-action";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
+
 import { SquarePen } from "lucide-react";
 import { Vehicle } from "../types/vehicle";
 import { DropdownActionItem } from "@/types/context-options";
@@ -14,7 +15,6 @@ interface VehicleActionsProps {
 
 export function VehicleActions({ value, handleDelete }: VehicleActionsProps) {
   const queryClient = useQueryClient();
-  const navigate = useNavigate();
   const mutation = useMutation({
     mutationFn: async (id: string) => handleDelete(id),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["vehicles"] }),
@@ -24,7 +24,7 @@ export function VehicleActions({ value, handleDelete }: VehicleActionsProps) {
     {
       key: 1,
       onClick: (vehicle) => {
-        navigate({ to: `/vehicles/edit/` + vehicle.id });
+        openEditSheet({ kind: "vehicle", id: vehicle.id });
       },
       content: (
         <>

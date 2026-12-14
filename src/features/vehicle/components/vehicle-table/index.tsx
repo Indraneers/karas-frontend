@@ -1,3 +1,4 @@
+import { openEditSheet } from "@/features/edit-sheet/store";
 import { DataTablePagination } from "@/components/data-table-pagination";
 import { columns } from "./columns";
 import { convertVehicleDtoToVehicle } from "../../utils/vehicle";
@@ -36,7 +37,7 @@ export function VehicleTable({
     {
       key: 1,
       onClick: (vehicle) => {
-        navigate({ to: `/vehicles/edit/` + vehicle.id });
+        openEditSheet({ kind: "vehicle", id: vehicle.id });
       },
       content: (
         <>

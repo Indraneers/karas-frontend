@@ -7,6 +7,7 @@ import {
 } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/sidebar/components/app-sidebar";
 import { Header } from "@/components/header";
+import { EditSheets } from "@/features/edit-sheet/edit-sheets";
 export const Route = createFileRoute("/_protected_layout/_dashboard_layout")({
   component: () => <DashboardLayout />,
 });
@@ -23,6 +24,7 @@ function DashboardLayout() {
           <PageTransition />
         </MainContent>
       </SidebarInset>
+      <EditSheets />
     </SidebarProvider>
   );
 }
