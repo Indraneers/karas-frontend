@@ -7,8 +7,8 @@ WORKDIR /app
 # Copy the package.json and package-lock.json to the container
 COPY package*.json ./
 
-# Install dependencies
-RUN npm install && npm install typescript -g
+# Install exact dependencies from the lockfile
+RUN npm ci
 
 # Copy the rest of the application code to the container
 COPY . .
