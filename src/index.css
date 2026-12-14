@@ -47,14 +47,14 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  /* Design language (phase 3): Geist for Latin, Kantumruy Pro for Khmer.
+  /* Design language (phase 3): Geist for Latin, Noto Sans Khmer for Khmer (what Google and Facebook use).
      Display is the same family, set tighter and heavier — no serif. */
-  --font-sans: "Geist", "Kantumruy Pro", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "Geist", "Kantumruy Pro", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Geist", "Kantumruy Pro", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Geist", "Noto Sans Khmer", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Geist", "Noto Sans Khmer", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Geist", "Noto Sans Khmer", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   /* Invoice letterhead only: keep the Khmer display face. */
-  --font-letterhead: "Moul", "Kantumruy Pro", serif;
+  --font-letterhead: "Moul", "Noto Sans Khmer", serif;
   --color-ground: var(--ground);
   --color-ink: var(--ink);
   --color-brand: var(--brand);
