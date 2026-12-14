@@ -46,7 +46,7 @@ export function SaleRow({ sale: s, showVehicle = true }: { sale: SaleResponseDto
           <span className="grid size-10 place-items-center rounded-xl bg-secondary [&_svg]:size-5">{getVehicleIcon(s.vehicle?.vehicleType)}</span>
           <span className="flex min-w-0 flex-col">
             <span className={cn("truncate text-[15px] font-semibold", plate && "font-mono")}>{plate ?? model ?? "Walk-in"}</span>
-            <span className="truncate text-[13px] text-muted-foreground">{[s.customer?.name, plate ? model : null].filter(Boolean).join(" · ")}</span>
+            <span className="truncate text-[13px] text-muted-foreground">{[s.customer?.name && s.customer.name !== (plate ?? model ?? "Walk-in") ? s.customer.name : null, plate ? model : null].filter(Boolean).join(" · ") || "No plate"}</span>
           </span>
         </>
       )}

@@ -57,7 +57,7 @@ export const columns: AppColumnDef<Sale>[] = [
               {plate ?? vehicle?.makeAndModel ?? 'Walk-in'}
             </span>
             <span className="text-[13px] text-muted-foreground truncate max-w-[280px]">
-              {[customer?.name, plate ? vehicle?.makeAndModel : null].filter(Boolean).join(' · ')}
+              {[customer?.name && customer.name !== (plate ?? vehicle?.makeAndModel ?? 'Walk-in') ? customer.name : null, plate ? vehicle?.makeAndModel : null].filter(Boolean).join(' · ') || 'No plate'}
             </span>
           </div>
         </div>

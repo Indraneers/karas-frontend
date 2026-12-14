@@ -30,7 +30,8 @@ function summarize(sales: SaleResponseDto[]) {
   const byProduct = new Map<string, number>();
   for (const s of sales)
     for (const i of s.items) {
-      if (i.unit?.product?.variable) {
+      const base = (i.unit?.product?.baseUnit ?? '').trim().toLowerCase();
+      if (i.unit?.product?.variable && (base === 'l' || base.startsWith('lit'))) {
         const l = i.quantity / 1000;
         litres += l;
         const name = i.unit.product.name;
