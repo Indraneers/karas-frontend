@@ -32,7 +32,7 @@ export function SubcategoryPage() {
           </div>
         </div>
         <div>
-          <div className="-mx-4 mt-4 lg:-mx-6">
+          <div className="mt-4">
               <SubcategoryTable
                 isLoading={isLoading}
                 subcategories={subcategories}

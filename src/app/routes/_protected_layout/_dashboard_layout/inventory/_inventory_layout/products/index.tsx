@@ -42,7 +42,7 @@ function ProductPage() {
             <NewProductButton />
           </div>
         </div>
-        <div className="-mx-4 mt-4 lg:-mx-6">
+        <div className="mt-4">
             <ProductTable
               isLoading={isLoading}
               products={data?.content || []}

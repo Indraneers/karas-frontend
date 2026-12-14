@@ -78,7 +78,7 @@ function UnitPage() {
         </div>
       )}
 
-      <div className="-mx-4 lg:-mx-6">
+      <div>
         {filtered ? (
           <UnitList units={filtered} isLoading={all.isLoading} />
         ) : (
