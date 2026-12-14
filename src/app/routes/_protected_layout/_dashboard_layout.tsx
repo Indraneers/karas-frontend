@@ -1,4 +1,3 @@
-import { cn } from "@/lib/utils";
 import { createFileRoute, Outlet, useLocation } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { MainContent } from "@/components/main-content";
@@ -54,8 +53,7 @@ function PageTransition() {
   return (
     <div
       key={pathname}
-      // back-office pages read best at a comfortable width; the POS uses the whole screen
-      className={cn("karas-page-in h-full", !isPosPath(pathname) && "mx-auto w-full max-w-[1280px]")}
+      className="karas-page-in h-full"
     >
       <Outlet />
     </div>
