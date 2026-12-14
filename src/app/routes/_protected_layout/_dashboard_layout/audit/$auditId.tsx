@@ -1,17 +1,18 @@
 import { Section } from "@/components/section";
 import { SectionContent } from "@/components/section-content";
 import { SectionHeader } from "@/components/section-header";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TypographyH1 } from "@/components/ui/typography/h1";
-import { TypographyH2 } from "@/components/ui/typography/h2";
 import { getAuditById } from "@/features/audit/api/audit";
-import { AuditInfo } from "@/features/audit/components/audit-info";
 import { useQuery } from "@tanstack/react-query";
 import { Differ, Viewer } from "json-diff-kit";
 import "json-diff-kit/dist/viewer.css";
 
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { toast } from "sonner";
+import { Copy } from "lucide-react";
+import { AuditAction } from "@/features/audit/utils/action";
+import { Facts } from "@/features/sale/components/sale-detail";
 import { format } from "date-fns";
 import { Button } from "@/components/ui/button";
 
@@ -41,78 +42,70 @@ export function AuditDetailPage() {
 
   const diff = differ.diff(oldData, newData);
 
-  const copyToClipboard = (obj: any) => {
-    navigator.clipboard.writeText(JSON.stringify(obj, null, 2));
-    alert("Copied to clipboard!");
+  const copyToClipboard = (obj: unknown, label: string) => {
+    void navigator.clipboard.writeText(JSON.stringify(obj, null, 2));
+    toast.success(`${label} copied`);
   };
 
   return (
-    <Section>
-      <SectionHeader>
-        <TypographyH1>Audit Detail</TypographyH1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Snapshot of what changed in this audit entry.
-        </p>
+    <Section className="pb-12">
+      <SectionHeader className="justify-start gap-2">
+        <Link to="/audit" className="text-sm text-muted-foreground hover:text-foreground">Activity</Link>
+        <span className="text-muted-foreground/50">/</span>
+        <TypographyH1 className="truncate">{data?.resourceName ?? "Change"}</TypographyH1>
       </SectionHeader>
-      <SectionContent>
-    <div className="flex flex-col gap-4 h-full">
-      <Card className="p-2">
-        <CardHeader>
-          <TypographyH2>Overview</TypographyH2>
-        </CardHeader>
-        <CardContent className="gap-4 grid grid-cols-3 mt-4">
-          <AuditInfo label="Name">{data?.name || "-"}</AuditInfo>
-          <AuditInfo label="Resource Name">
-            {data?.resourceName || "-"}
-          </AuditInfo>
-          <AuditInfo label="Service">{data?.service || "-"}</AuditInfo>
-          <AuditInfo label="Service">{data?.requestUrl || "-"}</AuditInfo>
-          <AuditInfo label="Http Method">{data?.httpMethod || "-"}</AuditInfo>
-          <AuditInfo label="User">{data?.user.username || "-"}</AuditInfo>
-          <AuditInfo label="Timestamp">
-            {data ? format(data?.timestamp, "do MMM yyyy, hh:mm aa") : "-"}
-          </AuditInfo>
-        </CardContent>
-      </Card>
-      <Card className="p-2 grow">
-        <CardHeader>
-          <TypographyH2>Data Comparison</TypographyH2>
-        </CardHeader>
-        <CardContent>
-          {!isLoading && (
-            <div className="flex justify-between mb-2">
-              <Button onClick={() => copyToClipboard(oldData)}>
-                Copy Old Data
-              </Button>
-              <Button onClick={() => copyToClipboard(newData)}>
-                Copy New Data
-              </Button>
+      <SectionContent className="space-y-8 pt-2">
+        <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_360px]">
+          <section>
+            {data ? <AuditAction name={data.name} /> : <Skeleton className="h-6 w-20" />}
+            <div className="mt-3 text-[34px] font-semibold leading-tight tracking-tight">{data?.resourceName ?? <Skeleton className="h-9 w-72" />}</div>
+            <div className="mt-1 text-sm text-muted-foreground">
+              {data ? `${data.user.username} · ${format(data.timestamp, "EEE d MMM yyyy, h:mm a")}` : ""}
             </div>
-          )}
+          </section>
+          <aside className="rounded-[20px] border bg-card p-5">
+            <Facts
+              rows={[
+                ["Area", data?.service ? data.service.charAt(0) + data.service.slice(1).toLowerCase() : "—"],
+                ["Request", data ? <span className="font-mono text-xs">{data.httpMethod} {data.requestUrl}</span> : "—"],
+                ["By", data?.user.username ?? "—"],
+              ]}
+            />
+          </aside>
+        </div>
+
+        <section>
+          <div className="mb-3 flex flex-wrap items-center gap-2">
+            <h2 className="mr-auto text-lg font-semibold tracking-tight">What changed</h2>
+            {!isLoading && (
+              <>
+                <Button variant="outline" className="h-9 rounded-full px-4" disabled={!oldData} onClick={() => copyToClipboard(oldData, "Before")}>
+                  <Copy className="size-4" /> Copy before
+                </Button>
+                <Button variant="outline" className="h-9 rounded-full px-4" disabled={!newData} onClick={() => copyToClipboard(newData, "After")}>
+                  <Copy className="size-4" /> Copy after
+                </Button>
+              </>
+            )}
+          </div>
           {isLoading ? (
             <div className="flex flex-col gap-1">
-              <Skeleton className="h-6"></Skeleton>
-              <Skeleton className="h-6"></Skeleton>
-              <Skeleton className="h-6"></Skeleton>
-              <Skeleton className="h-6"></Skeleton>
-              <Skeleton className="h-6"></Skeleton>
-              <Skeleton className="h-6"></Skeleton>
+              {Array.from({ length: 6 }).map((_, i) => (
+                <Skeleton key={i} className="h-6" />
+              ))}
             </div>
           ) : (
-            <Viewer
-              diff={diff}
-              indent={2}
-              lineNumbers={true}
-              highlightInlineDiff={true}
-              inlineDiffOptions={{
-                mode: "word",
-                wordSeparator: " ",
-              }}
-            />
+            <div className="karas-diff overflow-hidden rounded-[20px] border bg-card text-xs">
+              <Viewer
+                diff={diff}
+                indent={2}
+                lineNumbers={true}
+                highlightInlineDiff={true}
+                inlineDiffOptions={{ mode: "word", wordSeparator: " " }}
+              />
+            </div>
           )}
-        </CardContent>
-      </Card>
-    </div>
+        </section>
       </SectionContent>
     </Section>
   );

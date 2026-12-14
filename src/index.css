@@ -330,3 +330,14 @@ tbody > tr:nth-child(n+10) { animation-delay: 160ms; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
 }
+
+/* Activity diff: soft paper tones instead of the library's saturated red/green */
+.karas-diff .json-diff-viewer { background: transparent; font-family: var(--font-mono, ui-monospace), monospace; }
+.karas-diff .json-diff-viewer td { border-color: var(--border) !important; }
+.karas-diff .json-diff-viewer .line-add { background: var(--success-soft) !important; }
+.karas-diff .json-diff-viewer .line-remove { background: var(--danger-soft) !important; }
+.karas-diff .json-diff-viewer .line-modify { background: var(--warning-soft) !important; }
+.karas-diff .json-diff-viewer .line-number { color: var(--muted-foreground); background: transparent !important; }
+.karas-diff .json-diff-viewer .inline-diff-add { background: color-mix(in oklab, var(--success) 22%, transparent) !important; text-decoration: none; }
+.karas-diff .json-diff-viewer .inline-diff-remove { background: color-mix(in oklab, var(--destructive) 22%, transparent) !important; text-decoration: none; }
+.karas-diff .json-diff-viewer .line-add, .karas-diff .json-diff-viewer .line-remove, .karas-diff .json-diff-viewer .line-modify { color: var(--foreground); }

@@ -78,7 +78,7 @@ export function AuditPage() {
   return (
     <Section>
       <SectionHeader>
-        <TypographyH1>Audit</TypographyH1>
+        <TypographyH1>Activity</TypographyH1>
       </SectionHeader>
       <SectionContent>
         <div>
@@ -89,11 +89,11 @@ export function AuditPage() {
             }
           >
             <SelectTrigger className="w-[180px]">
-              <SelectValue placeholder="Select Audit" />
+              <SelectValue placeholder="What changed" />
             </SelectTrigger>
             <SelectContent>
               <SelectGroup>
-                <SelectLabel>Audit Services</SelectLabel>
+                <SelectLabel>Show</SelectLabel>
                 {auditServices.map((aS) => (
                   <SelectItem
                     className="cursor-pointer"
