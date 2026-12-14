@@ -1,0 +1,17 @@
+# Tests + type check + build only (never deploys). Deploys run from Indraneers/karas-infra.
+name: test
+on:
+  pull_request:
+  push:
+    branches-ignore: [main]
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: "24", cache: npm }
+      - run: npm ci
+      - run: npx vitest run
+      - run: npm run build
