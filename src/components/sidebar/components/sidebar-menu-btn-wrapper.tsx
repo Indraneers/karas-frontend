@@ -40,7 +40,7 @@ export function SidebarMenuBtnWrapper({ Icon, children, url, childRoutes, hint }
       className={cn(
         "h-[34px] gap-2.5 rounded-lg px-2.5 text-sm font-medium text-sidebar-foreground transition-colors",
         "hover:bg-sidebar-accent hover:text-foreground",
-        "data-[active=true]:bg-sidebar-accent data-[active=true]:text-foreground"
+        "relative z-[1] data-[active=true]:bg-transparent data-[active=true]:text-foreground"
       )}
     >
       {isExternalLink ? (

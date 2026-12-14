@@ -1,9 +1,10 @@
 import { CarFront, ClipboardList, Cog, History, House, LucideIcon, Package, ReceiptText, ShieldUser, Users, Wrench } from "lucide-react";
 import { AppMode } from "@/features/app-config/utils/app-mode";
+import type { TKey } from "@/lib/i18n";
 
 export interface SideBarNavDataItem {
   icon: LucideIcon;
-  title: string;
+  title: TKey;
   url: string;
   childRoutes?: RegExp[];
   hideInMode?: AppMode[];
@@ -17,32 +18,32 @@ export interface SideBarNavDataItem {
  */
 export const sidebarGroups: SideBarNavDataItem[][] = [
   [
-    { icon: House, title: "Home", url: "/" },
-    { icon: ReceiptText, title: "Sales", url: "/sales", childRoutes: [/^\/sales\/.*/] },
+    { icon: House, title: "nav.home", url: "/" },
+    { icon: ReceiptText, title: "nav.sales", url: "/sales", childRoutes: [/^\/sales\/.*/] },
   ],
   [
-    { icon: Users, title: "Customers", url: "/customers", childRoutes: [/^\/customers\/.*/] },
+    { icon: Users, title: "nav.customers", url: "/customers", childRoutes: [/^\/customers\/.*/] },
     {
       icon: CarFront,
-      title: "Vehicles",
+      title: "nav.vehicles",
       url: "/vehicles",
       childRoutes: [/^\/vehicles\/.*/],
       hideInMode: [AppMode.WHOLESALE],
     },
   ],
   [
-    { icon: Package, title: "Products", url: "/inventory/units", childRoutes: [/^\/inventory\/.*/] },
-    { icon: Wrench, title: "Services", url: "/services", childRoutes: [/^\/services\/.*/] },
+    { icon: Package, title: "nav.products", url: "/inventory/units", childRoutes: [/^\/inventory\/.*/] },
+    { icon: Wrench, title: "nav.services", url: "/services", childRoutes: [/^\/services\/.*/] },
   ],
   [
-    { icon: History, title: "Activity", url: "/audit" },
-    { icon: Cog, title: "Settings", url: "/setting/invoice", childRoutes: [/^\/setting\/.*/] },
-    { icon: ShieldUser, title: "Users", url: import.meta.env.VITE_KEYCLOAK_URL + "/" },
+    { icon: History, title: "nav.activity", url: "/audit" },
+    { icon: Cog, title: "nav.settings", url: "/setting/invoice", childRoutes: [/^\/setting\/.*/] },
+    { icon: ShieldUser, title: "nav.users", url: import.meta.env.VITE_KEYCLOAK_URL + "/" },
   ],
 ];
 
 export const newSaleItem: SideBarNavDataItem = {
   icon: ClipboardList,
-  title: "New sale",
+  title: "nav.newSale",
   url: "/pos",
 };

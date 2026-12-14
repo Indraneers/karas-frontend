@@ -8,6 +8,7 @@ import { Toaster } from '@/components/ui/sonner';
 import { onSigninCallback, userManager } from '@/features/auth/config/oidc-config';
 import { useEffect, useState } from 'react';
 import { LoadingPage } from '@/components/loading-page';
+import { ThemeProvider } from 'next-themes';
 
 // Register the router instance for type safety
 declare module '@tanstack/react-router' {
@@ -52,6 +53,7 @@ function AuthorizedRouter({ children }: { children: React.ReactNode}) {
 
 export function App() {
   return (
+    <ThemeProvider attribute="class" defaultTheme="light" storageKey="karas.theme" disableTransitionOnChange>
     <QueryClientProvider client={queryClient}>
       <AuthProvider userManager={userManager} onSigninCallback={onSigninCallback}>
         <AuthorizedRouter>
@@ -59,5 +61,6 @@ export function App() {
         </AuthorizedRouter>
       </AuthProvider>
     </QueryClientProvider>
+    </ThemeProvider>
   );
 }

@@ -120,39 +120,52 @@
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.82 0.16 82);
-  --primary-foreground: oklch(0.2 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.82 0.16 82);
-  --accent-foreground: oklch(0.2 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --tab: oklch(0.269 0 0);
-  --tab-foreground: oklch(0.708 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  /* Ink & paper, inverted: warm near-black ground, panels one step up.
+     The primary pill flips to paper so it still reads as THE action. */
+  --ground: #0F0F0E;
+  --ink: #F3F2EE;
+  --brand: #F2A900;
+  --success: #7BC795;
+  --success-soft: rgba(123, 199, 149, 0.14);
+  --warning: #F2C45A;
+  --warning-soft: rgba(242, 169, 0, 0.14);
+  --danger-soft: rgba(240, 106, 84, 0.16);
+  --background: #0F0F0E;
+  --foreground: #F3F2EE;
+  --card: #181816;
+  --card-foreground: #F3F2EE;
+  --popover: #1E1E1C;
+  --popover-foreground: #F3F2EE;
+  --primary: #F3F2EE;
+  --primary-foreground: #121211;
+  --secondary: #262624;
+  --secondary-foreground: #F3F2EE;
+  --muted: #232321;
+  --muted-foreground: #9A9890;
+  --accent: #262624;
+  --accent-foreground: #F3F2EE;
+  --destructive: #F06A54;
+  --destructive-foreground: #121211;
+  --border: rgba(243, 242, 238, 0.09);
+  --input: rgba(243, 242, 238, 0.12);
+  --ring: #F2A900;
+  --surface: #1B1B19;
+  --surface-strong: #232321;
+  --chart-1: #F3F2EE;
+  --chart-2: #6E6C66;
+  --chart-3: #F2A900;
+  --chart-4: #7BC795;
+  --chart-5: #F06A54;
+  --tab: #232321;
+  --tab-foreground: #9A9890;
+  --sidebar: #0F0F0E;
+  --sidebar-foreground: #A8A69E;
+  --sidebar-primary: #F3F2EE;
+  --sidebar-primary-foreground: #121211;
+  --sidebar-accent: rgba(243, 242, 238, 0.08);
+  --sidebar-accent-foreground: #F3F2EE;
+  --sidebar-border: rgba(243, 242, 238, 0.08);
+  --sidebar-ring: #F2A900;
 }
 
 @layer base {
@@ -284,4 +297,36 @@
   body {
     @apply bg-background text-foreground;
   }
+}
+
+/* ── Motion (phase 3) ───────────────────────────────────────────── */
+@keyframes karas-page-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes karas-row-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: none; }
+}
+.karas-page-in { animation: karas-page-in 320ms cubic-bezier(.2,.8,.2,1) both; }
+tbody > tr { animation: karas-row-in 260ms cubic-bezier(.2,.8,.2,1) both; }
+tbody > tr:nth-child(2) { animation-delay: 18ms; }
+tbody > tr:nth-child(3) { animation-delay: 36ms; }
+tbody > tr:nth-child(4) { animation-delay: 54ms; }
+tbody > tr:nth-child(5) { animation-delay: 72ms; }
+tbody > tr:nth-child(6) { animation-delay: 90ms; }
+tbody > tr:nth-child(7) { animation-delay: 108ms; }
+tbody > tr:nth-child(8) { animation-delay: 126ms; }
+tbody > tr:nth-child(9) { animation-delay: 144ms; }
+tbody > tr:nth-child(n+10) { animation-delay: 160ms; }
+/* sliding active highlight in the sidebar */
+.karas-nav-pill {
+  position: absolute; left: 0; right: 0; top: 0;
+  border-radius: 0.5rem;
+  background: var(--sidebar-accent);
+  transition: transform 340ms cubic-bezier(.2,1.2,.3,1), height 200ms ease, opacity 150ms ease;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
 }

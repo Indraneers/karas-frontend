@@ -1,4 +1,4 @@
-import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useLocation } from "@tanstack/react-router";
 import { MainContent } from "@/components/main-content";
 import {
   SidebarInset,
@@ -20,9 +20,19 @@ function DashboardLayout() {
           <SidebarTrigger />
         </Header>
         <MainContent className="flex-1 overflow-auto">
-          <Outlet />
+          <PageTransition />
         </MainContent>
       </SidebarInset>
     </SidebarProvider>
+  );
+}
+
+/** Each page fades up a few px on navigation (keyed by path). */
+function PageTransition() {
+  const { pathname } = useLocation();
+  return (
+    <div key={pathname} className="karas-page-in h-full">
+      <Outlet />
+    </div>
   );
 }

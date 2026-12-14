@@ -1,0 +1,187 @@
+import { create } from "zustand";
+
+/**
+ * Tiny EN/KH localization. Strings live here by key; components call
+ * `useT()` and get `t("nav.home")`. The choice is remembered per device.
+ * Add a key to `en` first: missing `km` keys fall back to English.
+ */
+export type Lang = "en" | "km";
+
+const en = {
+  "nav.newSale": "New sale",
+  "nav.home": "Home",
+  "nav.sales": "Sales",
+  "nav.customers": "Customers",
+  "nav.vehicles": "Vehicles",
+  "nav.products": "Products",
+  "nav.services": "Services",
+  "nav.activity": "Activity",
+  "nav.settings": "Settings",
+  "nav.users": "Users",
+  "shell.signOut": "Sign out",
+  "shell.dark": "Dark mode",
+  "shell.light": "Light mode",
+  "shell.language": "Language",
+
+  "pay.addItems": "Add items",
+  "pay.pay": "Pay",
+  "pay.hold": "Hold",
+  "pay.clear": "Clear sale",
+  "pay.paidInFull": "Paid in full",
+  "pay.holdTheyOwe": "Hold · they owe",
+  "pay.paidNow": "They paid now",
+  "pay.nothing": "Nothing",
+  "pay.half": "Half",
+  "pay.stillOwes": "Still owes",
+  "pay.payBy": "Pay by",
+  "pay.holdOwes": "Hold · owes",
+  "pay.discount": "Discount",
+  "pay.back": "Back",
+  "pay.days": "days",
+  "pay.week1": "1 week",
+  "pay.week2": "2 weeks",
+  "pay.month1": "1 month",
+
+  "history.visits": "Visits",
+  "history.spent": "Spent",
+  "history.owes": "Owes",
+  "history.none": "No sales yet.",
+  "history.older": "Show older",
+  "history.paid": "Paid",
+  "history.held": "Held",
+  "history.noReading": "No reading",
+  "history.sinceLast": "since last visit",
+  "history.lower": "lower than before",
+  "history.customerSub": "Every sale, newest first",
+  "history.vehicleSub": "Sales and mileage, newest first",
+  "history.open": "History",
+
+  "sale.invoice": "Invoice",
+  "sale.vehicle": "Vehicle",
+  "sale.items": "Items",
+  "sale.status": "Status",
+  "sale.total": "Total",
+  "sale.date": "Date",
+  "sale.by": "By",
+  "sale.paid": "Paid",
+  "sale.held": "Held",
+  "sale.owes": "Owes",
+
+  "mileage.now": "Odometer now",
+  "mileage.last": "Last",
+  "mileage.lower": "Lower than last time",
+
+  "table.total": "total",
+  "table.page": "Page",
+  "table.of": "of",
+  "table.empty": "Nothing here yet.",
+};
+
+type Key = keyof typeof en;
+
+const km: Partial<Record<Key, string>> = {
+  "nav.newSale": "លក់ថ្មី",
+  "nav.home": "ទំព័រដើម",
+  "nav.sales": "ការលក់",
+  "nav.customers": "អតិថិជន",
+  "nav.vehicles": "យានយន្ត",
+  "nav.products": "ផលិតផល",
+  "nav.services": "សេវាកម្ម",
+  "nav.activity": "សកម្មភាព",
+  "nav.settings": "ការកំណត់",
+  "nav.users": "អ្នកប្រើប្រាស់",
+  "shell.signOut": "ចាកចេញ",
+  "shell.dark": "ពណ៌ងងឹត",
+  "shell.light": "ពណ៌ភ្លឺ",
+  "shell.language": "ភាសា",
+
+  "pay.addItems": "បន្ថែមទំនិញ",
+  "pay.pay": "បង់ប្រាក់",
+  "pay.hold": "ជំពាក់",
+  "pay.clear": "សម្អាតការលក់",
+  "pay.paidInFull": "បង់គ្រប់",
+  "pay.holdTheyOwe": "ជំពាក់ · នៅខ្វះ",
+  "pay.paidNow": "បង់ឥឡូវនេះ",
+  "pay.nothing": "មិនទាន់បង់",
+  "pay.half": "ពាក់កណ្ដាល",
+  "pay.stillOwes": "នៅជំពាក់",
+  "pay.payBy": "បង់មុន",
+  "pay.holdOwes": "ជំពាក់ ·",
+  "pay.discount": "បញ្ចុះតម្លៃ",
+  "pay.back": "ត្រឡប់",
+  "pay.days": "ថ្ងៃ",
+  "pay.week1": "១ សប្ដាហ៍",
+  "pay.week2": "២ សប្ដាហ៍",
+  "pay.month1": "១ ខែ",
+
+  "history.visits": "ចំនួនមក",
+  "history.spent": "ចំណាយ",
+  "history.owes": "ជំពាក់",
+  "history.none": "មិនទាន់មានការលក់",
+  "history.older": "មើលចាស់ៗ",
+  "history.paid": "បានបង់",
+  "history.held": "ជំពាក់",
+  "history.noReading": "គ្មានគីឡូម៉ែត្រ",
+  "history.sinceLast": "ចាប់ពីលើកមុន",
+  "history.lower": "តិចជាងលើកមុន",
+  "history.customerSub": "ការលក់ទាំងអស់ ថ្មីមុន",
+  "history.vehicleSub": "ការលក់ និងគីឡូម៉ែត្រ ថ្មីមុន",
+  "history.open": "ប្រវត្តិ",
+
+  "sale.invoice": "វិក្កយបត្រ",
+  "sale.vehicle": "យានយន្ត",
+  "sale.items": "ទំនិញ",
+  "sale.status": "ស្ថានភាព",
+  "sale.total": "សរុប",
+  "sale.date": "កាលបរិច្ឆេទ",
+  "sale.by": "ដោយ",
+  "sale.paid": "បានបង់",
+  "sale.held": "ជំពាក់",
+  "sale.owes": "ជំពាក់",
+
+  "mileage.now": "គីឡូម៉ែត្រឥឡូវ",
+  "mileage.last": "លើកមុន",
+  "mileage.lower": "តិចជាងលើកមុន",
+
+  "table.total": "សរុប",
+  "table.page": "ទំព័រ",
+  "table.of": "នៃ",
+  "table.empty": "មិនទាន់មានទិន្នន័យ",
+};
+
+const dict: Record<Lang, Partial<Record<Key, string>>> = { en, km };
+
+const STORAGE_KEY = "karas.lang";
+
+function initialLang(): Lang {
+  try {
+    const v = localStorage.getItem(STORAGE_KEY);
+    if (v === "en" || v === "km") return v;
+  } catch { /* private mode */ }
+  return "en";
+}
+
+interface LangState {
+  lang: Lang;
+  setLang: (l: Lang) => void;
+}
+
+export const useLang = create<LangState>((set) => ({
+  lang: initialLang(),
+  setLang: (lang) => {
+    try { localStorage.setItem(STORAGE_KEY, lang); } catch { /* ignore */ }
+    document.documentElement.lang = lang === "km" ? "km" : "en";
+    set({ lang });
+  },
+}));
+
+export function translate(lang: Lang, key: Key): string {
+  return dict[lang][key] ?? en[key];
+}
+
+export function useT() {
+  const lang = useLang((s) => s.lang);
+  return (key: Key) => translate(lang, key);
+}
+
+export type TKey = Key;

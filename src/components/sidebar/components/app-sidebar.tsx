@@ -8,7 +8,13 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { useAuth } from "react-oidc-context";
-import { LogOut } from "lucide-react";
+import { LogOut, Moon, Sun } from "lucide-react";
+import { useTheme } from "next-themes";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { useLang, useT } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
+import { useLayoutEffect, useRef, useState } from "react";
+import { useLocation } from "@tanstack/react-router";
 import { sidebarGroups, newSaleItem } from "../data/sidebar-nav-list";
 import { SidebarMenuBtnWrapper } from "./sidebar-menu-btn-wrapper";
 import { getAppMode } from "@/features/app-config/utils/app-mode";
@@ -20,6 +26,23 @@ import { getAppMode } from "@/features/app-config/utils/app-mode";
  */
 export function AppSidebar() {
   const mode = getAppMode();
+  const t = useT();
+  const { lang, setLang } = useLang();
+  const { resolvedTheme, setTheme } = useTheme();
+  const dark = resolvedTheme === "dark";
+  const { pathname } = useLocation();
+  const navRef = useRef<HTMLDivElement>(null);
+  const [pill, setPill] = useState({ top: 0, height: 0 });
+
+  // Measure the active row and slide one shared highlight to it.
+  useLayoutEffect(() => {
+    const root = navRef.current;
+    const el = root?.querySelector<HTMLElement>('[data-sidebar="menu-button"][data-active="true"]');
+    if (!root || !el) { setPill((p) => ({ ...p, height: 0 })); return; }
+    const r = root.getBoundingClientRect();
+    const e = el.getBoundingClientRect();
+    setPill({ top: e.top - r.top + root.scrollTop, height: e.height });
+  }, [pathname]);
   const auth = useAuth();
   const user = auth.user?.profile;
   const name = (user?.name ?? user?.preferred_username ?? "").toString();
@@ -41,11 +64,16 @@ export function AppSidebar() {
         </div>
       </SidebarHeader>
 
-      <SidebarContent className="gap-5 px-2 pt-1">
+      <SidebarContent ref={navRef} className="relative gap-5 px-2 pt-1">
+        <span
+          aria-hidden
+          className="karas-nav-pill mx-2"
+          style={{ transform: `translateY(${pill.top}px)`, height: pill.height, opacity: pill.height ? 1 : 0 }}
+        />
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuBtnWrapper Icon={newSaleItem.icon} url={newSaleItem.url} hint="N">
-              {newSaleItem.title}
+              {t(newSaleItem.title)}
             </SidebarMenuBtnWrapper>
           </SidebarMenuItem>
         </SidebarMenu>
@@ -57,7 +85,7 @@ export function AppSidebar() {
               {items.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuBtnWrapper Icon={item.icon} url={item.url} childRoutes={item.childRoutes}>
-                    {item.title}
+                    {t(item.title)}
                   </SidebarMenuBtnWrapper>
                 </SidebarMenuItem>
               ))}
@@ -67,22 +95,54 @@ export function AppSidebar() {
       </SidebarContent>
 
       <SidebarFooter className="px-3 pb-3">
+        {/* One plain row (design language): avatar · name · EN / ខ្មែរ.
+            Theme and sign-out live in the menu behind the name. */}
         <div className="flex items-center gap-2 group-data-[collapsible=icon]:justify-center">
-          <span className="grid size-[22px] shrink-0 place-items-center rounded-full bg-foreground text-[10px] font-semibold text-background">
-            {initials}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                className="flex min-w-0 items-center gap-2 rounded-md py-1 pr-1.5 text-left hover:text-foreground"
+              >
+                <span className="grid size-[22px] shrink-0 place-items-center rounded-full bg-foreground text-[10px] font-semibold text-background">
+                  {initials}
+                </span>
+                <span className="truncate text-sm text-sidebar-foreground group-data-[collapsible=icon]:hidden">
+                  {name}
+                </span>
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent side="top" align="start" className="w-52">
+              <DropdownMenuItem onSelect={() => setTheme(dark ? "light" : "dark")}>
+                {dark ? <Sun className="size-4" strokeWidth={1.8} /> : <Moon className="size-4" strokeWidth={1.8} />}
+                {dark ? t("shell.light") : t("shell.dark")}
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onSelect={() => void auth.signoutRedirect()}>
+                <LogOut className="size-4" strokeWidth={1.8} />
+                {t("shell.signOut")}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <span className="ml-auto flex items-center text-xs group-data-[collapsible=icon]:hidden" aria-label={t("shell.language")}>
+            <button
+              type="button"
+              onClick={() => setLang("en")}
+              aria-pressed={lang === "en"}
+              className={cn("px-0.5", lang === "en" ? "font-semibold text-foreground" : "text-sidebar-foreground/50 hover:text-foreground")}
+            >
+              EN
+            </button>
+            <span className="px-0.5 text-sidebar-foreground/30">/</span>
+            <button
+              type="button"
+              onClick={() => setLang("km")}
+              aria-pressed={lang === "km"}
+              className={cn("px-0.5", lang === "km" ? "font-semibold text-foreground" : "text-sidebar-foreground/50 hover:text-foreground")}
+            >
+              ខ្មែរ
+            </button>
           </span>
-          <span className="truncate text-sm text-sidebar-foreground group-data-[collapsible=icon]:hidden">
-            {name}
-          </span>
-          <button
-            type="button"
-            onClick={() => void auth.signoutRedirect()}
-            className="ml-auto grid size-7 place-items-center rounded-md text-sidebar-foreground/60 hover:bg-sidebar-accent hover:text-foreground group-data-[collapsible=icon]:hidden"
-            aria-label="Sign out"
-            title="Sign out"
-          >
-            <LogOut className="size-4" strokeWidth={1.8} />
-          </button>
         </div>
       </SidebarFooter>
     </Sidebar>
