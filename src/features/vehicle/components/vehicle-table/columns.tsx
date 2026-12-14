@@ -1,4 +1,5 @@
 import { AppColumnDef } from "@/lib/table";
+import { T } from "@/lib/i18n";
 import { Vehicle } from "../../types/vehicle";
 import { Checkbox } from "@/components/ui/checkbox";
 import { VehicleActions } from "../vehicle-actions";
@@ -31,44 +32,44 @@ export const columns: AppColumnDef<Vehicle>[] = [
   },
   {
     accessorKey: 'plateNumber',
-    header: 'Plate',
+    header: () => <T>Plate</T>,
     cell: ({ row }) => {
       const v = row.original;
       const plate = v.plateNumber && v.plateNumber !== '-' ? v.plateNumber : null;
       return (
         <div className="flex items-center gap-3">
           <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-secondary [&_svg]:size-5">{getVehicleIcon(v.vehicleType)}</span>
-          <span className={plate ? "font-mono text-sm font-semibold" : "text-sm text-muted-foreground"}>{plate ?? 'No plate'}</span>
+          <span className={plate ? "font-mono text-sm font-semibold" : "text-sm text-muted-foreground"}>{plate ?? <T>No plate</T>}</span>
         </div>
       );
     }
   },
   {
     accessorKey: 'makeAndModel',
-    header: 'Make and model',
+    header: () => <T>Make and model</T>,
     cell: ({ row }) => <span className="text-sm">{row.original.makeAndModel && row.original.makeAndModel !== '-' ? row.original.makeAndModel : '—'}</span>
   },
   {
     accessorKey: 'Vehicle Type',
-    header: 'Type',
+    header: () => <T>Type</T>,
     cell: ({ row }) => {
       const vehicleType = vehicleTypeList.find(t => t.value === row.original.vehicleType);
-      return <span className="text-sm text-muted-foreground">{vehicleType?.content ?? 'Other'}</span>;
+      return <span className="text-sm text-muted-foreground"><T>{vehicleType?.content ?? 'Other'}</T></span>;
     }
   },
   {
     accessorKey: 'mileage',
-    header: () => <div className="text-right">Odometer</div>,
+    header: () => <div className="text-right"><T>Odometer</T></div>,
     cell: ({ row }) => <div className="text-right text-sm tabular-nums">{row.original.mileage ? row.original.mileage.toLocaleString() + ' km' : '—'}</div>
   },
   {
     accessorKey: 'vinNo',
-    header: 'VIN',
+    header: () => <T>VIN</T>,
     cell: ({ row }) => <span className="font-mono text-xs text-muted-foreground">{row.original.vinNo && row.original.vinNo !== '-' ? row.original.vinNo : '—'}</span>
   },
   {
     accessorKey: 'customer.name',
-    header: 'Owner',
+    header: () => <T>Owner</T>,
     cell: ({ row }) => (
       <span className="text-sm">{row.original.customer?.name ?? '—'}</span>
     )

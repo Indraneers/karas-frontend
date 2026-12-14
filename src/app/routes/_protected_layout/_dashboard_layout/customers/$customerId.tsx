@@ -14,6 +14,7 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ChevronRight, Pencil, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useTr } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_protected_layout/_dashboard_layout/customers/$customerId")({
   component: () => <CustomerDetailPage />,
@@ -26,14 +27,15 @@ function CustomerDetailPage() {
   const customer = useQuery({ queryKey: ["customer", customerId], queryFn: () => getCustomerById(customerId) });
   const vehicles = useQuery({ queryKey: ["vehicles-customer", customerId], queryFn: () => getVehiclesByCustomerId(customerId) });
   const c = customer.data;
+  const tr = useTr();
   const initials = (c?.name ?? "").split(/\s+/).map((p) => p[0]).filter(Boolean).slice(0, 2).join("").toUpperCase();
 
   return (
     <Section className="pb-12">
       <SectionHeader className="justify-start gap-2">
-        <Link to="/customers" className="text-sm text-muted-foreground hover:text-foreground">Customers</Link>
+        <Link to="/customers" className="text-sm text-muted-foreground hover:text-foreground">{tr("Customers")}</Link>
         <span className="text-muted-foreground/50">/</span>
-        <TypographyH1 className="truncate">{c?.name ?? "Customer"}</TypographyH1>
+        <TypographyH1 className="truncate">{c?.name ?? tr("Customer")}</TypographyH1>
       </SectionHeader>
       <SectionContent className="space-y-10 pt-2">
         <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_360px]">
@@ -46,19 +48,19 @@ function CustomerDetailPage() {
             <div className="min-w-0 flex-1">
               {c ? <div className="truncate text-[34px] font-semibold leading-tight tracking-tight">{c.name}</div> : <Skeleton className="h-9 w-56" />}
               <div className="mt-1 text-sm text-muted-foreground">
-                {c ? shown(c.contact) ?? "No phone" : <Skeleton className="h-4 w-40" />}
+                {c ? shown(c.contact) ?? tr("No phone") : <Skeleton className="h-4 w-40" />}
               </div>
             </div>
             <Button variant="outline" className="h-10 rounded-full px-4" onClick={() => openEditSheet({ kind: "customer", id: customerId })}>
-              <Pencil className="size-4" /> Edit
+              <Pencil className="size-4" /> {tr("Edit")}
             </Button>
           </section>
           <aside className="rounded-[20px] border bg-card p-5">
             <Facts
               rows={[
-                ["Phone", shown(c?.contact) ?? "—"],
-                ["Address", shown(c?.address) ?? "—"],
-                ["Vehicles", vehicles.data ? String(vehicles.data.length) : "…"],
+                [tr("Phone"), shown(c?.contact) ?? "—"],
+                [tr("Address"), shown(c?.address) ?? "—"],
+                [tr("Vehicles"), vehicles.data ? String(vehicles.data.length) : "…"],
               ]}
             />
           </aside>
@@ -66,9 +68,9 @@ function CustomerDetailPage() {
 
         <section>
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-lg font-semibold tracking-tight">Vehicles</h2>
+            <h2 className="text-lg font-semibold tracking-tight">{tr("Vehicles")}</h2>
             <Button variant="ghost" size="sm" className="rounded-full" disabled={!c} onClick={() => c && openEditSheet({ kind: "vehicle", customer: c })}>
-              <Plus className="size-4" /> Add vehicle
+              <Plus className="size-4" /> {tr("Add vehicle")}
             </Button>
           </div>
           {vehicles.isLoading ? (
@@ -90,9 +92,9 @@ function CustomerDetailPage() {
                   >
                     <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-secondary [&_svg]:size-6">{getVehicleIcon(v.vehicleType)}</span>
                     <div className="min-w-0 flex-1">
-                      <div className={cn("truncate text-[17px] font-semibold", plate && "font-mono")}>{plate ?? model ?? "No plate"}</div>
+                      <div className={cn("truncate text-[17px] font-semibold", plate && "font-mono")}>{plate ?? model ?? tr("No plate")}</div>
                       <div className="truncate text-[13px] text-muted-foreground">
-                        {[plate ? model : null, v.mileage ? `${v.mileage.toLocaleString()} km` : null].filter(Boolean).join(" · ") || "No details"}
+                        {[plate ? model : null, v.mileage ? `${v.mileage.toLocaleString()} km` : null].filter(Boolean).join(" · ") || tr("No details")}
                       </div>
                     </div>
                     <ChevronRight className="size-4 text-muted-foreground" />
@@ -101,7 +103,7 @@ function CustomerDetailPage() {
               })}
             </div>
           ) : (
-            <p className="text-sm text-muted-foreground">No vehicles yet. Add one from a sale.</p>
+            <p className="text-sm text-muted-foreground">{tr("No vehicles yet. Add one from a sale.")}</p>
           )}
         </section>
 

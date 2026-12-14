@@ -7,6 +7,7 @@ import { VehicleForm } from '@/features/vehicle/components/vehicle-form';
 import { VehicleDto } from '@/features/vehicle/types/vehicle.dto';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
+import { T } from '@/lib/i18n';
 
 export const Route = createFileRoute('/_protected_layout/_dashboard_layout/vehicles/create')({
   component: () => <CreateVehiclePage />
@@ -27,7 +28,7 @@ function CreateVehiclePage() {
     <Section>
       <SectionHeader>
         <TypographyH1>
-          New vehicle
+          <T>New vehicle</T>
         </TypographyH1>
       </SectionHeader>
       <SectionContent>

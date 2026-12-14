@@ -9,6 +9,7 @@ import { VehicleDto } from '@/features/vehicle/types/vehicle.dto';
 import { convertVehicleDtoToVehicle } from '@/features/vehicle/utils/vehicle';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
+import { useTr } from '@/lib/i18n';
 
 export const Route = createFileRoute('/_protected_layout/_dashboard_layout/vehicles/edit/$vehicleId')({
   component: () => <EditVehiclePage />
@@ -18,6 +19,7 @@ function EditVehiclePage() {
   const { vehicleId } = Route.useParams();
 
   const queryClient = useQueryClient();
+  const tr = useTr();
 
   const { isError, isLoading, data } = useQuery({
     queryKey: ['vehicle', vehicleId],
@@ -39,14 +41,14 @@ function EditVehiclePage() {
   });
 
   if (isError) {
-    return 'error';
+    return tr('error');
   }
 
   return (
     <Section>
       <SectionHeader>
         <TypographyH1>
-          Edit vehicle
+          {tr("Edit vehicle")}
         </TypographyH1>
       </SectionHeader>
       <SectionContent>

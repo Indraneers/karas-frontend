@@ -1,4 +1,5 @@
 import { AppColumnDef } from "@/lib/table";
+import { T } from "@/lib/i18n";
 import { Badge } from "@/components/ui/badge";
 import { Currency } from "@/components/currency";
 import { calculateUnitItemTotalCost } from "../../utils/sale";
@@ -19,16 +20,16 @@ export const itemColumns: AppColumnDef<Item>[] = [
   },
   {
     accessorKey: "type",
-    header: () => <div className="font-medium text-muted-foreground">Type</div>,
+    header: () => <div className="font-medium text-muted-foreground"><T>Type</T></div>,
     cell: () => (
       <Badge variant="outline">
-        Product
+        <T>Product</T>
       </Badge>
     ),
   },
   {
     id: "name",
-    header: () => <div className="font-medium text-muted-foreground">Item</div>,
+    header: () => <div className="font-medium text-muted-foreground"><T>Item</T></div>,
     cell: ({ row }) => (
       <div className="flex items-center gap-2">
         <span className="font-medium text-foreground">{row.original.unit.product.name}</span>
@@ -38,7 +39,7 @@ export const itemColumns: AppColumnDef<Item>[] = [
   },
   {
     accessorKey: "price",
-    header: () => <div className="text-right font-medium text-muted-foreground">Price</div>,
+    header: () => <div className="text-right font-medium text-muted-foreground"><T>Price</T></div>,
     cell: ({ row }) => (
       <div className="text-right font-display tabular-nums text-foreground">
         <Currency amount={row.original.price} />
@@ -47,7 +48,7 @@ export const itemColumns: AppColumnDef<Item>[] = [
   },
   {
     accessorKey: "discount",
-    header: () => <div className="text-right font-medium text-muted-foreground">Discount</div>,
+    header: () => <div className="text-right font-medium text-muted-foreground"><T>Discount</T></div>,
     cell: ({ row }) => (
       <div
         className={cn(
@@ -62,7 +63,7 @@ export const itemColumns: AppColumnDef<Item>[] = [
   },
   {
     accessorKey: "quantity",
-    header: () => <div className="text-right font-medium text-muted-foreground">Qty</div>,
+    header: () => <div className="text-right font-medium text-muted-foreground"><T>Qty</T></div>,
     cell: ({ row }) => (
       <div className="text-right text-foreground">
         <ItemQuantity item={row.original} />
@@ -71,7 +72,7 @@ export const itemColumns: AppColumnDef<Item>[] = [
   },
   {
     accessorKey: "Total",
-    header: () => <div className="text-right font-medium text-muted-foreground">Total</div>,
+    header: () => <div className="text-right font-medium text-muted-foreground"><T>Total</T></div>,
     cell: ({ row }) => (
       <div className="text-right font-display tabular-nums font-medium text-foreground">
         <Currency

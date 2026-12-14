@@ -1,4 +1,5 @@
 import { IconInput } from "@/components/ui/icon-input";
+import { useTr } from "@/lib/i18n";
 import { Search } from "lucide-react";
 import { FormEvent } from "react";
 
@@ -9,6 +10,7 @@ interface CustomerSearchProps {
 }
 
 export function CustomerSearch({ value, className, onChange = console.log } : CustomerSearchProps) {
+  const tr = useTr();
   function handleOnInput(event: FormEvent<HTMLInputElement>) {
     const inputText = event.currentTarget.value;
     onChange(inputText);
@@ -20,7 +22,7 @@ export function CustomerSearch({ value, className, onChange = console.log } : Cu
       className={className}
       icon={Search} 
       iconProps={{ behavior: 'prepend' }}  
-      placeholder="Search name or phone" 
+      placeholder={tr("Search name or phone")} 
     />
   );
 }

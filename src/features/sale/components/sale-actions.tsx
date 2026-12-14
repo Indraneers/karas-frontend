@@ -1,4 +1,5 @@
 import { SaleResponseDto } from "../types/sale.dto";
+import { T, useTr } from "@/lib/i18n";
 import { BadgeDollarSign, SquarePen, Printer } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -26,6 +27,7 @@ export function SaleActions({ value, handleDelete }: SaleActionsProps) {
   });
 
   const navigate = useNavigate();
+  const tr = useTr();
 
   const dropdownItems: DropdownActionItem<Sale>[] = [
     {
@@ -35,7 +37,7 @@ export function SaleActions({ value, handleDelete }: SaleActionsProps) {
       },
       content: (
         <>
-          <BadgeDollarSign /> Set Paid
+          <BadgeDollarSign /> <T>Set Paid</T>
         </>
       ),
     },
@@ -46,7 +48,7 @@ export function SaleActions({ value, handleDelete }: SaleActionsProps) {
       },
       content: (
         <>
-          <Printer /> Print
+          <Printer /> <T>Print</T>
         </>
       ),
     },
@@ -57,7 +59,7 @@ export function SaleActions({ value, handleDelete }: SaleActionsProps) {
       },
       content: (
         <>
-          <SquarePen /> Edit
+          <SquarePen /> <T>Edit</T>
         </>
       ),
     },
@@ -65,7 +67,7 @@ export function SaleActions({ value, handleDelete }: SaleActionsProps) {
       key: 4,
       content: (sale) => (
         <DeleteWithConfirmation
-          object="sale"
+          object={tr("sale")}
           onConfirm={() => deleteMutation.mutate(sale.id || "")}
           isLoading={deleteMutation.isPending}
         />
@@ -74,6 +76,6 @@ export function SaleActions({ value, handleDelete }: SaleActionsProps) {
   ];
 
   return (
-    <DropdownAction label="Sales Action" items={dropdownItems} value={value} />
+    <DropdownAction label={tr("Sales Action")} items={dropdownItems} value={value} />
   );
 }

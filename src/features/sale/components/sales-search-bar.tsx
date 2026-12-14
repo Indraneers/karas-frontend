@@ -1,4 +1,5 @@
 import { Input } from "@/components/ui/input";
+import { useTr } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { Search, X } from "lucide-react";
 import { FormEvent } from "react";
@@ -14,6 +15,7 @@ interface SalesSearchBarProps {
  * the sales table — matches customer name, vehicle, or invoice id.
  */
 export function SalesSearchBar({ className, value, onChange }: SalesSearchBarProps) {
+  const tr = useTr();
   function handleInput(e: FormEvent<HTMLInputElement>) {
     onChange(e.currentTarget.value);
   }
@@ -28,14 +30,14 @@ export function SalesSearchBar({ className, value, onChange }: SalesSearchBarPro
         className="pl-9 pr-9 h-9"
         value={value ?? ""}
         onInput={handleInput}
-        placeholder="Search sales by customer, vehicle, or invoice…"
+        placeholder={tr("Search sales by customer, vehicle, or invoice…")}
       />
       {value && (
         <button
           type="button"
           onClick={() => onChange("")}
           className="absolute right-2 top-1/2 -translate-y-1/2 grid place-content-center size-6 rounded-md text-muted-foreground hover:bg-muted/60 transition-colors"
-          aria-label="Clear search"
+          aria-label={tr("Clear search")}
         >
           <X className="size-4" strokeWidth={1.8} />
         </button>

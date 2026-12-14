@@ -9,6 +9,7 @@ import { VehicleTable } from "@/features/vehicle/components/vehicle-table";
 import { VehicleSearch } from "@/features/vehicle/components/vehicle-search";
 import { createFileRoute } from "@tanstack/react-router";
 import { useSearchPagination } from "@/hooks/use-search-pagination";
+import { T } from "@/lib/i18n";
 
 interface VehicleParams {
   page?: number;
@@ -34,7 +35,7 @@ function VehiclePage() {
   return (
     <Section>
       <SectionHeader>
-        <TypographyH1>Vehicles</TypographyH1>
+        <TypographyH1><T>Vehicles</T></TypographyH1>
       </SectionHeader>
       <SectionContent>
         <div className="flex justify-between gap-8">

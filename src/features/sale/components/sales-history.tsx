@@ -15,7 +15,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { convertRawCurrencyToDisplayCurrency } from "@/features/currency/utils/currency";
-import { useT } from "@/lib/i18n";
+import { dateKm, trNow, useLang, useT, useTr } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { Gauge } from "lucide-react";
 
@@ -39,11 +39,11 @@ export function saleMileage(s: SaleResponseDto): number | null {
 function itemsSummary(s: SaleResponseDto): string {
   const parts = [
     ...s.items.map((i) => {
-      const name = i.unit?.product?.name || i.unit?.name || "Item";
+      const name = i.unit?.product?.name || i.unit?.name || trNow("Item");
       const qty = Math.round((i.quantity / (i.unit?.toBaseUnit || 1000)) * 100) / 100;
       return qty !== 1 ? `${name} ×${qty}` : name;
     }),
-    ...(s.maintenance?.services ?? []).map((m) => m.service?.name ?? "Service"),
+    ...(s.maintenance?.services ?? []).map((m) => m.service?.name ?? trNow("Service")),
   ];
   return parts.join(", ") || "—";
 }
@@ -76,6 +76,9 @@ export function SalesHistory({ customerId, vehicleId }: SalesHistoryFilter) {
   const sales = (query.data?.pages ?? []).flatMap((p) => p.content);
   const vehicleMode = !!vehicleId;
   const t = useT();
+  const tr = useTr();
+  const lang = useLang((s) => s.lang);
+  const dateOpts = lang === "km" ? { locale: dateKm } : undefined;
 
   if (query.isLoading) {
     return (
@@ -87,12 +90,12 @@ export function SalesHistory({ customerId, vehicleId }: SalesHistoryFilter) {
     );
   }
   if (query.isError) {
-    return <p className="text-sm text-destructive">Couldn't load sales.</p>;
+    return <p className="text-sm text-destructive">{tr("Couldn't load sales.")}</p>;
   }
   if (sales.length === 0) {
     return (
       <p className="rounded-xl border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">
-        No sales yet.
+        {t("history.none")}
       </p>
     );
   }
@@ -126,7 +129,7 @@ export function SalesHistory({ customerId, vehicleId }: SalesHistoryFilter) {
                 className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 px-1 py-3 rounded-lg hover:bg-muted/50 transition-colors"
               >
                 <span className="flex items-baseline gap-2 min-w-0">
-                  <span className="font-medium">{format(new Date(s.createdAt), "d MMM yyyy")}</span>
+                  <span className="font-medium">{format(new Date(s.createdAt), "d MMM yyyy", dateOpts)}</span>
                   <span className="font-mono text-[11px] text-muted-foreground">{s.id}</span>
                 </span>
                 <span className="text-right font-semibold tabular-nums">{money(total)}</span>
@@ -177,7 +180,7 @@ export function SalesHistory({ customerId, vehicleId }: SalesHistoryFilter) {
           disabled={query.isFetchingNextPage}
           onClick={() => query.fetchNextPage()}
         >
-          {query.isFetchingNextPage ? "Loading…" : t("history.older")}
+          {query.isFetchingNextPage ? tr("Loading…") : t("history.older")}
         </Button>
       )}
     </div>

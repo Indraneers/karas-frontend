@@ -33,6 +33,7 @@ import { UserDto } from "@/features/user/types/user.dto";
 import { Route } from "@/app/routes/_protected_layout/_dashboard_layout/sales";
 import { SaleFilter } from "../types/sale-filter";
 import { useNavigate } from "@tanstack/react-router";
+import { T, useTr } from "@/lib/i18n";
 
 function FieldLabel({ children }: { children: React.ReactNode }) {
   return (
@@ -98,6 +99,7 @@ export function SalesPopupFilter() {
   });
 
   const [isOpen, setIsOpen] = useState(false);
+  const tr = useTr();
   const [user, setUser] = useState<UserDto>();
   const [paymentType, setPaymentType] = useState<PaymentType>(
     searchFilter.paymentType
@@ -136,13 +138,13 @@ export function SalesPopupFilter() {
   };
 
   const paymentTypeOptions = [
-    { id: "bank", label: "Bank", icon: Building2, value: PaymentType.BANK },
-    { id: "cash", label: "Cash", icon: Banknote, value: PaymentType.CASH },
+    { id: "bank", label: tr("Bank"), icon: Building2, value: PaymentType.BANK },
+    { id: "cash", label: tr("Cash"), icon: Banknote, value: PaymentType.CASH },
   ];
 
   const statusOptions = [
-    { id: "paid", label: "Paid", icon: Check, value: StatusEnum.PAID },
-    { id: "hold", label: "Hold", icon: Clock4, value: StatusEnum.HOLD },
+    { id: "paid", label: tr("Paid"), icon: Check, value: StatusEnum.PAID },
+    { id: "hold", label: tr("Hold"), icon: Clock4, value: StatusEnum.HOLD },
   ];
 
   useEffect(() => {
@@ -158,7 +160,7 @@ export function SalesPopupFilter() {
       <PopoverTrigger asChild>
         <Button variant="outline" size="sm" className="h-8 gap-1.5">
           <Filter className="size-3.5" strokeWidth={1.8} />
-          Filter
+          <T>Filter</T>
         </Button>
       </PopoverTrigger>
       <PopoverContent
@@ -180,15 +182,15 @@ export function SalesPopupFilter() {
        >
         <div className="flex items-center justify-between px-4 py-2.5 border-b border-border/60">
           <p className="text-[13px] font-medium text-muted-foreground">
-            Filters
+            <T>Filters</T>
           </p>
         </div>
         <div className="space-y-5 px-4 pt-4 pb-3">
           <div>
-            <FieldLabel>Date range</FieldLabel>
+            <FieldLabel><T>Date range</T></FieldLabel>
             <div className="grid grid-cols-2 gap-2">
               <DatePickerInput
-                placeholder="From"
+                placeholder={tr("From")}
                 value={createdAtFrom}
                 onChange={(v) => {
                   setCreatedAtFrom(v);
@@ -204,7 +206,7 @@ export function SalesPopupFilter() {
                 }}
               />
               <DatePickerInput
-                placeholder="To"
+                placeholder={tr("To")}
                 value={createdAtTo}
                 onChange={(v) => {
                   setCreatedAtTo(v);
@@ -224,7 +226,7 @@ export function SalesPopupFilter() {
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <FieldLabel>Payment type</FieldLabel>
+              <FieldLabel><T>Payment type</T></FieldLabel>
               <Segmented
                 options={paymentTypeOptions.map((o) => ({
                   label: o.label,
@@ -242,7 +244,7 @@ export function SalesPopupFilter() {
               />
             </div>
             <div>
-              <FieldLabel>Status</FieldLabel>
+              <FieldLabel><T>Status</T></FieldLabel>
               <Segmented
                 options={statusOptions.map((o) => ({
                   label: o.label,
@@ -260,7 +262,7 @@ export function SalesPopupFilter() {
           </div>
 
           <div>
-            <FieldLabel>By staff</FieldLabel>
+            <FieldLabel><T>By staff</T></FieldLabel>
             <Select
               value={user ? user.id : ""}
               onValueChange={(v) => {
@@ -273,14 +275,14 @@ export function SalesPopupFilter() {
               }}
             >
               <SelectTrigger className="w-full h-8 px-3 text-xs">
-                <SelectValue placeholder="Select staff" />
+                <SelectValue placeholder={tr("Select staff")} />
               </SelectTrigger>
               <SelectContent>
                 <SelectGroup>
-                  <SelectLabel>Select a staff</SelectLabel>
+                  <SelectLabel><T>Select a staff</T></SelectLabel>
                   <SelectItem className="group cursor-pointer" value={"CLEAR"}>
                     <span className="inline-flex items-center text-muted-foreground">
-                      <Trash className="mr-1 size-3" /> Clear selection
+                      <Trash className="mr-1 size-3" /> <T>Clear selection</T>
                     </span>
                   </SelectItem>
                   {usersQuery.data &&
@@ -305,7 +307,7 @@ export function SalesPopupFilter() {
             onClick={handleClearFilters}
             className="text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
           >
-            Clear all
+            <T>Clear all</T>
           </button>
         </div>
        </div>

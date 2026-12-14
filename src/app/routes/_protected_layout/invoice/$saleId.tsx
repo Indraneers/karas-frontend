@@ -5,6 +5,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useReactToPrint } from "react-to-print";
 import { getConfig } from "@/features/app-config/api/app-config";
+import { useTr } from "@/lib/i18n";
 
 interface InvoiceSearch {
   print: boolean;
@@ -22,6 +23,7 @@ export const Route = createFileRoute("/_protected_layout/invoice/$saleId")({
 export function InvoicePage() {
   const { saleId } = Route.useParams();
   const { print } = Route.useSearch();
+  const tr = useTr();
 
   const [saleQuery, configQuery] = useQueries({
     queries: [
@@ -65,15 +67,15 @@ export function InvoicePage() {
   }, [isReadyToPrint, reactToPrintFn]);
 
   if (saleQuery.isError || configQuery.isError) {
-    return "error";
+    return tr("error");
   }
 
   if (saleQuery.isLoading || configQuery.isError) {
-    return "loading";
+    return tr("loading");
   }
 
   if (!saleQuery.data || !configQuery.data) {
-    return "empty";
+    return tr("empty");
   }
 
   return (

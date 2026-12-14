@@ -8,6 +8,7 @@ import { parseSaleFilterSearch } from "@/features/sale/utils/sale-filter";
 import { createFileRoute } from "@tanstack/react-router";
 import { SalesPopupFilter } from "@/features/sale/components/sale-filter";
 import { SalesSearchBar } from "@/features/sale/components/sales-search-bar";
+import { T } from "@/lib/i18n";
 
 export const Route = createFileRoute(
   "/_protected_layout/_dashboard_layout/sales/",
@@ -23,7 +24,7 @@ function SalesPage() {
   return (
     <Section className="flex flex-col h-full">
       <SectionHeader>
-        <TypographyH1>Sales</TypographyH1>
+        <TypographyH1><T>Sales</T></TypographyH1>
       </SectionHeader>
       <SectionContent>
         <div className="flex items-center gap-2">

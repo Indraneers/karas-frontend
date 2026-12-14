@@ -11,6 +11,7 @@ import { convertRawCurrencyToDisplayCurrency } from "@/features/currency/utils/c
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { dateKm, useLang, useT, useTr } from "@/lib/i18n";
 
 const money = (c: number) => (c < 0 ? "−$" : "$") + convertRawCurrencyToDisplayCurrency(Math.abs(Math.round(c)));
 const shown = (s?: string | null) => (s && s.trim() && s !== "-" ? s : null);
@@ -26,6 +27,9 @@ export function SaleRow({ sale: s, showVehicle = true }: { sale: SaleResponseDto
   const total = saleTotal(s);
   const owes = s.status === StatusEnum.HOLD ? Math.max(0, total - (s.paidAmount ?? 0)) : 0;
   const d = new Date(s.createdAt);
+  const tr = useTr();
+  const lang = useLang((st) => st.lang);
+  const walkIn = tr("Walk-in");
   return (
     <Link
       to="/sales/$saleId"
@@ -38,21 +42,21 @@ export function SaleRow({ sale: s, showVehicle = true }: { sale: SaleResponseDto
       )}
     >
       <span className="flex flex-col text-[13px] leading-tight tabular-nums text-muted-foreground">
-        {isToday(d) ? format(d, "HH:mm") : format(d, "d MMM")}
+        {isToday(d) ? format(d, "HH:mm") : format(d, "d MMM", lang === "km" ? { locale: dateKm } : undefined)}
         {!showVehicle && <span className="font-mono text-[11px] text-muted-foreground/80">{s.id}</span>}
       </span>
       {showVehicle && (
         <>
           <span className="grid size-10 place-items-center rounded-xl bg-secondary [&_svg]:size-5">{getVehicleIcon(s.vehicle?.vehicleType)}</span>
           <span className="flex min-w-0 flex-col">
-            <span className={cn("truncate text-[15px] font-semibold", plate && "font-mono")}>{plate ?? model ?? "Walk-in"}</span>
-            <span className="truncate text-[13px] text-muted-foreground">{[s.customer?.name && s.customer.name !== (plate ?? model ?? "Walk-in") ? s.customer.name : null, plate ? model : null].filter(Boolean).join(" · ") || "No plate"}</span>
+            <span className={cn("truncate text-[15px] font-semibold", plate && "font-mono")}>{plate ?? model ?? walkIn}</span>
+            <span className="truncate text-[13px] text-muted-foreground">{[s.customer?.name && s.customer.name !== (plate ?? model ?? "Walk-in") ? s.customer.name : null, plate ? model : null].filter(Boolean).join(" · ") || tr("No plate")}</span>
           </span>
         </>
       )}
       <span title={items.join("\n")} className={cn("truncate text-[13px] text-muted-foreground", showVehicle && "hidden lg:block", !showVehicle && "text-sm text-foreground")}>
         {items.length ? items[0] : "—"}
-        {items.length > 1 && <span className="text-muted-foreground"> +{items.length - 1} more</span>}
+        {items.length > 1 && <span className="text-muted-foreground"> {tr("+{n} more", { n: items.length - 1 })}</span>}
         {!showVehicle && s.mileage ? <span className="text-muted-foreground"> · {s.mileage.toLocaleString()} km</span> : null}
       </span>
       <StatusBadge status={s.status as StatusEnum} owes={owes ? money(owes) : undefined} />
@@ -65,7 +69,7 @@ export function SaleRow({ sale: s, showVehicle = true }: { sale: SaleResponseDto
 export function SaleHistory({
   filter,
   showVehicle = true,
-  title = "Sales",
+  title,
 }: {
   filter: { customerId?: string; vehicleId?: string };
   showVehicle?: boolean;
@@ -79,10 +83,12 @@ export function SaleHistory({
   });
   const rows = q.data?.pages.flatMap((p) => p.content) ?? [];
   const total = q.data?.pages[0]?.totalElements;
+  const t = useT();
+  const tr = useTr();
   return (
     <section>
       <div className="flex items-baseline gap-2 px-4 pb-3 lg:px-6">
-        <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
+        <h2 className="text-lg font-semibold tracking-tight">{title ?? t("nav.sales")}</h2>
         {total != null && <span className="text-sm tabular-nums text-muted-foreground">{total}</span>}
       </div>
       <div className="border-t">
@@ -94,7 +100,7 @@ export function SaleHistory({
               <Skeleton className="ml-auto h-4 w-16" />
             </div>
           ))}
-        {!q.isLoading && rows.length === 0 && <div className="px-6 py-12 text-center text-sm text-muted-foreground">No sales yet.</div>}
+        {!q.isLoading && rows.length === 0 && <div className="px-6 py-12 text-center text-sm text-muted-foreground">{t("history.none")}</div>}
         {rows.map((s) => (
           <SaleRow key={s.id} sale={s} showVehicle={showVehicle} />
         ))}
@@ -102,7 +108,7 @@ export function SaleHistory({
       {q.hasNextPage && (
         <div className="flex justify-center py-4">
           <Button variant="outline" className="h-9 rounded-full px-4" disabled={q.isFetchingNextPage} onClick={() => q.fetchNextPage()}>
-            {q.isFetchingNextPage ? "Loading…" : "Show more"}
+            {q.isFetchingNextPage ? tr("Loading…") : tr("Show more")}
           </Button>
         </div>
       )}

@@ -1,4 +1,5 @@
 import { IconInput } from "@/components/ui/icon-input";
+import { useTr } from "@/lib/i18n";
 import { Search } from "lucide-react";
 import { FormEvent } from "react";
 
@@ -9,6 +10,7 @@ interface VehicleSearchProps {
 }
 
 export function VehicleSearch({ value, className, onChange = console.log } : VehicleSearchProps) {
+  const tr = useTr();
   function handleOnInput(event: FormEvent<HTMLInputElement>) {
     const inputText = event.currentTarget.value;
     onChange(inputText);
@@ -20,7 +22,7 @@ export function VehicleSearch({ value, className, onChange = console.log } : Veh
       className={className}
       icon={Search} 
       iconProps={{ behavior: 'prepend' }}  
-      placeholder="Search plate, model or owner" 
+      placeholder={tr("Search plate, model or owner")} 
     />
   );
 }

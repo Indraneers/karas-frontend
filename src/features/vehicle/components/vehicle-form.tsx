@@ -32,6 +32,7 @@ import {
 import { SelectValue } from "@radix-ui/react-select";
 import { vehicleTypeList } from "../utils/vehicle";
 import { VehicleIcon } from "./vehicle-icon";
+import { T, useTr } from "@/lib/i18n";
 
 const formSchema = z.object({
   id: z.string(),
@@ -81,6 +82,7 @@ export function VehicleForm({
 }: VehicleFormProps) {
   const router = useRouter();
   const navigate = useNavigate();
+  const tr = useTr();
 
   type VehicleFormValues = z.infer<typeof formSchema>;
 
@@ -111,16 +113,16 @@ export function VehicleForm({
     return (
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-10 pb-6">
-          <FormGroup title="Details" className="mb-4">
+          <FormGroup title={tr("Details")} className="mb-4">
             <div className="gap-4 grid grid-cols-[1fr_2fr]">
               <FormField
                 control={form.control}
                 name="plateNumber"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Plate number</FormLabel>
+                    <FormLabel><T>Plate number</T></FormLabel>
                     <FormControl>
-                      <Input placeholder="Ex: 7XLF906" {...field} />
+                      <Input placeholder={tr("Ex: {v}", { v: "7XLF906" })} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -132,9 +134,9 @@ export function VehicleForm({
                 name="makeAndModel"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Make and model</FormLabel>
+                    <FormLabel><T>Make and model</T></FormLabel>
                     <FormControl>
-                      <Input placeholder="Ex: Toyota Prius 2024" {...field} />
+                      <Input placeholder={tr("Ex: {v}", { v: "Toyota Prius 2024" })} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -147,14 +149,14 @@ export function VehicleForm({
               name="customer"
               render={({ field }) => (
                 <FormItem className="mt-4">
-                  <FormLabel>Customer</FormLabel>
+                  <FormLabel><T>Customer</T></FormLabel>
                   <FormControl>
                     <div className="flex w-[300px] h-9">
                       <FormSearchPaginated
                         value={field.value}
                         onChange={field.onChange}
                         getEntity={getCustomers}
-                        placeholder="Search for customers"
+                        placeholder={tr("Search for customers")}
                         entityName="customer"
                       />
                     </div>
@@ -164,29 +166,29 @@ export function VehicleForm({
               )}
             />
           </FormGroup>
-          <FormGroup title="Vehicle" className="mb-4">
+          <FormGroup title={tr("Vehicle")} className="mb-4">
             <div className="gap-4 grid grid-cols-2">
               <FormField
                 control={form.control}
                 name="vehicleType"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Vehicle type</FormLabel>
+                    <FormLabel><T>Vehicle type</T></FormLabel>
                     <FormControl>
                       <Select
                         onValueChange={field.onChange}
                         defaultValue={field.value}
                       >
                         <SelectTrigger className="w-50">
-                          <SelectValue placeholder="Select a vehicle type" />
+                          <SelectValue placeholder={tr("Select a vehicle type")} />
                         </SelectTrigger>
                         <SelectContent align="start">
                           <SelectGroup>
-                            <SelectLabel>Select a vehicle type</SelectLabel>
+                            <SelectLabel><T>Select a vehicle type</T></SelectLabel>
                             {vehicleTypeList.map((t) => (
                               <SelectItem key={t.content} value={t.value}>
                                 <div className="flex items-center gap-2">
-                                  <VehicleIcon icon={t.icon} /> {t.content}
+                                  <VehicleIcon icon={t.icon} /> <T>{t.content}</T>
                                 </div>
                               </SelectItem>
                             ))}
@@ -203,11 +205,11 @@ export function VehicleForm({
                 name="mileage"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Odometer (km)</FormLabel>
+                    <FormLabel><T>Odometer (km)</T></FormLabel>
                     <FormControl>
                       <Input
                         type="number"
-                        placeholder="Ex: 60000 miles"
+                        placeholder={tr("Ex: 60000 miles")}
                         {...field}
                       />
                     </FormControl>
@@ -223,9 +225,9 @@ export function VehicleForm({
                 name="vinNo"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>VIN</FormLabel>
+                    <FormLabel><T>VIN</T></FormLabel>
                     <FormControl>
-                      <Input placeholder="Ex: 2HGFG21588H705472" {...field} />
+                      <Input placeholder={tr("Ex: {v}", { v: "2HGFG21588H705472" })} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -237,9 +239,9 @@ export function VehicleForm({
                 name="engineNo"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Engine no.</FormLabel>
+                    <FormLabel><T>Engine no.</T></FormLabel>
                     <FormControl>
-                      <Input placeholder="Ex: 2HGFG21588H705472" {...field} />
+                      <Input placeholder={tr("Ex: {v}", { v: "2HGFG21588H705472" })} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -252,7 +254,7 @@ export function VehicleForm({
               name="note"
               render={({ field }) => (
                 <FormItem className="mt-4">
-                  <FormLabel>Note</FormLabel>
+                  <FormLabel><T>Note</T></FormLabel>
                   <FormControl>
                     <Textarea rows={1} {...field} />
                   </FormControl>
@@ -261,7 +263,7 @@ export function VehicleForm({
               )}
             />
           </FormGroup>
-          <Button type="submit">Save</Button>
+          <Button type="submit"><T>Save</T></Button>
         </form>
       </Form>
     );
@@ -270,18 +272,18 @@ export function VehicleForm({
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-10 pb-6">
-        <FormGroup title="Details">
+        <FormGroup title={tr("Details")}>
           <div className="grid grid-cols-3">
             <FormField
               control={form.control}
               name="plateNumber"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Plate number</FormLabel>
+                  <FormLabel><T>Plate number</T></FormLabel>
                   <FormControl>
                     <Input
                       className="w-[200px]"
-                      placeholder="Ex: 7XLF906"
+                      placeholder={tr("Ex: {v}", { v: "7XLF906" })}
                       {...field}
                     />
                   </FormControl>
@@ -295,11 +297,11 @@ export function VehicleForm({
               name="makeAndModel"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Make and model</FormLabel>
+                  <FormLabel><T>Make and model</T></FormLabel>
                   <FormControl>
                     <Input
                       className="w-75"
-                      placeholder="Ex: Toyota Prius 2024"
+                      placeholder={tr("Ex: {v}", { v: "Toyota Prius 2024" })}
                       {...field}
                     />
                   </FormControl>
@@ -314,14 +316,14 @@ export function VehicleForm({
             name="customer"
             render={({ field }) => (
               <FormItem className="mt-4">
-                <FormLabel>Customer</FormLabel>
+                <FormLabel><T>Customer</T></FormLabel>
                 <FormControl>
                   <div className="flex w-[300px] h-9">
                     <FormSearchPaginated
                       value={field.value}
                       onChange={field.onChange}
                       getEntity={getCustomers}
-                      placeholder="Search for customers"
+                      placeholder={tr("Search for customers")}
                       entityName="customer"
                     />
                   </div>
@@ -331,29 +333,29 @@ export function VehicleForm({
             )}
           />
         </FormGroup>
-        <FormGroup title="Vehicle">
+        <FormGroup title={tr("Vehicle")}>
           <div className="grid grid-cols-3 mt-4">
             <FormField
               control={form.control}
               name="vehicleType"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Vehicle type</FormLabel>
+                  <FormLabel><T>Vehicle type</T></FormLabel>
                   <FormControl>
                     <Select
                       onValueChange={field.onChange}
                       defaultValue={field.value}
                     >
                       <SelectTrigger className="w-[300px]">
-                        <SelectValue placeholder="Select a vehicle type" />
+                        <SelectValue placeholder={tr("Select a vehicle type")} />
                       </SelectTrigger>
                       <SelectContent align="start">
                         <SelectGroup>
-                          <SelectLabel>Select a vehicle type</SelectLabel>
+                          <SelectLabel><T>Select a vehicle type</T></SelectLabel>
                           {vehicleTypeList.map((t) => (
                             <SelectItem key={t.content} value={t.value}>
                               <div className="flex items-center gap-2">
-                                <VehicleIcon icon={t.icon} /> {t.content}
+                                <VehicleIcon icon={t.icon} /> <T>{t.content}</T>
                               </div>
                             </SelectItem>
                           ))}
@@ -370,12 +372,12 @@ export function VehicleForm({
               name="mileage"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Odometer (km)</FormLabel>
+                  <FormLabel><T>Odometer (km)</T></FormLabel>
                   <FormControl>
                     <Input
                       type="number"
                       className="w-[200px]"
-                      placeholder="Ex: 60000 miles"
+                      placeholder={tr("Ex: 60000 miles")}
                       {...field}
                     />
                   </FormControl>
@@ -391,11 +393,11 @@ export function VehicleForm({
               name="vinNo"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>VIN</FormLabel>
+                  <FormLabel><T>VIN</T></FormLabel>
                   <FormControl>
                     <Input
                       className="w-[300px]"
-                      placeholder="Ex: 2HGFG21588H705472"
+                      placeholder={tr("Ex: {v}", { v: "2HGFG21588H705472" })}
                       {...field}
                     />
                   </FormControl>
@@ -409,11 +411,11 @@ export function VehicleForm({
               name="engineNo"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Engine no.</FormLabel>
+                  <FormLabel><T>Engine no.</T></FormLabel>
                   <FormControl>
                     <Input
                       className="w-[300px]"
-                      placeholder="Ex: 2HGFG21588H705472"
+                      placeholder={tr("Ex: {v}", { v: "2HGFG21588H705472" })}
                       {...field}
                     />
                   </FormControl>
@@ -428,7 +430,7 @@ export function VehicleForm({
             name="note"
             render={({ field }) => (
               <FormItem className="my-4">
-                <FormLabel>Note</FormLabel>
+                <FormLabel><T>Note</T></FormLabel>
                 <FormControl>
                   <Textarea {...field} />
                 </FormControl>
@@ -437,7 +439,7 @@ export function VehicleForm({
             )}
           />
         </FormGroup>
-        <Button type="submit">Save</Button>
+        <Button type="submit"><T>Save</T></Button>
       </form>
     </Form>
   );

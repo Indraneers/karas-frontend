@@ -1,4 +1,5 @@
  
+import { T } from "@/lib/i18n";
 import {
   flexRender,
   useTable
@@ -103,7 +104,7 @@ export function ItemServiceDataTable({
               services.length === 0 && 'hidden'
             ])}>
               <TableCell colSpan={6}>
-              Service Description
+              <T>Service Description</T>
               </TableCell>
             </TableRow>
             {
@@ -126,19 +127,19 @@ export function ItemServiceDataTable({
       <Table>
         <TableFooter>
           <TableRow>
-            <TableCell colSpan={6}>Subtotal ($)</TableCell>
+            <TableCell colSpan={6}><T>Subtotal ($)</T></TableCell>
             <TableCell className="text-right">
               <Currency amount={subTotal} />
             </TableCell>
           </TableRow>
           <TableRow>
-            <TableCell colSpan={6}>Discount ($)</TableCell>
+            <TableCell colSpan={6}><T>Discount ($)</T></TableCell>
             <TableCell className="text-right">
               <Currency amount={sale.discount} />
             </TableCell>
           </TableRow>
           <TableRow>
-            <TableCell colSpan={6}>Total ($)</TableCell>
+            <TableCell colSpan={6}><T>Total ($)</T></TableCell>
             <TableCell className="text-right">
               <Currency amount={subTotal - sale.discount} />
             </TableCell>

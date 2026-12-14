@@ -1,4 +1,5 @@
 import { AppColumnDef } from "@/lib/table";
+import { T } from "@/lib/i18n";
 import { Badge } from "@/components/ui/badge";
 import { Currency } from "@/components/currency";
 import { calculateServiceItemTotalCost } from "../../utils/sale";
@@ -7,7 +8,7 @@ import { MaintenanceService } from "@/features/maintenance/types/maintenance-ser
 export const serviceColumns: AppColumnDef<MaintenanceService>[] = [
   {
     accessorKey: 'id',
-    header: () => <div className="font-semibold"> Item ID</div>,
+    header: () => <div className="font-semibold"> <T>Item ID</T></div>,
     cell: ({ row }) => (
       <div className="font-semibold">
         # {row.original.id?.slice(0,4)}
@@ -16,16 +17,16 @@ export const serviceColumns: AppColumnDef<MaintenanceService>[] = [
   },
   {
     accessorKey: 'type',
-    header: 'Item Type',
+    header: () => <T>Item Type</T>,
     cell: () => (
       <Badge variant='info-blue'>
-            Service
+            <T>Service</T>
       </Badge>
     )
   },
   {
     id: 'name',
-    header: 'Item Name',
+    header: () => <T>Item Name</T>,
     cell: ({ row }) => (
       <>
         {
@@ -40,7 +41,7 @@ export const serviceColumns: AppColumnDef<MaintenanceService>[] = [
   },
   {
     accessorKey: 'price',
-    header: 'Price ($)',
+    header: () => <T>Price ($)</T>,
     cell: ({ row }) => (
       <div className="text-success">
         <Currency amount={row.original.price} />
@@ -49,7 +50,7 @@ export const serviceColumns: AppColumnDef<MaintenanceService>[] = [
   },
   {
     accessorKey: 'discount',
-    header: 'Discount ($)',
+    header: () => <T>Discount ($)</T>,
     cell: ({ row }) => (
       <div className="text-primary">
         <Currency amount={row.original.discount} />
@@ -58,11 +59,11 @@ export const serviceColumns: AppColumnDef<MaintenanceService>[] = [
   },
   {
     accessorKey: 'quantity',
-    header: 'Quantity'
+    header: () => <T>Quantity</T>
   },
   {
     accessorKey: 'Total',
-    header: 'Total ($)',
+    header: () => <T>Total ($)</T>,
     cell: ({ row }) => (
       <div className="font-medium text-success">
         <Currency amount={

@@ -10,6 +10,7 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SaleDetail } from "@/features/sale/components/sale-detail";
 import { useCallback, useEffect, useRef } from "react";
+import { useTr } from "@/lib/i18n";
 
 interface SaleDetailSearch {
   print: boolean;
@@ -29,6 +30,7 @@ export const Route = createFileRoute(
 function SaleDetailPage() {
   const { saleId } = Route.useParams();
   const { print } = Route.useSearch();
+  const tr = useTr();
   const { isError, isLoading, data, isSuccess } = useQuery({
     queryKey: ["sale-", saleId],
     queryFn: () => getSaleById(saleId),
@@ -52,10 +54,10 @@ function SaleDetailPage() {
     return (
       <Section>
         <SectionHeader>
-          <TypographyH1>Sale {saleId}</TypographyH1>
+          <TypographyH1>{tr("Sale {id}", { id: saleId })}</TypographyH1>
         </SectionHeader>
         <SectionContent>
-          <p className="py-16 text-center text-sm text-muted-foreground">This sale couldn't be loaded. It may have been deleted.</p>
+          <p className="py-16 text-center text-sm text-muted-foreground">{tr("This sale couldn't be loaded. It may have been deleted.")}</p>
         </SectionContent>
       </Section>
     );
@@ -64,7 +66,7 @@ function SaleDetailPage() {
   return (
     <Section className="pb-12">
       <SectionHeader className="justify-start gap-2">
-        <Link to="/sales" className="text-sm text-muted-foreground hover:text-foreground">Sales</Link>
+        <Link to="/sales" className="text-sm text-muted-foreground hover:text-foreground">{tr("Sales")}</Link>
         <span className="text-muted-foreground/50">/</span>
         <TypographyH1 className="font-mono">{saleId}</TypographyH1>
       </SectionHeader>

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { T, useTr } from "@/lib/i18n";
 import { CustomerDto } from "../types/customer.dto";
 import { useNavigate } from "@tanstack/react-router";
 import { useRouter } from "@tanstack/react-router";
@@ -47,6 +48,7 @@ export function CustomerForm({
 }: CustomerFormProps) {
   const navigate = useNavigate();
   const router = useRouter();
+  const tr = useTr();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -69,17 +71,17 @@ export function CustomerForm({
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-10 pb-6">
-        <FormGroup title="Details">
+        <FormGroup title={tr("Details")}>
           <FormField
             control={form.control}
             name="name"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Customer name</FormLabel>
+                <FormLabel><T>Customer name</T></FormLabel>
                 <FormControl>
                   <Input
                     className="w-[200px]"
-                    placeholder="Ex: John Smith"
+                    placeholder={tr("Ex: John Smith")}
                     {...field}
                   />
                 </FormControl>
@@ -93,11 +95,11 @@ export function CustomerForm({
             name="contact"
             render={({ field }) => (
               <FormItem className="mt-4">
-                <FormLabel>Phone number</FormLabel>
+                <FormLabel><T>Phone number</T></FormLabel>
                 <FormControl>
                   <Input
                     className="w-[200px]"
-                    placeholder="Ex: 012 345 567"
+                    placeholder={tr("Ex: {v}", { v: "012 345 567" })}
                     {...field}
                   />
                 </FormControl>
@@ -111,11 +113,11 @@ export function CustomerForm({
             name="address"
             render={({ field }) => (
               <FormItem className="mt-4">
-                <FormLabel>Address</FormLabel>
+                <FormLabel><T>Address</T></FormLabel>
                 <FormControl>
                   <Input
                     className={isSheet ? "w-75" : "w-125"}
-                    placeholder="Ex: St 598, Phnom Penh"
+                    placeholder={tr("Ex: St 598, Phnom Penh")}
                     {...field}
                   />
                 </FormControl>
@@ -129,7 +131,7 @@ export function CustomerForm({
             name="note"
             render={({ field }) => (
               <FormItem className="mt-4">
-                <FormLabel>Note</FormLabel>
+                <FormLabel><T>Note</T></FormLabel>
                 <FormControl>
                   <Textarea {...field} />
                 </FormControl>
@@ -138,7 +140,7 @@ export function CustomerForm({
             )}
           />
         </FormGroup>
-        <Button type="submit">Save</Button>
+        <Button type="submit"><T>Save</T></Button>
       </form>
     </Form>
   );

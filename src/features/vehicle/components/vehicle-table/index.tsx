@@ -1,4 +1,5 @@
 import { openEditSheet } from "@/features/edit-sheet/store";
+import { T, useTr } from "@/lib/i18n";
 import { DataTablePagination } from "@/components/data-table-pagination";
 import { columns } from "./columns";
 import { convertVehicleDtoToVehicle } from "../../utils/vehicle";
@@ -28,6 +29,7 @@ export function VehicleTable({
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const tr = useTr();
   const mutation = useMutation({
     mutationFn: async (id: string) => deleteVehicle(id),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["vehicles"] }),
@@ -39,7 +41,7 @@ export function VehicleTable({
       onClick: (r) => r.id && navigate({ to: "/vehicles/$vehicleId", params: { vehicleId: r.id } }),
       content: (
         <>
-          <ArrowUpRight /> Open
+          <ArrowUpRight /> <T>Open</T>
         </>
       ),
     },
@@ -50,7 +52,7 @@ export function VehicleTable({
       },
       content: (
         <>
-          <SquarePen /> Edit
+          <SquarePen /> <T>Edit</T>
         </>
       ),
     },
@@ -58,7 +60,7 @@ export function VehicleTable({
       key: 2,
       content: (vehicle) => (
         <DeleteWithConfirmation
-          object="vehicle"
+          object={tr("vehicle")}
           onConfirm={() => mutation.mutate(vehicle.id || "")}
           isLoading={mutation.isPending}
         />
@@ -74,7 +76,7 @@ export function VehicleTable({
         data={data.map((v) => convertVehicleDtoToVehicle(v))}
         onRowClick={(v) => navigate({ to: "/vehicles/$vehicleId", params: { vehicleId: v.id! } })}
         columns={columns}
-        contextLabel="Vehicle Actions"
+        contextLabel={tr("Vehicle Actions")}
         contextOptions={contextOptions}
       />
     </div>

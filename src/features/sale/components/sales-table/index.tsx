@@ -1,4 +1,5 @@
 import { DataTablePagination } from "@/components/data-table-pagination";
+import { T, trNow, useTr } from "@/lib/i18n";
 import { columns } from "./columns";
 import { deleteSale, getSales, paySale } from "../../api/sale";
 import { convertSaleResponseDtoToSale } from "../../utils/sale";
@@ -30,6 +31,7 @@ export function SalesTable({
     getEntity: getSales,
   });
   const navigate = useNavigate();
+  const tr = useTr();
 
   const sales = data
     ? data.content.map((s) => convertSaleResponseDtoToSale(s))
@@ -52,7 +54,7 @@ export function SalesTable({
       onClick: (sale) => navigate({ to: "/sales/" + sale.id }),
       content: (
         <>
-          <ArrowUpRight /> Open
+          <ArrowUpRight /> <T>Open</T>
         </>
       ),
     },
@@ -62,10 +64,10 @@ export function SalesTable({
       onClick: (sale) => {
         payMutation.mutate(sale.id || "");
       },
-      confirm: { title: "Mark as paid in full?", description: "Use this when they've settled what they owe.", action: "Mark paid" },
+      confirm: { title: tr("Mark as paid in full?"), description: tr("Use this when they've settled what they owe."), action: tr("Mark paid") },
       content: (
         <>
-          <BadgeDollarSign /> Mark paid in full
+          <BadgeDollarSign /> <T>Mark paid in full</T>
         </>
       ),
     },
@@ -76,7 +78,7 @@ export function SalesTable({
       },
       content: (
         <>
-          <Printer /> Print
+          <Printer /> <T>Print</T>
         </>
       ),
     },
@@ -84,11 +86,11 @@ export function SalesTable({
       key: 5,
       onClick: (sale) => {
         void navigator.clipboard?.writeText(String(sale.id));
-        toast.success("Copied " + sale.id);
+        toast.success(trNow("Copied {id}", { id: String(sale.id) }));
       },
       content: (
         <>
-          <Copy /> Copy invoice number
+          <Copy /> <T>Copy invoice number</T>
         </>
       ),
     },
@@ -99,7 +101,7 @@ export function SalesTable({
       },
       content: (
         <>
-          <SquarePen /> Edit
+          <SquarePen /> <T>Edit</T>
         </>
       ),
     },
@@ -107,7 +109,7 @@ export function SalesTable({
       key: 4,
       content: (sale) => (
         <DeleteWithConfirmation
-          object="sale"
+          object={tr("sale")}
           onConfirm={() => deleteMutation.mutate(sale.id || "")}
           isLoading={deleteMutation.isPending}
         />

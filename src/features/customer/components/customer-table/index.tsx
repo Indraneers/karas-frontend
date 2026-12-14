@@ -1,4 +1,5 @@
 import { openEditSheet } from "@/features/edit-sheet/store";
+import { T, useTr } from "@/lib/i18n";
 import { DataTablePagination } from "@/components/data-table-pagination";
 import { columns } from "./columns";
 import { convertCustomerDtoToCustomer } from "../../utils/customer";
@@ -24,6 +25,7 @@ export function CustomerTable({
   paginationDetail: PaginationDetail;
 }) {
   const navigate = useNavigate();
+  const tr = useTr();
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
 
   const queryClient = useQueryClient();
@@ -38,7 +40,7 @@ export function CustomerTable({
       onClick: (r) => r.id && navigate({ to: "/customers/$customerId", params: { customerId: r.id } }),
       content: (
         <>
-          <ArrowUpRight /> Open
+          <ArrowUpRight /> <T>Open</T>
         </>
       ),
     },
@@ -49,7 +51,7 @@ export function CustomerTable({
       },
       content: (
         <>
-          <SquarePen /> Edit
+          <SquarePen /> <T>Edit</T>
         </>
       ),
     },
@@ -57,7 +59,7 @@ export function CustomerTable({
       key: 2,
       content: (vehicle) => (
         <DeleteWithConfirmation
-          object="customer"
+          object={tr("customer")}
           onConfirm={() => mutation.mutate(vehicle.id || "")}
           isLoading={mutation.isPending}
         />
@@ -76,7 +78,7 @@ export function CustomerTable({
         paginationDetail={paginationDetail}
         rowSelection={rowSelection}
         onRowSelectionChange={setRowSelection}
-        contextLabel="Customer Actions"
+        contextLabel={tr("Customer Actions")}
         contextOptions={contextOptions}
       />
     </div>

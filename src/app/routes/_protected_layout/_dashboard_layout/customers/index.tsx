@@ -9,6 +9,7 @@ import { CustomerTable } from "@/features/customer/components/customer-table";
 import { NewCustomerButton } from "@/features/customer/components/new-customer-btn";
 import { useSearchPagination } from "@/hooks/use-search-pagination";
 import { createFileRoute } from "@tanstack/react-router";
+import { T } from "@/lib/i18n";
 
 interface CustomerParams {
   page?: number;
@@ -33,7 +34,7 @@ export function CustomerPage() {
   return (
     <Section>
       <SectionHeader>
-        <TypographyH1>Customers</TypographyH1>
+        <TypographyH1><T>Customers</T></TypographyH1>
       </SectionHeader>
       <SectionContent>
         <div className="flex justify-between">

@@ -7,6 +7,7 @@ import { CustomerForm } from '@/features/customer/components/customer-form';
 import { CustomerDto } from '@/features/customer/types/customer.dto';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
+import { T } from '@/lib/i18n';
 
 export const Route = createFileRoute('/_protected_layout/_dashboard_layout/customers/create')({
   component: () => <CreateCustomerPage />
@@ -27,7 +28,7 @@ function CreateCustomerPage() {
     <Section>
       <SectionHeader>
         <TypographyH1>
-          New customer
+          <T>New customer</T>
         </TypographyH1>
       </SectionHeader>
       <SectionContent>

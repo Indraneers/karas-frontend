@@ -1,4 +1,5 @@
 import { AppColumnDef } from "@/lib/table";
+import { dateKm, T, useLang, useTr } from "@/lib/i18n";
 import { Sale } from "../../types/sale";
 import { format } from 'date-fns';
 import { Checkbox } from "@/components/ui/checkbox";
@@ -36,14 +37,14 @@ export const columns: AppColumnDef<Sale>[] = [
   },
   {
     accessorKey: 'id',
-    header: 'Invoice',
+    header: () => <T>Invoice</T>,
     cell: ({ row }) => (
       <span className="font-mono text-xs text-muted-foreground">{String(row.original.id)}</span>
     )
   },
   {
     accessorKey: 'vehicle',
-    header: 'Vehicle',
+    header: () => <T>Vehicle</T>,
     cell: ({ row }) => {
       const { vehicle, customer } = row.original;
       const plate = vehicle?.plateNumber && vehicle.plateNumber !== '-' ? vehicle.plateNumber : null;
@@ -55,10 +56,10 @@ export const columns: AppColumnDef<Sale>[] = [
           </span>
           <div className="flex min-w-0 flex-col leading-tight">
             <span className={plate ? "font-mono text-sm font-semibold text-foreground" : "text-sm font-semibold text-foreground"}>
-              {plate ?? model ?? 'Walk-in'}
+              {plate ?? model ?? <T>Walk-in</T>}
             </span>
             <span className="text-[13px] text-muted-foreground truncate max-w-[280px]">
-              {[customer?.name && customer.name !== (plate ?? model ?? 'Walk-in') ? customer.name : null, plate ? model : null].filter(Boolean).join(' · ') || 'No plate'}
+              {[customer?.name && customer.name !== (plate ?? model ?? 'Walk-in') ? customer.name : null, plate ? model : null].filter(Boolean).join(' · ') || <T>No plate</T>}
             </span>
           </div>
         </div>
@@ -67,7 +68,7 @@ export const columns: AppColumnDef<Sale>[] = [
   },
   {
     id: 'items',
-    header: 'Items',
+    header: () => <T>Items</T>,
     cell: ({ row }) => {
       const names = row.original.items.map((i) => i.unit?.product?.name || i.unit?.name).filter(Boolean);
       const services = row.original.maintenance?.services.map((s) => s.service.name) ?? [];
@@ -78,7 +79,7 @@ export const columns: AppColumnDef<Sale>[] = [
   },
   {
     accessorKey: 'status',
-    header: 'Status',
+    header: () => <T>Status</T>,
     cell: ({ row }) => {
       const s = row.original;
       const total = getTotal({
@@ -94,7 +95,7 @@ export const columns: AppColumnDef<Sale>[] = [
   },
   {
     id: 'total',
-    header: () => <div className="text-right">Total</div>,
+    header: () => <div className="text-right"><T>Total</T></div>,
     cell: ({ row }) => {
       const { items } = row.original;
       const total = getTotal({
@@ -111,16 +112,14 @@ export const columns: AppColumnDef<Sale>[] = [
   },
   {
     accessorKey: 'createdAt',
-    header: 'Date',
+    header: () => <T>Date</T>,
     cell: ({ row }) => (
-      <span className="text-sm text-muted-foreground tabular-nums">
-        {format(row.getValue('createdAt'), 'd MMM yyyy, h:mm a')}
-      </span>
+      <DateCell value={row.getValue('createdAt')} />
     )
   },
   {
     accessorKey: 'user.username',
-    header: 'By',
+    header: () => <T>By</T>,
     cell: ({ row }) => (
       <CustomLink to={'/users/' + row.original.user.id}>
         {row.original.user.username}
@@ -143,14 +142,24 @@ export const columns: AppColumnDef<Sale>[] = [
 /** First item, then "+2 more" with the full list on hover. */
 export function ItemsCell({ names }: { names: string[] }) {
   const [first, ...rest] = names;
+  const tr = useTr();
   return (
     <div className="flex max-w-[340px] min-w-0 flex-col" title={names.join("\n")}>
       <span className="truncate text-sm">{first}</span>
       {rest.length > 0 && (
         <span className="truncate text-[13px] text-muted-foreground">
-          +{rest.length} more · {rest.slice(0, 2).join(", ")}{rest.length > 2 ? "…" : ""}
+          {tr("+{n} more", { n: rest.length })} · {rest.slice(0, 2).join(", ")}{rest.length > 2 ? "…" : ""}
         </span>
       )}
     </div>
+  );
+}
+
+function DateCell({ value }: { value: Date }) {
+  const lang = useLang((s) => s.lang);
+  return (
+    <span className="text-sm text-muted-foreground tabular-nums">
+      {format(value, 'd MMM yyyy, h:mm a', lang === 'km' ? { locale: dateKm } : undefined)}
+    </span>
   );
 }

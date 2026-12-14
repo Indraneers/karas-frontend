@@ -1,4 +1,5 @@
 import { AppColumnDef } from "@/lib/table";
+import { T } from "@/lib/i18n";
 import { Customer } from "../../types/customer";
 import { Checkbox } from "@/components/ui/checkbox";
 import { CustomerActions } from "../customer-actions";
@@ -29,7 +30,7 @@ export const columns: AppColumnDef<Customer>[] = [
   },
   {
     accessorKey: 'name',
-    header: 'Name',
+    header: () => <T>Name</T>,
     cell: ({ row }) => {
       const name = row.original.name ?? '';
       const initials = name.split(/\s+/).map((p) => p[0]).filter(Boolean).slice(0, 2).join('').toUpperCase();
@@ -43,12 +44,12 @@ export const columns: AppColumnDef<Customer>[] = [
   },
   {
     accessorKey: 'contact',
-    header: 'Phone',
+    header: () => <T>Phone</T>,
     cell: ({ row }) => <span className="text-sm tabular-nums">{row.original.contact || '—'}</span>
   },
   {
     accessorKey: 'address',
-    header: 'Address',
+    header: () => <T>Address</T>,
     cell: ({ row }) => <span className="block max-w-[420px] truncate text-sm text-muted-foreground">{row.original.address || '—'}</span>
   },
   {

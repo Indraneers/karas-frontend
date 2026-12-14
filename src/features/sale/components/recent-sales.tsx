@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { dateKm, useLang, useT } from "@/lib/i18n";
 import { Link } from "@tanstack/react-router";
 import { format } from "date-fns";
 import { getSales } from "../api/sale";
@@ -21,6 +22,8 @@ export function RecentSales({
   limit?: number;
 }) {
   const id = customerId ?? vehicleId;
+  const t = useT();
+  const lang = useLang((s) => s.lang);
 
   const { data, isLoading } = useQuery({
     queryKey: ["recent-sales", { customerId, vehicleId }],
@@ -43,7 +46,7 @@ export function RecentSales({
   if (sales.length === 0) {
     return (
       <div className="rounded-md border border-dashed border-border/60 bg-muted/30 px-3 py-3 text-xs text-muted-foreground">
-        No sales yet.
+        {t("history.none")}
       </div>
     );
   }
@@ -65,7 +68,7 @@ export function RecentSales({
               <span className="flex flex-col min-w-0">
                 <span className="font-medium text-foreground truncate">{s.id}</span>
                 <span className="text-muted-foreground">
-                  {format(new Date(s.createdAt), "do MMM yyyy")}
+                  {format(new Date(s.createdAt), "do MMM yyyy", lang === "km" ? { locale: dateKm } : undefined)}
                 </span>
               </span>
               <span className="flex items-center gap-2 shrink-0">

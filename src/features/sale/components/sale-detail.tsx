@@ -15,6 +15,7 @@ import { convertRawCurrencyToDisplayCurrency } from "@/features/currency/utils/c
 import { Button } from "@/components/ui/button";
 import { openInNewTab } from "@/lib/link";
 import { cn } from "@/lib/utils";
+import { dateKm, T, trNow, useLang, useTr } from "@/lib/i18n";
 
 export const money = (c: number) => (c < 0 ? "−$" : "$") + convertRawCurrencyToDisplayCurrency(Math.abs(Math.round(c)));
 const shown = (s?: string | null) => (s && s.trim() && s !== "-" ? s : null);
@@ -28,6 +29,10 @@ export function SaleDetail({ sale }: { sale: Sale }) {
   const paid = held ? Math.min(sale.paidAmount ?? 0, total) : total;
   const owes = Math.max(0, total - paid);
   const odo = sale.mileage ?? (sale.maintenance?.mileage || null);
+  const tr = useTr();
+  const lang = useLang((s) => s.lang);
+  const dateOpts = lang === "km" ? { locale: dateKm } : undefined;
+  const lines = sale.items.length + services.length;
 
   return (
     <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_360px]">
@@ -36,18 +41,18 @@ export function SaleDetail({ sale }: { sale: Sale }) {
         <section className="flex flex-wrap items-end justify-between gap-6">
           <div>
             <div className="flex items-center gap-2 text-[13px] font-medium text-muted-foreground">
-              Total
+              {tr("Total")}
               <StatusBadge status={sale.status} owes={held && owes ? money(owes) : undefined} />
             </div>
             <div className="mt-1 text-[56px] font-semibold leading-none tracking-[-0.035em] tabular-nums">{money(total)}</div>
             <div className="mt-2 text-sm text-muted-foreground">
               {held ? (
                 <>
-                  {money(paid)} paid · <span className="font-medium text-warning">{money(owes)} still owed</span>
-                  {sale.dueAt && <> · due {format(new Date(sale.dueAt), "d MMM")}</>}
+                  {tr("{amount} paid", { amount: money(paid) })} · <span className="font-medium text-warning">{tr("{amount} still owed", { amount: money(owes) })}</span>
+                  {sale.dueAt && <> · {tr("due {date}", { date: format(new Date(sale.dueAt), "d MMM", dateOpts) })}</>}
                 </>
               ) : (
-                <>Paid in full{sale.paymentType ? ` · ${sale.paymentType === "BANK" ? "Bank" : "Cash"}` : ""}</>
+                <>{tr("Paid in full")}{sale.paymentType ? ` · ${sale.paymentType === "BANK" ? tr("Bank") : tr("Cash")}` : ""}</>
               )}
             </div>
           </div>
@@ -57,7 +62,7 @@ export function SaleDetail({ sale }: { sale: Sale }) {
         {/* what was sold */}
         <section>
           <h2 className="mb-1 text-lg font-semibold tracking-tight">
-            {sale.items.length + services.length} {sale.items.length + services.length === 1 ? "line" : "lines"}
+            {lines === 1 ? tr("1 line") : tr("{n} lines", { n: lines })}
           </h2>
           <ul className="border-t">
             {sale.items.map((i) => (
@@ -71,7 +76,7 @@ export function SaleDetail({ sale }: { sale: Sale }) {
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-[15px] font-semibold">{s.service.name}</div>
                   <div className="text-[13px] text-muted-foreground">
-                    Labour · {money(s.price)}
+                    {tr("Labour")} · {money(s.price)}
                     {s.discount > 0 && <span className="text-success"> −{money(s.discount)}</span>}
                   </div>
                 </div>
@@ -79,25 +84,25 @@ export function SaleDetail({ sale }: { sale: Sale }) {
               </li>
             ))}
             {sale.items.length + services.length === 0 && (
-              <li className="border-b py-8 text-center text-sm text-muted-foreground">Nothing on this sale.</li>
+              <li className="border-b py-8 text-center text-sm text-muted-foreground">{tr("Nothing on this sale.")}</li>
             )}
           </ul>
           <dl className="ml-auto mt-4 grid max-w-sm grid-cols-[1fr_auto] gap-x-6 gap-y-2 text-sm">
-            <dt className="text-muted-foreground">Subtotal</dt>
+            <dt className="text-muted-foreground">{tr("Subtotal")}</dt>
             <dd className="text-right tabular-nums">{money(subtotal)}</dd>
             {services.length > 0 && (
               <>
-                <dt className="text-muted-foreground">of which labour</dt>
+                <dt className="text-muted-foreground">{tr("of which labour")}</dt>
                 <dd className="text-right tabular-nums text-muted-foreground">{money(getServicesTotal(services))}</dd>
               </>
             )}
             {sale.discount > 0 && (
               <>
-                <dt className="text-muted-foreground">Discount</dt>
+                <dt className="text-muted-foreground">{tr("Discount")}</dt>
                 <dd className="text-right tabular-nums text-success">−{money(sale.discount)}</dd>
               </>
             )}
-            <dt className="border-t pt-2 text-[15px] font-semibold">Total</dt>
+            <dt className="border-t pt-2 text-[15px] font-semibold">{tr("Total")}</dt>
             <dd className="border-t pt-2 text-right text-[15px] font-semibold tabular-nums">{money(total)}</dd>
           </dl>
         </section>
@@ -110,10 +115,10 @@ export function SaleDetail({ sale }: { sale: Sale }) {
         <div className="rounded-[20px] border bg-card p-5">
           <Facts
             rows={[
-              ["Date", sale.createdAt ? format(new Date(sale.createdAt), "EEE d MMM yyyy, h:mm a") : "—"],
-              ["Rung up by", sale.user?.username ?? "—"],
-              ["Payment", sale.paymentType === "BANK" ? "Bank" : sale.paymentType === "CASH" ? "Cash" : "—"],
-              ...(held && sale.dueAt ? ([["Pay by", format(new Date(sale.dueAt), "EEE d MMM yyyy")]] as [string, string][]) : []),
+              [tr("Date"), sale.createdAt ? format(new Date(sale.createdAt), "EEE d MMM yyyy, h:mm a", dateOpts) : "—"],
+              [tr("Rung up by"), sale.user?.username ?? "—"],
+              [tr("Payment"), sale.paymentType === "BANK" ? tr("Bank") : sale.paymentType === "CASH" ? tr("Cash") : "—"],
+              ...(held && sale.dueAt ? ([[tr("Pay by"), format(new Date(sale.dueAt), "EEE d MMM yyyy", dateOpts)]] as [string, string][]) : []),
             ]}
           />
           {shown(sale.maintenance?.note) && (
@@ -159,23 +164,24 @@ function ItemRow({ item }: { item: Item }) {
 function Actions({ sale, owes }: { sale: Sale; owes: number }) {
   const qc = useQueryClient();
   const [confirm, setConfirm] = useState(false);
+  const tr = useTr();
   const pay = useMutation({
     mutationFn: () => paySale(sale.id!),
     onSuccess: () => {
-      toast.success("Marked paid in full");
+      toast.success(trNow("Marked paid in full"));
       qc.invalidateQueries({ queryKey: ["sales"] });
       qc.invalidateQueries({ queryKey: ["sale-", sale.id] });
     },
-    onError: () => toast.error("Couldn't mark it paid. Try again."),
+    onError: () => toast.error(trNow("Couldn't mark it paid. Try again.")),
   });
   return (
     <div className="flex flex-wrap items-center gap-2">
       <Button variant="outline" className="h-10 rounded-full px-4" onClick={() => openInNewTab("/invoice/" + sale.id + "?print=true")}>
-        <Printer className="size-4" /> Print
+        <Printer className="size-4" /> <T>Print</T>
       </Button>
       <Button variant="outline" className="h-10 rounded-full px-4" asChild>
         <Link to="/sales/edit/$saleId" params={{ saleId: sale.id! }}>
-          <Pencil className="size-4" /> Edit
+          <Pencil className="size-4" /> <T>Edit</T>
         </Link>
       </Button>
       {sale.status === StatusEnum.HOLD && (
@@ -185,7 +191,7 @@ function Actions({ sale, owes }: { sale: Sale; owes: number }) {
           onBlur={() => setConfirm(false)}
           onClick={() => (confirm ? pay.mutate() : setConfirm(true))}
         >
-          {confirm ? `Got ${money(owes)}?` : "Mark paid"}
+          {confirm ? tr("Got {amount}?", { amount: money(owes) }) : tr("Mark paid")}
         </Button>
       )}
     </div>
@@ -196,13 +202,14 @@ function VehicleCard({ sale, odo }: { sale: Sale; odo: number | null }) {
   const v = sale.vehicle;
   const plate = shown(v?.plateNumber);
   const model = shown(v?.makeAndModel);
+  const tr = useTr();
   const body = (
     <>
       <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-secondary [&_svg]:size-6">{getVehicleIcon(v?.vehicleType)}</span>
       <div className="min-w-0 flex-1">
-        <div className={cn("truncate text-[17px] font-semibold", plate && "font-mono")}>{plate ?? model ?? "Walk-in"}</div>
+        <div className={cn("truncate text-[17px] font-semibold", plate && "font-mono")}>{plate ?? model ?? tr("Walk-in")}</div>
         <div className="truncate text-[13px] text-muted-foreground">
-          {[plate ? model : null, odo ? `${odo.toLocaleString()} km` : null].filter(Boolean).join(" · ") || "No details"}
+          {[plate ? model : null, odo ? `${odo.toLocaleString()} km` : null].filter(Boolean).join(" · ") || tr("No details")}
         </div>
       </div>
       {v?.id && <ChevronRight className="size-4 text-muted-foreground" />}
@@ -219,6 +226,7 @@ function VehicleCard({ sale, odo }: { sale: Sale; odo: number | null }) {
 
 function CustomerCard({ sale }: { sale: Sale }) {
   const c = sale.customer;
+  const tr = useTr();
   if (!c?.id) return null;
   const initials = c.name.split(/\s+/).map((p) => p[0]).filter(Boolean).slice(0, 2).join("").toUpperCase();
   return (
@@ -232,7 +240,7 @@ function CustomerCard({ sale }: { sale: Sale }) {
               <Phone className="size-3" /> {c.contact}
             </>
           ) : (
-            "No phone"
+            tr("No phone")
           )}
         </div>
       </div>

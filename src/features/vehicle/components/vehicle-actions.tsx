@@ -1,4 +1,5 @@
 import { openEditSheet } from "@/features/edit-sheet/store";
+import { T, useTr } from "@/lib/i18n";
 import { VehicleDto } from "../types/vehicle.dto";
 import { DropdownAction } from "@/components/dropdown-action";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
@@ -15,6 +16,7 @@ interface VehicleActionsProps {
 
 export function VehicleActions({ value, handleDelete }: VehicleActionsProps) {
   const queryClient = useQueryClient();
+  const tr = useTr();
   const mutation = useMutation({
     mutationFn: async (id: string) => handleDelete(id),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["vehicles"] }),
@@ -28,7 +30,7 @@ export function VehicleActions({ value, handleDelete }: VehicleActionsProps) {
       },
       content: (
         <>
-          <SquarePen /> Edit
+          <SquarePen /> <T>Edit</T>
         </>
       ),
     },
@@ -36,7 +38,7 @@ export function VehicleActions({ value, handleDelete }: VehicleActionsProps) {
       key: 2,
       content: (vehicle) => (
         <DeleteWithConfirmation
-          object="vehicle"
+          object={tr("vehicle")}
           onConfirm={() => mutation.mutate(vehicle.id || "")}
           isLoading={mutation.isPending}
         />
@@ -46,7 +48,7 @@ export function VehicleActions({ value, handleDelete }: VehicleActionsProps) {
 
   return (
     <DropdownAction
-      label="Vehicle Actions"
+      label={tr("Vehicle Actions")}
       items={dropdownActionItems}
       value={value}
     />
