@@ -10,6 +10,9 @@ import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ContextOption } from "@/types/context-options";
 import { onClickUrl } from "@/lib/link";
+import { ArrowUpRight, Copy } from "lucide-react";
+import { toast } from "sonner";
+import { StatusEnum } from "../../types/sale";
 import { BadgeDollarSign, Printer, SquarePen } from "lucide-react";
 import { useSearchPagination } from "@/hooks/use-search-pagination";
 import { DeleteWithConfirmation } from "@/components/delete-with-confirmation";
@@ -45,13 +48,24 @@ export function SalesTable({
 
   const contextOptions: ContextOption<Sale>[] = [
     {
+      key: 0,
+      onClick: (sale) => navigate({ to: "/sales/" + sale.id }),
+      content: (
+        <>
+          <ArrowUpRight /> Open
+        </>
+      ),
+    },
+    {
       key: 1,
+      hidden: (sale) => sale.status !== StatusEnum.HOLD,
       onClick: (sale) => {
         payMutation.mutate(sale.id || "");
       },
+      confirm: { title: "Mark as paid in full?", description: "Use this when they've settled what they owe.", action: "Mark paid" },
       content: (
         <>
-          <BadgeDollarSign /> Set Paid
+          <BadgeDollarSign /> Mark paid in full
         </>
       ),
     },
@@ -63,6 +77,18 @@ export function SalesTable({
       content: (
         <>
           <Printer /> Print
+        </>
+      ),
+    },
+    {
+      key: 5,
+      onClick: (sale) => {
+        void navigator.clipboard?.writeText(String(sale.id));
+        toast.success("Copied " + sale.id);
+      },
+      content: (
+        <>
+          <Copy /> Copy invoice number
         </>
       ),
     },
@@ -101,7 +127,6 @@ export function SalesTable({
           data={sales}
           paginationDetail={paginationDetail}
           contextOptions={contextOptions}
-          contextLabel="Sales Actions"
         />
       )}
     </div>

@@ -20,17 +20,13 @@ import {
 import { Button } from "./ui/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Skeleton } from "./ui/skeleton";
 import { PaginationDetail } from "@/types/pagination";
 import { ContextOption } from "@/types/context-options";
+import { ConfirmDialog, PendingConfirm, RowContextMenu } from "@/components/row-context-menu";
 import {
   ContextMenu,
-  ContextMenuContent,
-  ContextMenuGroup,
-  ContextMenuItem,
-  ContextMenuLabel,
-  ContextMenuSeparator,
   ContextMenuTrigger,
 } from "./ui/context-menu";
 
@@ -55,13 +51,14 @@ export function DataTablePagination<TData extends RowData>({
   paginationDetail,
   rowSelection,
   onRowSelectionChange,
-  contextLabel = "Actions",
   contextOptions,
 }: DataTablePaginationProps<TData>) {
   const tableData = useMemo(
     () => (isLoading ? Array(10).fill({}) : data),
     [isLoading, data],
   );
+
+  const [pendingConfirm, setPendingConfirm] = useState<PendingConfirm | null>(null);
 
   // Row checkboxes were never wired to a bulk action: drop the column everywhere.
   const visibleColumns = useMemo(
@@ -174,26 +171,11 @@ export function DataTablePagination<TData extends RowData>({
                           ))}
                         </TableRow>
                       </ContextMenuTrigger>
-                      <ContextMenuContent>
-                        <ContextMenuLabel>{contextLabel}</ContextMenuLabel>
-                        <ContextMenuSeparator />
-                        <ContextMenuGroup>
-                          {contextOptions.map((c) => (
-                            <ContextMenuItem
-                              className="cursor-pointer"
-                              key={c.key}
-                              onClick={(event) => {
-                                c.onClick?.(row.original as TData);
-                                event.preventDefault();
-                              }}
-                            >
-                              {typeof c.content === "function"
-                                ? c.content(row.original as TData)
-                                : c.content}
-                            </ContextMenuItem>
-                          ))}
-                        </ContextMenuGroup>
-                      </ContextMenuContent>
+                      <RowContextMenu
+                        row={row.original as TData}
+                        options={contextOptions}
+                        onConfirm={setPendingConfirm}
+                      />
                     </ContextMenu>
                   )}
                   {!contextOptions && (
@@ -247,6 +229,8 @@ export function DataTablePagination<TData extends RowData>({
         </Table>
       </div>
 
+      <ConfirmDialog pending={pendingConfirm} onClose={() => setPendingConfirm(null)} />
+
       <div className="flex justify-end items-center pt-4">
         <div className="flex-1 text-muted-foreground text-sm tabular-nums">
           {paginationDetail.rowCount.toLocaleString()} total
@@ -292,9 +276,9 @@ export function DataTableAutoPagination<TData extends RowData>({
   data,
   onRowClick,
   isLoading,
-  contextLabel = "Actions",
   contextOptions,
 }: DataTableAutoPaginationProps<TData>) {
+  const [pendingConfirm, setPendingConfirm] = useState<PendingConfirm | null>(null);
   const tableData = useMemo(
     () => (isLoading ? Array(10).fill({}) : data),
     [isLoading, data],
@@ -400,23 +384,11 @@ export function DataTableAutoPagination<TData extends RowData>({
                           ))}
                         </TableRow>
                       </ContextMenuTrigger>
-                      <ContextMenuContent>
-                        <ContextMenuLabel>{contextLabel}</ContextMenuLabel>
-                        <ContextMenuSeparator />
-                        <ContextMenuGroup>
-                          {contextOptions.map((c) => (
-                            <ContextMenuItem
-                              className="cursor-pointer"
-                              key={c.key}
-                              onClick={() => c.onClick?.(row.original as TData)}
-                            >
-                              {typeof c.content === "function"
-                                ? c.content(row.original as TData)
-                                : c.content}
-                            </ContextMenuItem>
-                          ))}
-                        </ContextMenuGroup>
-                      </ContextMenuContent>
+                      <RowContextMenu
+                        row={row.original as TData}
+                        options={contextOptions}
+                        onConfirm={setPendingConfirm}
+                      />
                     </ContextMenu>
                   )}
                   {!contextOptions && (
@@ -493,6 +465,7 @@ export function DataTableAutoPagination<TData extends RowData>({
           </Button>
         </div>
       </div>
+      <ConfirmDialog pending={pendingConfirm} onClose={() => setPendingConfirm(null)} />
     </div>
   );
 }

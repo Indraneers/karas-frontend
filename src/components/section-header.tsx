@@ -14,7 +14,7 @@ export function SectionHeader({ className, children }: SectionHeaderProps) {
   return (
     <div
       className={cn(
-        "sticky top-0 z-20 -mx-4 -mt-4 mb-6 flex h-[60px] shrink-0 items-center justify-between gap-3 border-b bg-card/90 px-4 backdrop-blur-md lg:-mx-6 lg:-mt-6 lg:px-6",
+        "sticky -top-4 lg:-top-6 z-20 -mx-4 -mt-4 mb-6 flex h-[60px] shrink-0 items-center justify-between gap-3 border-b bg-card/90 px-4 backdrop-blur-md lg:-mx-6 lg:-mt-6 lg:px-6",
         "[&_p]:hidden [&_h1]:text-[15px] [&_h1]:font-semibold [&_h1]:tracking-normal [&_h1]:lg:text-[15px]",
         className
       )}

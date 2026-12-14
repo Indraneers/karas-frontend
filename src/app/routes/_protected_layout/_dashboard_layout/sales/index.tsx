@@ -23,7 +23,7 @@ function SalesPage() {
   return (
     <Section className="flex flex-col h-full">
       <SectionHeader>
-        <TypographyH1>Sales and Orders</TypographyH1>
+        <TypographyH1>Sales</TypographyH1>
       </SectionHeader>
       <SectionContent>
         <div className="flex items-center gap-2">

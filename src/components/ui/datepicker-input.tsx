@@ -82,7 +82,7 @@ export const DatePickerInput = React.forwardRef<
           </Button>
         </PopoverTrigger>
         <PopoverContent
-          className="p-2 w-auto rounded-xl border-border/60 shadow-lg"
+          className="p-2 w-auto rounded-xl border-input/60 shadow-lg"
           align="start"
           sideOffset={8}
         >
