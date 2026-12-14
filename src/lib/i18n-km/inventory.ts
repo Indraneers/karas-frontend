@@ -151,5 +151,20 @@ const inventory: Record<string, string> = {
   "Units Restocked": "ខ្នាតបានបន្ថែម",
   "Units Deducted/Lost": "ខ្នាតដក/បាត់",
   "Add a unit to get started": "បន្ថែមខ្នាតដើម្បីចាប់ផ្ដើម",
+  // stock page
+  "Inventory": "ស្តុកទំនិញ",
+  "Sizes and packs": "គ្រប់ទំហំ និងកញ្ចប់",
+  "Running low": "ជិតអស់",
+  "3 or fewer left": "នៅសល់ 3 ឬតិចជាង",
+  "Out of stock": "អស់ស្តុក",
+  "None on the shelf": "គ្មាននៅលើធ្នើ",
+  "Stock value": "តម្លៃស្តុក",
+  "At selling price": "តាមតម្លៃលក់",
+  "Show all": "បង្ហាញទាំងអស់",
+  "Sold": "លក់តាម",
+  "Low": "ជិតអស់",
+  "Out": "អស់",
+  "Showing items running low": "ទំនិញជិតអស់",
+  "Showing items out of stock": "ទំនិញអស់ស្តុក",
 };
 export default inventory;

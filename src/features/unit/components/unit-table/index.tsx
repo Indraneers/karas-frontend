@@ -1,7 +1,7 @@
 import { T, useTr } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { columns } from "./columns";
-import { DataTablePagination } from "@/components/data-table-pagination";
+import { DataTableAutoPagination, DataTablePagination } from "@/components/data-table-pagination";
 import { Unit } from "../../types/unit";
 import { PaginationDetail } from "@/types/pagination";
 import { useState } from "react";
@@ -70,6 +70,45 @@ export function UnitTable({
         contextLabel="Unit Actions"
         contextOptions={contextOptions}
       />
+      <UnitFormSheet
+        open={!!editUnit}
+        onOpenChange={(open) => !open && setEditUnit(null)}
+        unitId={editUnit?.id}
+        existingImg={editUnit?.img}
+      />
+    </div>
+  );
+}
+
+/** A fixed list (low or out of stock): same rows and menus, paged in the browser. */
+export function UnitList({ units, isLoading }: { units: Unit[]; isLoading?: boolean }) {
+  const [editUnit, setEditUnit] = useState<Unit | null>(null);
+  const queryClient = useQueryClient();
+  const tr = useTr();
+  const mutation = useMutation({
+    mutationFn: async (id: string) => deleteUnit(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["units"] }),
+  });
+  const contextOptions: ContextOption<Unit>[] = [
+    {
+      key: 1,
+      onClick: (unit) => setEditUnit(unit),
+      content: (
+        <>
+          <SquarePen /> <T>Edit</T>
+        </>
+      ),
+    },
+    {
+      key: 2,
+      content: (unit) => (
+        <DeleteWithConfirmation object={tr("unit")} onConfirm={() => mutation.mutate(unit.id || "")} isLoading={mutation.isPending} />
+      ),
+    },
+  ];
+  return (
+    <div>
+      <DataTableAutoPagination isLoading={isLoading} columns={columns} data={units} contextOptions={contextOptions} />
       <UnitFormSheet
         open={!!editUnit}
         onOpenChange={(open) => !open && setEditUnit(null)}

@@ -1,7 +1,6 @@
 import { T } from "@/lib/i18n";
 import { SectionContent } from "@/components/section-content";
 import { SectionHeader } from "@/components/section-header";
-import { Card, CardContent } from "@/components/ui/card";
 import { TypographyH1 } from "@/components/ui/typography/h1";
 import { CategorySearch } from "@/features/category/components/category-search";
 import { CategoryTable } from "@/features/category/components/category-table";
@@ -29,11 +28,9 @@ function CategoryPage() {
             <NewCategoryButton />
           </div>
         </div>
-        <Card className="mt-4">
-          <CardContent className="mt-4">
+        <div className="-mx-4 mt-4 lg:-mx-6">
             <CategoryTable isLoading={isLoading} categories={data || []} />
-          </CardContent>
-        </Card>
+          </div>
       </SectionContent>
     </>
   );
