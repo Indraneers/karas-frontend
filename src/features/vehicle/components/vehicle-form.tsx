@@ -64,7 +64,7 @@ const defaultData: VehicleDto = {
   vinNo: "",
   engineNo: "",
   note: "",
-  vehicleType: VehicleType.PASSENGER_CAR,
+  vehicleType: VehicleType.MOTORBIKE,
 };
 
 interface VehicleFormProps {
@@ -101,9 +101,10 @@ export function VehicleForm({
   }
 
   useEffect(() => {
+    // never write into `data`: it can be the shared module-level default,
+    // which leaked one customer into the next "Add vehicle"
     if (defaultCustomer) {
-      data.customer = defaultCustomer;
-      form.reset(data);
+      form.reset({ ...data, customer: defaultCustomer } as VehicleFormValues);
     }
   }, [data, defaultCustomer, form]);
 

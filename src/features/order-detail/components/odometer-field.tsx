@@ -1,0 +1,67 @@
+import { useEffect, useState } from "react";
+import { Gauge } from "lucide-react";
+import { usePosStore } from "@/features/pos/store/pos";
+import { useT } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
+
+/**
+ * Odometer at the counter. Appears once a vehicle is attached; the reading is
+ * stored on the sale (the per-vehicle mileage log). Never blocks: an odd value
+ * (lower than last time, or a jump > 20,000 km) just gets a warning.
+ */
+export function OdometerField({ className }: { className?: string }) {
+  const t = useT();
+  const { vehicle, mileage, setMileage } = usePosStore();
+  const last = vehicle?.mileage || 0;
+  const [text, setText] = useState(mileage != null ? mileage.toLocaleString() : "");
+
+  // follow the store when the vehicle changes or a sale is loaded
+  useEffect(() => {
+    setText((cur) => {
+      const parsed = cur.replace(/[^\d]/g, "");
+      const want = mileage != null ? String(mileage) : "";
+      return parsed === want ? cur : mileage != null ? mileage.toLocaleString() : "";
+    });
+  }, [vehicle?.id, mileage]);
+
+  const n = mileage ?? null;
+  const warn =
+    n != null && last > 0 && n < last
+      ? t("mileage.lower")
+      : n != null && last > 0 && n - last > 20000
+        ? `+${(n - last).toLocaleString()} km?`
+        : null;
+
+  return (
+    <label
+      className={cn(
+        "flex h-10 items-center gap-2 rounded-[10px] border border-input bg-card px-3 focus-within:border-foreground/40 focus-within:ring-2 focus-within:ring-ring/40",
+        warn && "border-warning/60",
+        className
+      )}
+    >
+      <Gauge className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.8} />
+      <span className="shrink-0 text-[13px] text-muted-foreground">{t("mileage.now")}</span>
+      <input
+        inputMode="numeric"
+        aria-label={t("mileage.now")}
+        className="min-w-0 flex-1 bg-transparent text-right font-mono text-[15px] font-semibold tabular-nums outline-none placeholder:font-normal placeholder:text-muted-foreground/60"
+        placeholder={last ? last.toLocaleString() : "0"}
+        value={text}
+        onChange={(e) => {
+          const digits = e.target.value.replace(/[^\d]/g, "").slice(0, 8);
+          setText(digits ? Number(digits).toLocaleString() : "");
+          setMileage(digits ? Number(digits) : null);
+        }}
+      />
+      <span className="shrink-0 text-[13px] text-muted-foreground">km</span>
+      {warn ? (
+        <span className="shrink-0 rounded-[5px] bg-warning-soft px-1.5 py-0.5 text-xs font-medium text-warning">{warn}</span>
+      ) : last ? (
+        <span className="shrink-0 text-xs text-muted-foreground">
+          {t("mileage.last")} {last.toLocaleString()}
+        </span>
+      ) : null}
+    </label>
+  );
+}

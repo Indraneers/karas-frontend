@@ -14,7 +14,7 @@ import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { updateVehicle } from "@/features/vehicle/api/vehicle";
 import { VehicleForm } from "@/features/vehicle/components/vehicle-form";
-import { RecentSales } from "@/features/sale/components/recent-sales";
+import { SalesHistory } from "@/features/sale/components/sales-history";
 
 interface VehicleSheetProps {
   vehicle: VehicleDto;
@@ -85,19 +85,9 @@ export function VehicleSheet({ vehicle, open, onOpenChange }: VehicleSheetProps)
               )}
             </section>
 
-            <section className="space-y-2">
-              <div className="flex items-baseline justify-between">
-                <h3 className="font-display text-sm font-medium text-foreground">Mileage history</h3>
-                <span className="text-[11px] text-muted-foreground">Coming soon</span>
-              </div>
-              <div className="rounded-md border border-dashed border-border/60 bg-muted/30 px-3 py-3 text-xs text-muted-foreground">
-                Track mileage at each service visit to see wear patterns over time.
-              </div>
-            </section>
-
-            <section className="space-y-2">
-              <h3 className="font-display text-sm font-medium text-foreground">Recent sales</h3>
-              {vehicle.id && <RecentSales vehicleId={vehicle.id} />}
+            <section className="space-y-3">
+              <h3 className="text-sm font-semibold text-foreground">Visits &amp; mileage</h3>
+              {vehicle.id && <SalesHistory vehicleId={vehicle.id} />}
             </section>
           </div>
 

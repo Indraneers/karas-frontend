@@ -49,6 +49,7 @@ export function ItemAdder({ item, setOpen }: ItemAdderProps) {
 
   const [price, setPrice] = useState<string>(convertRawCurrencyToCurrencyString(item.price));
   const [discount, setDiscount] = useState<string>('');
+  // qty 1 by default: "tap card → ✓" adds one, never a $0 line
   const [variableQty, setVariableQty] = useState<string>('');
   const [qtyString, setQtyString] = useState<string>('');
 
@@ -78,10 +79,13 @@ export function ItemAdder({ item, setOpen }: ItemAdderProps) {
   );
 
   function handleSubmit() {
+    const qty = Number(variableQty) > 0
+      ? Number(variableQty)
+      : convertDiscreteQuantityToVariableQuantity(1, item.unit.toBaseUnit || 1000);
     const itemResult: Item = {
       ...item,
       price: convertCurrencyStringToRawCurrency(price),
-      quantity: Number(variableQty),
+      quantity: qty,
       discount: convertCurrencyStringToRawCurrency(discount),
       // temporary solution for id
       id: uuidv4()
@@ -167,9 +171,9 @@ export function ItemAdder({ item, setOpen }: ItemAdderProps) {
       </div>
       <div 
         onKeyDown={handleOnEnter}
-        className="bg-background p-2 rounded-[2rem] w-[40vw] lg:w-[30vw] xl:w-[22.5vw]"
+        className="bg-card border p-2 rounded-[28px] shadow-xl w-[40vw] lg:w-[30vw] xl:w-[22.5vw] min-w-[340px]"
       >
-        <div className="bg-accent rounded-4xl text-background">
+        <div className="bg-foreground rounded-[22px] text-background overflow-hidden">
           {/* Input screen */}
           <div className="p-4">
             {
@@ -192,7 +196,7 @@ export function ItemAdder({ item, setOpen }: ItemAdderProps) {
               isBaseUnit={isBaseUnit}
             />
             }
-            <div className="mt-6 font-semibold text-2xl text-right">
+            <div className="mt-6 font-semibold text-3xl text-right tabular-nums">
               <Currency amount={totalCost} />
             </div>
           </div>
@@ -541,7 +545,7 @@ export function Numpad({
   }
 
   return (
-    <div className="grid grid-cols-3 grid-rows-3 bg-background rounded-4xl text-3xl">
+    <div className="grid grid-cols-3 bg-card text-foreground rounded-[20px] text-2xl overflow-hidden">
       <NumpadKey
         onClick={() => handleNumpadKey(7)}
         className="rounded-tl-4xl"
@@ -607,24 +611,27 @@ export function Numpad({
       >
       .
       </NumpadKey>
-      {
-        !(currentElementIndex === 2) &&
-      <NumpadKey 
-        onClick={() => setCurrentElementIndex(currentElementIndex + 1)}
-        className="col-span-3 bg-brand hover:bg-brand py-4 rounded-b-4xl aspect-auto text-background"
-      >
-        <ArrowRight />
-      </NumpadKey>
-      }
-      {
-        currentElementIndex === 2 &&
-      <NumpadKey 
-        className="col-span-3 bg-success hover:bg-success py-4 rounded-b-4xl aspect-auto text-background"
-        onClick={() => handleSubmit()}
-      >
-        <Check />
-      </NumpadKey>
-      }
+      <div className="col-span-3 grid grid-cols-[auto_1fr] gap-2 p-2">
+        {currentElementIndex !== 2 && (
+          <button
+            type="button"
+            onClick={() => setCurrentElementIndex(currentElementIndex + 1)}
+            className="flex h-12 items-center gap-1.5 rounded-full bg-secondary px-5 text-sm font-medium text-foreground hover:bg-secondary/70"
+          >
+            {currentElementIndex === 0 ? "Discount" : "Qty"} <ArrowRight className="size-4" />
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={() => handleSubmit()}
+          className={cn(
+            "flex h-12 items-center justify-center gap-2 rounded-full bg-primary text-[15px] font-semibold text-primary-foreground hover:bg-primary/85 active:scale-[0.98] transition",
+            currentElementIndex === 2 && "col-span-2"
+          )}
+        >
+          <Check className="size-4" /> Add
+        </button>
+      </div>
     </div>
   );
 }
@@ -640,7 +647,7 @@ export function NumpadKey({ children, className, onClick }: NumpadKeyProps) {
     <div 
       onClick={onClick}
       className={cn([
-        "place-content-center grid text-foreground aspect-square hover:bg-accent/80 hover:text-background cursor-pointer",
+        "place-content-center grid h-16 text-foreground hover:bg-secondary active:bg-secondary cursor-pointer select-none transition-colors",
         className
       ])}>
       {children}

@@ -8,6 +8,7 @@ import { VehicleSheet } from "./vehicle-sheet";
 import { CustomerCreateSheet } from "./customer-create-sheet";
 import { VehicleCreateSheet } from "./vehicle-create-sheet";
 import { CustomerIcon, VehicleIcon } from "@/components/icons/contact-icons";
+import { OdometerField } from "./odometer-field";
 
 /**
  * Compact context strip pinned above the items grid: one search input that
@@ -67,6 +68,7 @@ export function PosContactBar({ className }: { className?: string }) {
           }
         />
       </div>
+      {hasVehicle && <OdometerField />}
 
       {hasCustomer && (
         <CustomerSheet

@@ -36,7 +36,7 @@ export const columns: AppColumnDef<Subcategory>[] = [
   {
     accessorKey: 'category.name',
     header: 'Category',
-    cell: ({ row }) => <Badge variant='outline' className="border-accent text-accent">{row.original.category.name}</Badge>
+    cell: ({ row }) => <Badge variant='outline' className="border-border text-foreground">{row.original.category.name}</Badge>
   },
   {
     accessorKey: 'productCount',

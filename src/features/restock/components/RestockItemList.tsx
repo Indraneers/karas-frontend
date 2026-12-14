@@ -65,7 +65,7 @@ export function RestockItemElement({ restockItem, updateRestockItem, removeResto
                 className="block rounded-xl h-full max-h-full object-cover aspect-square" 
               />
               :
-              <div className="place-content-center grid border-4 border-accent rounded-xl h-full text-accent">
+              <div className="place-content-center grid border-4 border-border rounded-xl h-full text-foreground">
                 <Box className="w-12 h-12" />
               </div>
           }

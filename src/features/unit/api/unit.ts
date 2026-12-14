@@ -5,6 +5,9 @@ import { Page } from "@/types/page";
 
 interface UnitQuery extends APIQuery {
   productId?: string;
+  categoryId?: string;
+  subcategoryId?: string;
+  size?: number;
 }
 
 export const getUnits = async (query?: UnitQuery): Promise<Page<UnitResponseDto>>  =>

@@ -42,7 +42,7 @@ export const columns: AppColumnDef<Product>[] = [
     accessorKey: 'subcategory.name',
     header: 'Category',
     cell: ({ row }) => (
-      <Badge variant='outline' className="border-accent text-accent">
+      <Badge variant='outline' className="border-border text-foreground">
         {row.original.subcategory.name}
       </Badge>
     )

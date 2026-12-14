@@ -68,7 +68,7 @@ export function PaymentDetail({ children, className } : { children: React.ReactN
         </PaymentDetailElement>
         <PaymentDetailElement label="Discount">
           <PrefixedCurrencyInput
-            defaultValue={discount}
+            value={discount}
             onValueChange={(value) => setDiscount(value)}
           />
         </PaymentDetailElement>

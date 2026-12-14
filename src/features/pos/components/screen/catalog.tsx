@@ -1,0 +1,377 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { Box, Search, Wrench, X } from "lucide-react";
+import { getCategories } from "@/features/category/api/category";
+import { getSubcategories } from "@/features/subcategory/api/subcategory";
+import { getUnits, searchUnits } from "@/features/unit/api/unit";
+import { getAutoServices } from "@/features/service/api/auto-services";
+import { Unit } from "@/features/unit/types/unit";
+import { usePosStore, itemCount } from "@/features/pos/store/pos";
+import { convertRawCurrencyToDisplayCurrency } from "@/features/currency/utils/currency";
+import { convertVariableQuantityToDiscreteQuantity } from "@/features/unit/util/convert";
+import { ItemContextMenu } from "@/features/item-selector/components/item-context-menu";
+import { UnitFormSheet } from "@/features/unit/components/unit-form-sheet";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useDebounce } from "@/hooks/use-debounce";
+import { cn } from "@/lib/utils";
+import { HeldTickets } from "./held-tickets";
+
+const money = (cents: number) =>
+  (cents < 0 ? "−$" : "$") + convertRawCurrencyToDisplayCurrency(Math.abs(cents));
+
+/** "ENGINE OIL" / "engine oil" → "Engine oil" for chips. */
+function displayName(name: string) {
+  const t = name.trim();
+  if (t === t.toUpperCase() || t === t.toLowerCase()) {
+    return t.charAt(0).toUpperCase() + t.slice(1).toLowerCase();
+  }
+  return t;
+}
+
+type Scope =
+  | { kind: "all" }
+  | { kind: "category"; categoryId: string; subcategoryId?: string }
+  | { kind: "services" };
+
+const PAGE = 48;
+
+/**
+ * Left side of the POS (doop "POS · desktop"): pill search + held tickets,
+ * category chips (a second row of subcategories once one is picked), and the
+ * product grid. Tapping a tile adds one; price and qty are changed in the cart.
+ */
+export function Catalog({ className }: { className?: string }) {
+  const [scope, setScope] = useState<Scope>({ kind: "all" });
+  const [text, setText] = useState("");
+  const q = useDebounce(text.trim(), 200);
+  const searchRef = useRef<HTMLInputElement>(null);
+
+  // ⌘K / Ctrl+K focuses search; "/" too when not typing elsewhere
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const typing = (e.target as HTMLElement)?.closest?.("input,textarea,[contenteditable]");
+      if (((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") || (e.key === "/" && !typing)) {
+        e.preventDefault();
+        searchRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const categories = useQuery({ queryKey: ["categories"], queryFn: () => getCategories() });
+  const visibleCategories = useMemo(
+    () => (categories.data ?? []).filter((c) => (c.subcategoryCount ?? 0) > 0),
+    [categories.data]
+  );
+  const categoryId = scope.kind === "category" ? scope.categoryId : undefined;
+  const subcategories = useQuery({
+    queryKey: ["subcategories", { categoryId }],
+    queryFn: () => getSubcategories({ q: undefined, categoryId }),
+    enabled: !!categoryId,
+  });
+
+  return (
+    <div className={cn("flex min-h-0 flex-col", className)}>
+      <div className="flex items-center gap-2">
+        <div className="relative flex-1">
+          <Search className="pointer-events-none absolute left-4 top-1/2 size-[18px] -translate-y-1/2 text-muted-foreground" strokeWidth={1.8} />
+          <input
+            ref={searchRef}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            onKeyDown={(e) => e.key === "Escape" && setText("")}
+            placeholder="Search oil, filters, sizes…"
+            className="h-12 w-full rounded-full border border-input bg-card pl-11 pr-16 text-[15px] outline-none placeholder:text-muted-foreground focus:border-foreground/40 focus:ring-2 focus:ring-ring/40"
+          />
+          {text ? (
+            <button
+              type="button"
+              aria-label="Clear search"
+              onClick={() => setText("")}
+              className="absolute right-3 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground"
+            >
+              <X className="size-4" />
+            </button>
+          ) : (
+            <kbd className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 rounded-md bg-secondary px-1.5 py-0.5 font-sans text-[11px] text-muted-foreground">
+              ⌘K
+            </kbd>
+          )}
+        </div>
+        <HeldTickets />
+      </div>
+
+      {!q && (
+        <div className="mt-3 flex flex-col gap-2">
+          <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
+            <Chip active={scope.kind === "all"} onClick={() => setScope({ kind: "all" })}>
+              All
+            </Chip>
+            {categories.isLoading &&
+              [0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-10 w-28 shrink-0 rounded-full" />)}
+            {visibleCategories.map((c) => (
+              <Chip
+                key={c.id}
+                active={scope.kind === "category" && scope.categoryId === c.id}
+                onClick={() => setScope({ kind: "category", categoryId: c.id })}
+              >
+                {displayName(c.name)}
+              </Chip>
+            ))}
+            <Chip active={scope.kind === "services"} onClick={() => setScope({ kind: "services" })}>
+              <Wrench className="size-4" strokeWidth={1.8} /> Services
+            </Chip>
+          </div>
+          {scope.kind === "category" && (subcategories.data?.length ?? 0) > 1 && (
+            <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none] animate-in fade-in slide-in-from-top-1 duration-200">
+              <SubChip
+                active={!scope.subcategoryId}
+                onClick={() => setScope({ kind: "category", categoryId: scope.categoryId })}
+              >
+                Everything
+              </SubChip>
+              {subcategories.data!.map((s) => (
+                <SubChip
+                  key={s.id}
+                  active={scope.subcategoryId === s.id}
+                  onClick={() => setScope({ kind: "category", categoryId: scope.categoryId, subcategoryId: s.id })}
+                >
+                  {displayName(s.name)}
+                </SubChip>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      <div className="mt-2 min-h-0 flex-1 overflow-y-auto pb-6 pt-1 -mx-1 px-1">
+        {q ? (
+          <SearchGrid q={q} />
+        ) : scope.kind === "services" ? (
+          <ServicesGrid />
+        ) : (
+          <UnitsGrid
+            categoryId={scope.kind === "category" ? scope.categoryId : undefined}
+            subcategoryId={scope.kind === "category" ? scope.subcategoryId : undefined}
+          />
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={cn(
+        "inline-flex h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-medium whitespace-nowrap transition-colors active:scale-[0.97]",
+        active
+          ? "border-foreground bg-foreground text-background"
+          : "border-input bg-card text-foreground hover:bg-secondary"
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
+function SubChip({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={cn(
+        "inline-flex h-8 shrink-0 items-center rounded-full px-3 text-[13px] whitespace-nowrap transition-colors",
+        active ? "bg-secondary font-medium text-foreground" : "text-muted-foreground hover:text-foreground"
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
+const GRID = "grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(212px,1fr))]";
+
+function GridSkeleton() {
+  return (
+    <div className={GRID}>
+      {Array.from({ length: 12 }).map((_, i) => (
+        <div key={i} className="rounded-[18px] border bg-card p-1.5">
+          <Skeleton className="aspect-[16/10] w-full rounded-[13px]" />
+          <div className="space-y-2 p-2.5">
+            <Skeleton className="h-4 w-3/4" />
+            <Skeleton className="h-3 w-1/3" />
+            <Skeleton className="mt-3 h-5 w-1/2" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Empty({ children }: { children: React.ReactNode }) {
+  return <div className="grid place-items-center py-24 text-sm text-muted-foreground">{children}</div>;
+}
+
+function UnitsGrid({ categoryId, subcategoryId }: { categoryId?: string; subcategoryId?: string }) {
+  const query = useInfiniteQuery({
+    queryKey: ["pos-units", { categoryId, subcategoryId }],
+    queryFn: ({ pageParam }) =>
+      getUnits({ page: pageParam, size: PAGE, categoryId, subcategoryId }),
+    initialPageParam: 0,
+    getNextPageParam: (last, _all, page) => (last.last ? undefined : page + 1),
+  });
+  const units = (query.data?.pages ?? []).flatMap((p) => p.content) as unknown as Unit[];
+
+  if (query.isLoading) return <GridSkeleton />;
+  if (query.isError) return <Empty>Couldn't load products. Check the connection.</Empty>;
+  if (units.length === 0) return <Empty>Nothing in here yet.</Empty>;
+
+  return (
+    <>
+      <div className={GRID}>
+        {units.map((u) => (
+          <UnitTile key={u.id} unit={u} />
+        ))}
+      </div>
+      {query.hasNextPage && (
+        <div className="mt-4 flex justify-center">
+          <button
+            type="button"
+            onClick={() => query.fetchNextPage()}
+            disabled={query.isFetchingNextPage}
+            className="h-10 rounded-full border border-input bg-card px-5 text-sm hover:bg-secondary disabled:opacity-50"
+          >
+            {query.isFetchingNextPage ? "Loading…" : "Show more"}
+          </button>
+        </div>
+      )}
+    </>
+  );
+}
+
+function SearchGrid({ q }: { q: string }) {
+  const query = useQuery({ queryKey: ["pos-unit-search", q], queryFn: () => searchUnits(q, 50) });
+  if (query.isLoading) return <GridSkeleton />;
+  if (query.isError) return <Empty>Search failed. Try again.</Empty>;
+  const units = (query.data ?? []) as unknown as Unit[];
+  if (units.length === 0) return <Empty>Nothing matches “{q}”.</Empty>;
+  return (
+    <div className={GRID}>
+      {units.map((u) => (
+        <UnitTile key={u.id} unit={u} />
+      ))}
+    </div>
+  );
+}
+
+/** Direction B tile: image well, name, size, big price, stock. Tap = +1. */
+function UnitTile({ unit }: { unit: Unit }) {
+  const addOneUnit = usePosStore((s) => s.addOneUnit);
+  // select a number, not a fresh array (a new array each render loops zustand v5)
+  const count = usePosStore((s) =>
+    s.items.reduce((n, i) => (i.unit.id === unit.id ? n + itemCount(i) : n), 0)
+  );
+  const [editOpen, setEditOpen] = useState(false);
+  const [bump, setBump] = useState(0);
+
+  const variable = unit.product.variable;
+  const packPrice = variable ? Math.round((unit.price * unit.toBaseUnit) / 1000) : unit.price;
+  const size = variable
+    ? `${Math.round((unit.toBaseUnit / 1000) * 100) / 100} ${unit.product.baseUnit || "L"}`
+    : unit.name;
+  const stock = convertVariableQuantityToDiscreteQuantity(unit.quantity, unit.toBaseUnit) || 0;
+  const stockTone = stock <= 0 ? "text-destructive" : stock <= 5 ? "text-warning" : "text-muted-foreground";
+
+  return (
+    <>
+      <ItemContextMenu label="unit" name={unit.product.name} onEdit={() => setEditOpen(true)}>
+        <button
+          type="button"
+          onClick={() => {
+            addOneUnit(unit);
+            setBump((b) => b + 1);
+          }}
+          className={cn(
+            "group relative flex w-full flex-col rounded-[18px] border bg-card p-1.5 text-left transition-[transform,border-color,box-shadow] duration-150 active:scale-[0.98] hover:border-foreground/25",
+            count > 0 && "border-foreground ring-1 ring-foreground"
+          )}
+        >
+          <div className="relative grid aspect-[16/10] w-full place-items-center overflow-hidden rounded-[13px] bg-secondary">
+            {unit.img ? (
+              <img src={unit.img} alt="" loading="lazy" className="h-full w-full object-contain p-3 mix-blend-multiply dark:mix-blend-normal" />
+            ) : (
+              <Box className="size-9 text-muted-foreground/40" strokeWidth={1.2} />
+            )}
+            {count > 0 && (
+              <span
+                key={bump}
+                className="absolute right-2 top-2 grid min-w-7 h-7 place-items-center rounded-full bg-foreground px-1.5 text-[13px] font-semibold tabular-nums text-background animate-in zoom-in-50 duration-200"
+              >
+                {count}
+              </span>
+            )}
+          </div>
+          <div className="flex flex-1 flex-col px-2 pb-1.5 pt-2.5">
+            <span className="line-clamp-3 min-h-[2.75em] text-[15px] font-semibold leading-snug text-foreground" title={unit.product.name}>{unit.product.name}</span>
+            <span className="mt-0.5 truncate text-[13px] text-muted-foreground">
+              {[size, unit.product.identifier].filter(Boolean).join(" · ")}
+            </span>
+            <span className="mt-auto flex items-end justify-between gap-2 pt-3">
+              <span className="text-xl font-bold tabular-nums tracking-tight text-foreground">{money(packPrice)}</span>
+              <span className={cn("text-[13px] tabular-nums", stockTone)}>
+                <span className="font-semibold">{Math.round(stock * 10) / 10}</span> left
+              </span>
+            </span>
+          </div>
+        </button>
+      </ItemContextMenu>
+      {editOpen && (
+        <UnitFormSheet open={editOpen} onOpenChange={setEditOpen} unitId={unit.id} existingImg={unit.img} />
+      )}
+    </>
+  );
+}
+
+function ServicesGrid() {
+  const services = useQuery({ queryKey: ["auto-services"], queryFn: () => getAutoServices() });
+  const chosen = usePosStore((s) => s.maintenance.services);
+  const toggleService = usePosStore((s) => s.toggleService);
+
+  if (services.isLoading) return <GridSkeleton />;
+  const list = (services.data ?? []).filter((s) => s.active !== false);
+  if (list.length === 0) return <Empty>No services set up yet.</Empty>;
+
+  return (
+    <div className={GRID}>
+      {list.map((s) => {
+        const on = chosen.some((m) => m.service.id === s.id);
+        return (
+          <button
+            key={s.id}
+            type="button"
+            onClick={() => toggleService(s)}
+            className={cn(
+              "flex min-h-[132px] flex-col rounded-[18px] border bg-card p-4 text-left transition active:scale-[0.98] hover:border-foreground/25",
+              on && "border-foreground ring-1 ring-foreground"
+            )}
+          >
+            <span className="grid size-10 place-items-center rounded-xl bg-secondary">
+              <Wrench className="size-[18px]" strokeWidth={1.8} />
+            </span>
+            <span className="mt-3 text-[15px] font-semibold leading-snug">{s.name}</span>
+            <span className="mt-auto flex items-end justify-between pt-2">
+              <span className="text-xl font-bold tabular-nums">{money(s.price)}</span>
+              {on && <span className="text-[13px] font-medium">Added</span>}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}

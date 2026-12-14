@@ -10,6 +10,19 @@ import { Item } from '@/features/sale/types/item';
 import { Maintenance } from '@/features/maintenance/types/maintenance';
 import { MaintenanceService } from '@/features/maintenance/types/maintenance-service';
 import { VehicleType } from '@/features/vehicle/types/vehicle';
+import { Unit } from '@/features/unit/types/unit';
+import { Service as AutoService } from '@/features/service/types/service';
+import { convertDiscreteQuantityToVariableQuantity } from '@/features/unit/util/convert';
+
+/** Quantity (internal units) of exactly one of this unit: one bottle, one pack. */
+export function oneUnitQty(unit: Unit): number {
+  return convertDiscreteQuantityToVariableQuantity(1, unit.toBaseUnit || 1000);
+}
+
+/** How many of this unit a line holds (what the stepper shows). */
+export function itemCount(item: Item): number {
+  return Math.round((item.quantity / oneUnitQty(item.unit)) * 1000) / 1000;
+}
 
 const defaultVehicle: VehicleDto = {
   engineNo: '-',
@@ -78,6 +91,12 @@ export interface PosStateWithFunctions extends PosState {
   updateService: (serviceId: string, s: MaintenanceService) => void
   removeService: (serviceId: string) => void;
   addItem: (i: Item) => void;
+  /** Tile tap: +1 of this unit (merges with an existing line of the same unit). */
+  addOneUnit: (unit: Unit) => void;
+  /** Set a line's count of units; 0 removes it. */
+  setItemCount: (itemId: string, count: number) => void;
+  /** Services tab tap: add or remove an auto-service line. */
+  toggleService: (service: AutoService) => void;
   updateItem: (itemId: string, i: Item) => void
   removeItem: (itemId: string) => void;
   setCustomer: (c: CustomerDto) => void;
@@ -86,6 +105,7 @@ export interface PosStateWithFunctions extends PosState {
   setDefaultVehicleAndCustomer: () => void;
   setDefaultVehicle: () => void;
   resetPos: () => void;
+  restoreDraft: () => void;
   setDiscount: (discount: number) => void;
   setPosState: (saleDto: SaleResponseDto | undefined) => void;
   setDueAt: (date: Date | undefined) => void;
@@ -148,6 +168,35 @@ export const usePosStore = create<PosStateWithFunctions>((set) => ({
 
     return newState;
   }),
+  addOneUnit: (unit: Unit) => set((state) => {
+    const step = oneUnitQty(unit);
+    const existing = state.items.find((i) => i.unit.id === unit.id);
+    if (existing) {
+      return {
+        items: state.items.map((i) => (i.id === existing.id ? { ...i, quantity: i.quantity + step } : i))
+      };
+    }
+    const line: Item = { id: crypto.randomUUID(), unit, price: unit.price, discount: 0, quantity: step };
+    return { items: [...state.items, line] };
+  }),
+  setItemCount: (itemId: string, count: number) => set((state) => {
+    if (!(count > 0)) return { items: state.items.filter((i) => i.id !== itemId) };
+    return {
+      items: state.items.map((i) => (i.id === itemId ? { ...i, quantity: Math.round(count * oneUnitQty(i.unit)) } : i))
+    };
+  }),
+  toggleService: (service: AutoService) => set((state) => {
+    const has = state.maintenance.services.some((m) => m.service.id === service.id);
+    const services = has
+      ? state.maintenance.services.filter((m) => m.service.id !== service.id)
+      : [...state.maintenance.services, { id: '', service, price: service.price, discount: 0 }];
+    return {
+      maintenance: { ...state.maintenance, services },
+      serviceSelectorItems: state.serviceSelectorItems.map((x) =>
+        x.service.id === service.id ? { ...x, checked: !has } : x
+      )
+    };
+  }),
   addItem: (i: Item) => set((state) => {
     const newState = { ... state };
     newState.items.push(i);
@@ -168,6 +217,11 @@ export const usePosStore = create<PosStateWithFunctions>((set) => ({
   setCustomer: (customer: CustomerDto) => set((state) => ({ ...state, customer: customer, vehicle: defaultVehicle })),
   setVehicleAndCustomer: (vehicle: VehicleDto) => set((state) => ({ ...state, vehicle, mileage: null, customer: vehicle.customer, maintenance: { ...state.maintenance, vehicleId: vehicle.id || '' } })),
   setDefaultVehicleAndCustomer: () => set((state) => ({ ...state, vehicle: defaultVehicle, customer: defaultVehicle.customer })),
+  restoreDraft: () => set((state) => ({
+    ...getDefaultPosState(),
+    ...readDraft(),
+    serviceSelectorItems: state.serviceSelectorItems
+  })),
   resetPos: () => set(((state) => {
     return {
       ...getDefaultPosState(),
@@ -206,7 +260,9 @@ export const usePosStore = create<PosStateWithFunctions>((set) => ({
       isInit: true,
       dueAt: new Date(sale.dueAt),
       items: sale.items,
-      services: [],
+      maintenance: sale.maintenance
+        ? { ...sale.maintenance, createdAt: new Date(sale.maintenance.createdAt) }
+        : { ...getDefaultPosState().maintenance, vehicleId: sale.vehicle.id || '' },
       vehicle: sale.vehicle,
       customer: sale.customer,
       user: sale.user,
@@ -219,6 +275,41 @@ export const usePosStore = create<PosStateWithFunctions>((set) => ({
   setMileage: (mileage: number | null) => set((state) => ({ ...state, mileage })),
   setPaidAmount: (paidAmount: number) => set((state) => ({ ...state, paidAmount }))
 }));
+
+/*
+ * The sale being rung up survives a refresh, a crash of the tablet browser or a
+ * detour to look at a customer's history. Only new sales are kept (isInit =
+ * editing an existing sale, which lives on the server already).
+ */
+const DRAFT_KEY = 'karas.pos.draft.v1';
+type Draft = Pick<PosState, 'items' | 'maintenance' | 'vehicle' | 'customer' | 'discount' | 'dueAt' | 'mileage' | 'paidAmount'>;
+
+function readDraft(): Partial<Draft> {
+  try {
+    const raw = localStorage.getItem(DRAFT_KEY);
+    if (!raw) return {};
+    const d = JSON.parse(raw) as Draft;
+    return {
+      ...d,
+      dueAt: d.dueAt ? new Date(d.dueAt) : new Date(),
+      maintenance: d.maintenance ? { ...d.maintenance, createdAt: new Date(d.maintenance.createdAt) } : undefined
+    } as Partial<Draft>;
+  } catch {
+    return {};
+  }
+}
+
+usePosStore.setState((s) => ({ ...s, ...readDraft() }));
+usePosStore.subscribe((s) => {
+  if (s.isInit) return;
+  try {
+    const d: Draft = {
+      items: s.items, maintenance: s.maintenance, vehicle: s.vehicle, customer: s.customer,
+      discount: s.discount, dueAt: s.dueAt, mileage: s.mileage, paidAmount: s.paidAmount
+    };
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(d));
+  } catch { /* storage full / private mode */ }
+});
 
 // export function useCheckedServices(): ServiceItem[] {
 //   const { services } = usePosStore();

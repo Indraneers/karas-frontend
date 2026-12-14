@@ -15,7 +15,7 @@ import { useState, type ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { updateCustomer } from "@/features/customer/api/customer";
 import { CustomerForm } from "@/features/customer/components/customer-form";
-import { RecentSales } from "@/features/sale/components/recent-sales";
+import { SalesHistory } from "@/features/sale/components/sales-history";
 
 interface CustomerSheetProps {
   customer: CustomerDto;
@@ -79,8 +79,8 @@ export function CustomerSheet({ customer, open, onOpenChange }: CustomerSheetPro
             </section>
 
             <section className="space-y-2">
-              <h3 className="font-display text-sm font-medium text-foreground">Recent sales</h3>
-              {customer.id && <RecentSales customerId={customer.id} />}
+              <h3 className="font-display text-sm font-medium text-foreground">Sales</h3>
+              {customer.id && <SalesHistory customerId={customer.id} />}
             </section>
           </div>
 

@@ -41,6 +41,8 @@ export function InventoryLayout() {
   const navigate = useNavigate();
   return (
     <Section className='flex flex-col h-full'>
+      {/* The tabs are this area's header bar; each page's own title bar is redundant. */}
+      <div className='sticky -top-4 lg:-top-6 z-20 -mx-4 -mt-4 mb-6 flex h-[60px] shrink-0 items-center border-b bg-card/90 px-4 backdrop-blur-md lg:-mx-6 lg:-mt-6 lg:px-6'>
       <Tabs value={location.pathname}>
         <TabsList>
           {
@@ -57,7 +59,8 @@ export function InventoryLayout() {
           }
         </TabsList>
       </Tabs>
-      <div className='flex flex-col grow mt-4 h-full'>
+      </div>
+      <div className='flex flex-col grow h-full [&>[data-section-header]]:hidden'>
         <Outlet />
       </div>
     </Section>

@@ -17,16 +17,24 @@ export function PrefixedCurrencyInput({
   );
 
   // Sync internal state if the `value` prop changes
+  // Follow `value` from outside (loading a sale, "Clear sale") without
+  // reformatting what the cashier is mid-way through typing ("1." stays "1.").
   useEffect(() => {
-    if (value !== undefined) {
-      setInternalValue(convertRawCurrencyToCurrencyString(Number(value) || 0));
-    }
+    if (value === undefined) return;
+    setInternalValue((cur) =>
+      convertCurrencyStringToRawCurrency(cur || "0") === (Number(value) || 0)
+        ? cur
+        : convertRawCurrencyToCurrencyString(Number(value) || 0)
+    );
   }, [value]);
 
   const handleChange = (val: string | undefined) => {
     setInternalValue(val);
 
-    if (!val) return;
+    if (!val) {
+      onValueChange?.(0);
+      return;
+    }
 
     const raw = convertCurrencyStringToRawCurrency(val);
 

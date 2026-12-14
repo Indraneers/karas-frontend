@@ -15,10 +15,11 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { convertRawCurrencyToDisplayCurrency } from "@/features/currency/utils/currency";
+import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { Gauge } from "lucide-react";
 
-const money = (cents: number) => "$" + convertRawCurrencyToDisplayCurrency(cents);
+const money = (cents: number) => (cents < 0 ? "−$" : "$") + convertRawCurrencyToDisplayCurrency(Math.abs(cents));
 
 export function saleTotal(s: SaleResponseDto): number {
   return getTotal({
@@ -39,7 +40,8 @@ function itemsSummary(s: SaleResponseDto): string {
   const parts = [
     ...s.items.map((i) => {
       const name = i.unit?.product?.name || i.unit?.name || "Item";
-      return i.quantity > 1 ? `${name} ×${i.quantity}` : name;
+      const qty = Math.round((i.quantity / (i.unit?.toBaseUnit || 1000)) * 100) / 100;
+      return qty !== 1 ? `${name} ×${qty}` : name;
     }),
     ...(s.maintenance?.services ?? []).map((m) => m.service?.name ?? "Service"),
   ];
@@ -73,6 +75,7 @@ export function SalesHistory({ customerId, vehicleId }: SalesHistoryFilter) {
   const query = useSalesHistory({ customerId, vehicleId });
   const sales = (query.data?.pages ?? []).flatMap((p) => p.content);
   const vehicleMode = !!vehicleId;
+  const t = useT();
 
   if (query.isLoading) {
     return (
@@ -103,9 +106,9 @@ export function SalesHistory({ customerId, vehicleId }: SalesHistoryFilter) {
   return (
     <div className="flex flex-col gap-4">
       <dl className="grid grid-cols-3 rounded-xl border divide-x text-sm">
-        <Stat label="Visits" value={String(query.data?.pages[0]?.totalElements ?? sales.length)} />
-        <Stat label="Spent" value={money(spent)} />
-        <Stat label="Owes" value={owed ? money(owed) : "—"} danger={owed > 0} />
+        <Stat label={t("history.visits")} value={String(query.data?.pages[0]?.totalElements ?? sales.length)} />
+        <Stat label={t("history.spent")} value={money(spent)} />
+        <Stat label={t("history.owes")} value={owed ? money(owed) : "—"} danger={owed > 0} />
       </dl>
 
       <ol className="flex flex-col">
@@ -134,11 +137,11 @@ export function SalesHistory({ customerId, vehicleId }: SalesHistoryFilter) {
                 </span>
                 <span className="text-right text-xs">
                   {owes > 0 ? (
-                    <span className="font-semibold text-destructive">Owes {money(owes)}</span>
+                    <span className="font-semibold text-destructive">{t("history.owes")} {money(owes)}</span>
                   ) : s.status === StatusEnum.HOLD ? (
-                    <span className="text-muted-foreground">Held</span>
+                    <span className="text-muted-foreground">{t("history.held")}</span>
                   ) : (
-                    <span className="text-muted-foreground">Paid</span>
+                    <span className="text-muted-foreground">{t("history.paid")}</span>
                   )}
                 </span>
 
@@ -151,13 +154,13 @@ export function SalesHistory({ customerId, vehicleId }: SalesHistoryFilter) {
                         {driven != null && (
                           <span className={cn(driven < 0 && "text-destructive font-medium")}>
                             {driven < 0
-                              ? `${driven.toLocaleString()} km · lower than before`
-                              : `+${driven.toLocaleString()} km since last visit`}
+                              ? `${driven.toLocaleString()} km · ${t("history.lower")}`
+                              : `+${driven.toLocaleString()} km ${t("history.sinceLast")}`}
                           </span>
                         )}
                       </>
                     ) : (
-                      <span>No reading</span>
+                      <span>{t("history.noReading")}</span>
                     )}
                   </span>
                 )}
@@ -174,7 +177,7 @@ export function SalesHistory({ customerId, vehicleId }: SalesHistoryFilter) {
           disabled={query.isFetchingNextPage}
           onClick={() => query.fetchNextPage()}
         >
-          {query.isFetchingNextPage ? "Loading…" : "Show older"}
+          {query.isFetchingNextPage ? "Loading…" : t("history.older")}
         </Button>
       )}
     </div>
@@ -198,13 +201,14 @@ export interface SalesHistorySheetProps extends SalesHistoryFilter {
 }
 
 export function SalesHistorySheet({ open, onOpenChange, title, subtitle, ...filter }: SalesHistorySheetProps) {
+  const t = useT();
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="right" className="w-[460px] sm:max-w-[460px] gap-0 p-0">
         <SheetHeader className="px-5 py-4 border-b">
           <SheetTitle className="text-xl font-semibold">{title}</SheetTitle>
           <SheetDescription className="text-xs">
-            {subtitle ?? (filter.vehicleId ? "Sales and mileage, newest first" : "Every sale, newest first")}
+            {subtitle ?? (filter.vehicleId ? t("history.vehicleSub") : t("history.customerSub"))}
           </SheetDescription>
         </SheetHeader>
         <div className="px-5 py-4 overflow-y-auto flex-1">

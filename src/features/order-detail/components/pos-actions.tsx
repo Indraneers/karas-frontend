@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { ArrowLeft, Trash } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { usePosStore } from "../../pos/store/pos";
 import { SaleRequestDto, SaleResponseDto } from "@/features/sale/types/sale.dto";
 import { PaymentType, StatusEnum } from "@/features/sale/types/sale";
@@ -78,6 +78,14 @@ export function POSActions({ saleId, className, handlePayment }: PosActionsProps
     return true;
   }
 
+  /** Hold always gets a future "pay by" date (default a week out). */
+  function goHold() {
+    setStep("hold");
+    if (startOfDay(dueAt) <= startOfDay(new Date())) {
+      setDueAt(addDays(startOfDay(new Date()), 7));
+    }
+  }
+
   function openTray(initial: Step) {
     if (!validate()) return;
     setStep(initial);
@@ -110,34 +118,20 @@ export function POSActions({ saleId, className, handlePayment }: PosActionsProps
   return (
     <div className={cn("flex items-center gap-2", className)}>
       <Button
-        size="lg"
-        disabled={isEmpty}
-        onClick={() => openTray("pay")}
-        className="flex-1 h-11 rounded-full text-[15px] font-semibold tabular-nums"
-      >
-        {isEmpty ? "Add items" : <>Pay {money(total)}</>}
-      </Button>
-      <Button
-        size="lg"
-        variant="secondary"
+        variant="outline"
         disabled={isEmpty}
         onClick={() => openTray("hold")}
-        className="h-11 rounded-full px-5 text-[15px] font-medium"
+        className="h-14 rounded-full px-7 text-[15px] font-semibold"
       >
         Hold
       </Button>
-      {!isEmpty && (
-        <Button
-          onClick={() => resetPos()}
-          size="icon"
-          variant="ghost"
-          className="size-11 rounded-full text-muted-foreground hover:text-destructive hover:bg-destructive/10"
-          aria-label="Clear sale"
-          title="Clear sale"
-        >
-          <Trash className="size-4" strokeWidth={1.8} />
-        </Button>
-      )}
+      <Button
+        disabled={isEmpty}
+        onClick={() => openTray("pay")}
+        className="h-14 flex-1 rounded-full text-lg font-semibold tabular-nums"
+      >
+        {isEmpty ? "Add items" : <>Pay {money(total)}</>}
+      </Button>
 
       <Dialog open={open} onOpenChange={(o) => !pending && setOpen(o)}>
         <DialogContent className="sm:max-w-[420px] rounded-[28px] p-6 gap-5 overflow-hidden">
@@ -208,7 +202,7 @@ export function POSActions({ saleId, className, handlePayment }: PosActionsProps
                     size="lg"
                     variant="secondary"
                     disabled={pending}
-                    onClick={() => setStep("hold")}
+                    onClick={() => goHold()}
                     className="h-12 rounded-full"
                   >
                     Hold · they owe
