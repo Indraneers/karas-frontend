@@ -68,7 +68,8 @@ export function Homepage() {
         <TodayPanel />
 
         <Block label="This week and month">
-          <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+          {/* flat strip, same as the stats under Today: no boxed cards */}
+          <div className="-mx-4 grid grid-cols-1 border-y sm:grid-cols-2 lg:-mx-6 lg:grid-cols-3 [&>*]:rounded-none [&>*]:border-0 [&>*]:border-b [&>*]:bg-transparent [&>*]:shadow-none sm:[&>*]:border-r lg:[&>*:nth-child(3n)]:border-r-0 lg:[&>*:nth-child(n+4)]:border-b-0">
             <TotalWeeklySalesCard />
             <TotalWeeklyCustomersCard />
             <TotalWeeklyVehiclesCard />
