@@ -247,7 +247,7 @@ function ItemLine({ item }: { item: Item }) {
           label="Each"
           value={toEach(item.price)}
           tone={changed ? "changed" : undefined}
-          onChange={(v) => updateItem(item.id, { ...item, price: fromEach(v), discount: Math.min(item.discount, fromEach(v)) })}
+          onChange={(v) => updateItem(item.id, { ...item, price: fromEach(v), discount: v > 0 ? Math.min(item.discount, fromEach(v)) : item.discount })}
         />
         <LineMoney
           label="Off"

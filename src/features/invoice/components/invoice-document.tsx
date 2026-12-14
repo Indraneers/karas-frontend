@@ -84,7 +84,8 @@ export const InvoiceDocument = forwardRef<HTMLDivElement, { sale: SaleResponseDt
         </div>
       </header>
 
-      <div className="mt-5 grid grid-cols-2 gap-6 border-y border-neutral-200 py-3 text-[11px] leading-snug text-neutral-600">
+      <div aria-hidden className="mt-5 h-[3px] w-full rounded-full bg-[#F2A900]" />
+      <div className="grid grid-cols-2 gap-6 border-b border-neutral-200 py-3 text-[11px] leading-snug text-neutral-600">
         <div>
           <div>{config.addressEn}</div>
           <div className="mt-0.5 text-neutral-500">{config.addressKh}</div>
@@ -196,7 +197,7 @@ export const InvoiceDocument = forwardRef<HTMLDivElement, { sale: SaleResponseDt
           ))}
           {!items.length && !services.length && (
             <tr>
-              <td colSpan={6} className="py-6 text-center text-neutral-400">No items</td>
+              <td colSpan={lineDiscounts > 0 ? 6 : 5} className="py-6 text-center text-neutral-400">No items</td>
             </tr>
           )}
         </tbody>

@@ -1,4 +1,5 @@
 import { createFileRoute, Outlet, useLocation } from "@tanstack/react-router";
+import { useEffect, useRef, useState } from "react";
 import { MainContent } from "@/components/main-content";
 import {
   SidebarInset,
@@ -13,8 +14,24 @@ export const Route = createFileRoute("/_protected_layout/_dashboard_layout")({
 });
 
 function DashboardLayout() {
+  const { pathname } = useLocation();
+  const onPos = pathname === "/pos" || pathname.startsWith("/sales/edit");
+  // The POS gets the room: the sidebar folds to icons there and comes back as it was elsewhere.
+  const [open, setOpen] = useState(() => !onPos && readSidebarCookie());
+  const before = useRef(readSidebarCookie());
+  const wasPos = useRef(onPos);
+  useEffect(() => {
+    if (onPos && !wasPos.current) {
+      before.current = open;
+      setOpen(false);
+    } else if (!onPos && wasPos.current) {
+      setOpen(before.current);
+    }
+    wasPos.current = onPos;
+  }, [onPos]); // eslint-disable-line react-hooks/exhaustive-deps
+
   return (
-    <SidebarProvider>
+    <SidebarProvider open={open} onOpenChange={setOpen}>
       <AppSidebar />
       <SidebarInset className="flex flex-col h-svh md:h-[calc(100svh-1rem)] overflow-hidden bg-card md:rounded-2xl md:border md:shadow-[0_1px_2px_rgba(18,18,17,0.06)]">
         <Header className="md:hidden">
@@ -37,4 +54,9 @@ function PageTransition() {
       <Outlet />
     </div>
   );
+}
+
+function readSidebarCookie() {
+  const m = document.cookie.match(/(?:^|; )sidebar:state=(true|false)/);
+  return m ? m[1] === "true" : true;
 }

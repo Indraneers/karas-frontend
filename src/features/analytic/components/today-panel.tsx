@@ -9,7 +9,6 @@ import { SaleRow } from "@/features/sale/components/sale-rows";
 import { VehicleType } from "@/features/vehicle/types/vehicle";
 import { convertRawCurrencyToDisplayCurrency } from "@/features/currency/utils/currency";
 import { Skeleton } from "@/components/ui/skeleton";
-import { cn } from "@/lib/utils";
 
 const money = (c: number) => (c < 0 ? "−$" : "$") + convertRawCurrencyToDisplayCurrency(Math.abs(Math.round(c)));
 
@@ -65,21 +64,24 @@ export function TodayPanel() {
 
   return (
     <div className="-mx-4 lg:-mx-6">
-      <div className="px-4 pb-8 pt-4 lg:px-6">
-        <div className="text-[13px] font-medium text-muted-foreground">Today so far</div>
-        <div className="mt-1 flex flex-wrap items-baseline gap-x-4 gap-y-1">
-          {t ? (
-            <span className="text-[56px] font-semibold leading-none tracking-[-0.035em] tabular-nums sm:text-[72px]">{money(t.total)}</span>
-          ) : (
-            <Skeleton className="h-16 w-72 rounded-xl" />
-          )}
-          {delta != null && (
-            <span className={cn("text-[15px] font-semibold tabular-nums", delta >= 0 ? "text-success" : "text-destructive")}>
-              {delta >= 0 ? "+" : "−"}
-              {Math.abs(delta)}% vs last {weekday}
-            </span>
-          )}
-          {t && l && l.total === 0 && <span className="text-sm text-muted-foreground">Nothing last {weekday} by now</span>}
+      <div className="px-4 pb-6 pt-2 lg:px-6">
+        <div className="relative overflow-hidden rounded-[24px] bg-brand px-6 pb-7 pt-5 text-[#121211] lg:px-8">
+          {/* one quiet mark of depth, no gradient wash */}
+          <div aria-hidden className="pointer-events-none absolute -right-16 -top-24 size-72 rounded-full border-[28px] border-black/[0.05]" />
+          <div className="relative text-[13px] font-semibold text-black/60">Today so far</div>
+          <div className="relative mt-1 flex flex-wrap items-end gap-x-4 gap-y-2">
+            {t ? (
+              <span className="text-[56px] font-semibold leading-none tracking-[-0.035em] tabular-nums sm:text-[76px]">{money(t.total)}</span>
+            ) : (
+              <Skeleton className="h-16 w-72 rounded-xl bg-black/10" />
+            )}
+            {delta != null && (
+              <span className="mb-1.5 inline-flex h-7 items-center gap-1 rounded-full bg-[#121211] px-3 text-[13px] font-semibold tabular-nums text-brand">
+                {delta >= 0 ? "↑" : "↓"} {Math.abs(delta)}% vs last {weekday}
+              </span>
+            )}
+            {t && l && l.total === 0 && <span className="mb-1.5 text-sm font-medium text-black/60">Nothing last {weekday} by now</span>}
+          </div>
         </div>
       </div>
 

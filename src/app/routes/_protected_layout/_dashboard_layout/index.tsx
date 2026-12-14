@@ -21,11 +21,18 @@ import {
   WeeklySalesCard,
   WeeklyVehiclesCard
 } from "@/features/analytic/components/analytic-card";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { format } from "date-fns";
 import { TodayPanel } from "@/features/analytic/components/today-panel";
 
 export const Route = createFileRoute("/_protected_layout/_dashboard_layout/")({
+  // Opening the app lands on New sale (where the shop spends the day); Home stays one tap away.
+  beforeLoad: () => {
+    if (!sessionStorage.getItem("karas.landed")) {
+      sessionStorage.setItem("karas.landed", "1");
+      throw redirect({ to: "/pos", replace: true });
+    }
+  },
   component: () => <Homepage />
 });
 

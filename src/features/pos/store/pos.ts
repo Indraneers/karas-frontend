@@ -203,11 +203,7 @@ export const usePosStore = create<PosStateWithFunctions>((set) => ({
       )
     };
   }),
-  addItem: (i: Item) => set((state) => {
-    const newState = { ... state };
-    newState.items.push(i);
-    return newState;
-  }),
+  addItem: (i: Item) => set((state) => ({ ...state, items: [...state.items, i] })),
   updateItem: (itemId: string, i: Item) => set((state) => {
     const newState = { ...state };
     newState.items = newState.items.map((item) => {
@@ -297,12 +293,15 @@ function readDraft(): Partial<Draft> {
     const raw = localStorage.getItem(DRAFT_KEY);
     if (!raw) return {};
     const d = JSON.parse(raw) as Draft;
-    return {
+    const out = {
       ...d,
       dueAt: d.dueAt ? new Date(d.dueAt) : new Date(),
       issuedAt: d.issuedAt ? new Date(d.issuedAt) : null,
-      maintenance: d.maintenance ? { ...d.maintenance, createdAt: new Date(d.maintenance.createdAt) } : undefined
     } as Partial<Draft>;
+    // older drafts may lack maintenance: keep the default instead of wiping it
+    if (d.maintenance) out.maintenance = { ...d.maintenance, createdAt: new Date(d.maintenance.createdAt) };
+    else delete out.maintenance;
+    return out;
   } catch {
     return {};
   }

@@ -1,3 +1,5 @@
+import { toast } from "sonner";
+import { printInvoice } from "@/features/invoice/utils/print-invoice";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { CalendarClock, X, Pause } from "lucide-react";
@@ -122,7 +124,12 @@ export function POSActions({ saleId, className, handlePayment }: PosActionsProps
     // editing an existing sale: leaving the screen restores the parked new-sale draft
     if (!saleId) resetPos();
     setSelector(ItemSelectionEnum.CATEGORY);
-    navigate({ to: "/sales/$saleId", params: { saleId: data.id }, search: { print: true } });
+    // done: back to the sales list with the receipt printing on the side
+    printInvoice(data.id);
+    toast.success(`${data.id} saved`, {
+      action: { label: "Open", onClick: () => navigate({ to: "/sales/$saleId", params: { saleId: data.id } }) },
+    });
+    navigate({ to: "/sales" });
   }
 
   const pending = saleMutation.isPending;

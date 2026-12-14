@@ -299,7 +299,7 @@ function UnitTile({ unit }: { unit: Unit }) {
           }}
           className={cn(
             "group relative flex w-full flex-col rounded-[18px] border bg-card p-1.5 text-left transition-[transform,border-color,box-shadow] duration-150 active:scale-[0.98] hover:border-foreground/25",
-            count > 0 && "border-foreground ring-1 ring-foreground"
+            count > 0 && "border-brand ring-2 ring-brand"
           )}
         >
           <div className="relative grid aspect-[16/10] w-full place-items-center overflow-hidden rounded-[13px] bg-secondary">
@@ -311,7 +311,7 @@ function UnitTile({ unit }: { unit: Unit }) {
             {count > 0 && (
               <span
                 key={bump}
-                className="absolute right-2 top-2 grid min-w-7 h-7 place-items-center rounded-full bg-foreground px-1.5 text-[13px] font-semibold tabular-nums text-background animate-in zoom-in-50 duration-200"
+                className="absolute right-2 top-2 grid min-w-7 h-7 place-items-center rounded-full bg-brand px-1.5 text-[13px] font-bold tabular-nums text-[#121211] shadow-[0_0_0_3px_var(--card)] animate-in zoom-in-50 duration-200"
               >
                 {count}
               </span>
