@@ -10,7 +10,7 @@ import { VehicleSheet } from "@/features/order-detail/components/vehicle-sheet";
 import { OdometerField } from "@/features/order-detail/components/odometer-field";
 import { POSActions as PosActions } from "@/features/order-detail/components/pos-actions";
 import { PrefixedCurrencyInput } from "@/components/prefixed-currency-input";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { SaleRequestDto, SaleResponseDto } from "@/features/sale/types/sale.dto";
@@ -207,7 +207,6 @@ function ItemLine({ item }: { item: Item }) {
   const n = itemCount(item);
   const total = calculateUnitItemTotalCost(item.price, item.discount, item);
   const variable = unit.product.variable;
-  const each = variable ? Math.round((item.price * unit.toBaseUnit) / 1000) : item.price;
   const size = variable ? `${Math.round((unit.toBaseUnit / 1000) * 100) / 100} ${unit.product.baseUnit || "L"}` : unit.name;
 
   return (
@@ -221,12 +220,7 @@ function ItemLine({ item }: { item: Item }) {
       </span>
       <div className="min-w-0 flex-1">
         <div className="line-clamp-2 text-sm font-semibold leading-snug" title={unit.product.name}>{unit.product.name}</div>
-        <PriceEditor item={item}>
-          <span className="truncate">
-            {size} · {money(each)}
-            {item.discount > 0 && <span className="text-success"> −{money(variable ? Math.round((item.discount * unit.toBaseUnit) / 1000) : item.discount)}</span>}
-          </span>
-        </PriceEditor>
+        <PriceEditor item={item} size={size} />
       </div>
       <Stepper value={n} decimals={variable} onChange={(v) => setItemCount(item.id, v)} />
       <span className="w-[72px] shrink-0 text-right text-[15px] font-bold tabular-nums">{money(total)}</span>
@@ -265,9 +259,11 @@ function ServiceLine({ ms }: { ms: MaintenanceService }) {
   );
 }
 
-/** Tap the "1 L · $9.50" line to change the price for this sale (haggling, regulars). */
-function PriceEditor({ item, children }: { item: Item; children: React.ReactNode }) {
+/** Price each and off each sit on the line as tags; tapping one opens the editor on that field. */
+function PriceEditor({ item, size }: { item: Item; size: string }) {
   const { updateItem, setItemCount } = usePosStore();
+  const [open, setOpen] = useState(false);
+  const [field, setField] = useState<"price" | "off">("price");
   const unit = item.unit;
   // Cashiers quote the bottle/can, not the litre: edit "each", store per base unit.
   const factor = unit.product.variable ? unit.toBaseUnit / 1000 : 1;
@@ -275,33 +271,78 @@ function PriceEditor({ item, children }: { item: Item; children: React.ReactNode
   // exact: 2550¢ for a 4 L can is stored as 637.5¢/L, the line rounds once
   const fromEach = (each: number) => Math.round((each / factor) * 10000) / 10000;
   const listEach = toEach(unit.price);
+  const each = toEach(item.price);
+  const off = toEach(item.discount);
   const changed = item.price !== unit.price;
   const lineTotal = calculateUnitItemTotalCost(item.price, item.discount, item);
+  const openOn = (f: "price" | "off") => {
+    setField(f);
+    setOpen(true);
+  };
+  const tag = "inline-flex h-6 items-center gap-1 whitespace-nowrap rounded-[5px] px-1.5 text-xs font-medium tabular-nums transition-colors";
   return (
-    <Popover>
-      <PopoverTrigger className="flex max-w-full rounded text-left text-xs text-muted-foreground underline decoration-dotted underline-offset-2 hover:text-foreground">
-        {children}
-      </PopoverTrigger>
-      <PopoverContent align="start" sideOffset={8} className="w-80 rounded-[20px] p-0">
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverAnchor asChild>
+        <div className="mt-1 flex flex-wrap items-center gap-1">
+          <span className="mr-0.5 text-xs text-muted-foreground">{size}</span>
+          <button
+            type="button"
+            onClick={() => openOn("price")}
+            aria-label="Change price each"
+            className={cn(tag, "bg-secondary text-foreground hover:bg-foreground/10", changed && "bg-warning-soft")}
+          >
+            {changed && <span className="text-muted-foreground line-through">{money(listEach)}</span>}
+            {money(each)} each
+          </button>
+          <button
+            type="button"
+            onClick={() => openOn("off")}
+            aria-label="Take money off each"
+            className={cn(
+              tag,
+              off > 0
+                ? "bg-success-soft text-success hover:bg-success-soft/70"
+                : "border border-dashed border-foreground/20 text-muted-foreground hover:border-foreground/40 hover:text-foreground"
+            )}
+          >
+            {off > 0 ? <>−{money(off)} off</> : <><Plus className="size-3" /> Off</>}
+          </button>
+        </div>
+      </PopoverAnchor>
+      <PopoverContent
+        align="start"
+        sideOffset={8}
+        className="w-80 rounded-[20px] p-0"
+        onOpenAutoFocus={(e) => {
+          e.preventDefault();
+          const input = (e.currentTarget as HTMLElement | null)?.querySelector<HTMLInputElement>(`[data-field="${field}"] input`);
+          input?.focus();
+          input?.select();
+        }}
+      >
         <div className="flex items-start justify-between gap-3 px-4 pt-4">
           <div className="min-w-0">
             <div className="text-[15px] font-semibold leading-snug">{unit.product.name}</div>
             <div className="mt-0.5 text-xs text-muted-foreground">
-              List {money(listEach)} each{changed && <> · now {money(toEach(item.price))}</>}
+              List {money(listEach)} each{changed && <> · now {money(each)}</>}
             </div>
           </div>
           <span className="shrink-0 text-[15px] font-bold tabular-nums">{money(lineTotal)}</span>
         </div>
         <div className="grid grid-cols-2 gap-2 px-4 pt-4">
-          <MoneyField label="Price each" value={toEach(item.price)} onChange={(v) => updateItem(item.id, { ...item, price: fromEach(v) })} />
-          <MoneyField label="Off each" value={toEach(item.discount)} onChange={(v) => updateItem(item.id, { ...item, discount: Math.min(fromEach(v), item.price) })} />
+          <div data-field="price">
+            <MoneyField label="Price each" value={each} onChange={(v) => updateItem(item.id, { ...item, price: fromEach(v) })} />
+          </div>
+          <div data-field="off">
+            <MoneyField label="Off each" value={off} onChange={(v) => updateItem(item.id, { ...item, discount: Math.min(fromEach(v), item.price) })} />
+          </div>
         </div>
         <div className="mt-4 flex items-center justify-between border-t px-2 py-2">
           <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive" onClick={() => setItemCount(item.id, 0)}>
             <Trash2 /> Remove
           </Button>
-          {changed && (
-            <Button variant="secondary" size="sm" onClick={() => updateItem(item.id, { ...item, price: unit.price })}>
+          {(changed || off > 0) && (
+            <Button variant="secondary" size="sm" onClick={() => updateItem(item.id, { ...item, price: unit.price, discount: 0 })}>
               <RotateCcw /> List price
             </Button>
           )}
