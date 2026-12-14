@@ -152,8 +152,8 @@ function WhoStep({
   const vq = useInfiniteSearch({ getEntity: getVehicles, key: ["vehicles"] });
   const cq = useInfiniteSearch({ getEntity: getCustomers, key: ["customers"] });
   const typing = text.trim() !== "";
-  const vehicles = typing ? vq.data?.pages.flatMap((p) => p.content).slice(0, 4) ?? [] : [];
-  const customers = typing ? cq.data?.pages.flatMap((p) => p.content).slice(0, 4) ?? [] : [];
+  const vehicles = typing ? vq.data?.pages.flatMap((p) => p.content).slice(0, 3) ?? [] : [];
+  const customers = typing ? cq.data?.pages.flatMap((p) => p.content).slice(0, 3) ?? [] : [];
   const loading = typing && (vq.isLoading || cq.isLoading);
 
   return (
@@ -188,14 +188,11 @@ function WhoStep({
       </div>
 
       {loading && (
-        <div className="flex flex-col gap-2">
-          <Skeleton className="h-16 rounded-2xl" />
-          <Skeleton className="h-16 rounded-2xl" />
-        </div>
+        <Skeleton className="-mt-1 h-28 rounded-2xl" />
       )}
 
       {!loading && (vehicles.length > 0 || customers.length > 0) && (
-        <div className="-mt-1 flex flex-col gap-2">
+        <div className="-mt-1 max-h-[300px] divide-y divide-border overflow-y-auto rounded-2xl bg-card/85 ring-1 ring-border">
           {vehicles.map((v) => (
             <Row
               key={"v" + v.id}
@@ -240,7 +237,7 @@ function VehiclesStep({ owner, onPick, onAdd }: { owner: CustomerDto; onPick: (v
     <>
       {q.isLoading && <Skeleton className="h-16 rounded-2xl" />}
       {(q.data ?? []).length > 0 && (
-        <div className="flex flex-col gap-2">
+        <div className="max-h-[300px] divide-y divide-border overflow-y-auto rounded-2xl bg-card/85 ring-1 ring-border">
           {(q.data ?? []).map((v) => (
             <Row
               key={v.id}
@@ -298,13 +295,24 @@ function NewVehicleStep({ owner, onSaved }: { owner: CustomerDto | null; onSaved
   const [plate, setPlate] = useState("");
   const [model, setModel] = useState("");
   const [km, setKm] = useState("");
+  const [addOwner, setAddOwner] = useState(false);
+  const [ownerName, setOwnerName] = useState("");
+  const [ownerPhone, setOwnerPhone] = useState("");
   const kmNum = km ? Number(km.replace(/[^\d]/g, "")) : 0;
+
+  async function resolveOwner(): Promise<CustomerDto> {
+    if (owner) return owner;
+    if (addOwner && ownerName.trim()) {
+      return createCustomer({ id: "", name: ownerName.trim(), contact: ownerPhone.trim(), note: "", address: "" });
+    }
+    return findOrCreateWalkIn();
+  }
 
   const save = useMutation({
     mutationFn: async () =>
       createVehicle({
         id: "",
-        customer: owner ?? (await findOrCreateWalkIn()),
+        customer: await resolveOwner(),
         plateNumber: plate.trim().toUpperCase() || "-",
         makeAndModel: model.trim() || "-",
         vehicleType: type,
@@ -319,7 +327,8 @@ function NewVehicleStep({ owner, onSaved }: { owner: CustomerDto | null; onSaved
       qc.invalidateQueries({ queryKey: ["customer-vehicles"] });
       onSaved(v, kmNum || undefined);
     },
-    onError: (e: Error) => toastError(e.message),
+    onError: (e: Error) =>
+      toastError(/unique|duplicate|exists/i.test(e.message) ? "Someone with that name already exists. Go back and search for them." : e.message),
   });
 
   return (
@@ -371,6 +380,24 @@ function NewVehicleStep({ owner, onSaved }: { owner: CustomerDto | null; onSaved
           <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">km</span>
         </div>
       </div>
+      {!owner &&
+        (addOwner ? (
+          <div className="grid grid-cols-2 gap-2">
+            <Input autoFocus value={ownerName} onChange={(e) => setOwnerName(e.target.value)} placeholder="Owner name" className="h-12 rounded-2xl border-transparent bg-foreground/[0.05] text-[15px]" />
+            <Input value={ownerPhone} onChange={(e) => setOwnerPhone(e.target.value)} inputMode="tel" placeholder="Phone" className="h-12 rounded-2xl border-transparent bg-foreground/[0.05] text-[15px]" />
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setAddOwner(true)}
+            className="flex h-12 items-center justify-between rounded-2xl border border-dashed border-foreground/20 px-4 text-sm hover:bg-foreground/[0.03]"
+          >
+            <span className="text-muted-foreground">Owner · Walk-in</span>
+            <span className="inline-flex items-center gap-1 font-medium">
+              <Plus className="size-3.5" /> Add owner
+            </span>
+          </button>
+        ))}
       <Button type="submit" disabled={save.isPending} className="mt-2 h-14 rounded-full text-base font-semibold">
         {save.isPending ? "Saving…" : "Save and attach"}
       </Button>
@@ -382,30 +409,26 @@ function NewVehicleStep({ owner, onSaved }: { owner: CustomerDto | null; onSaved
 
 function Row({ onClick, icon, title, meta }: { onClick: () => void; icon: React.ReactNode; title: React.ReactNode; meta: React.ReactNode }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="flex items-center gap-3 rounded-2xl bg-card/85 p-3 text-left ring-1 ring-border transition-all hover:bg-card active:scale-[0.99]"
-    >
-      <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-secondary">{icon}</span>
+    <button type="button" onClick={onClick} className="flex h-14 w-full items-center gap-3 px-3 text-left transition-colors hover:bg-foreground/[0.04] active:bg-foreground/[0.07]">
+      <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-secondary [&_svg]:!size-[18px]">{icon}</span>
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-[15px] font-semibold">{title}</span>
-        <span className="truncate text-[13px] text-muted-foreground">{meta}</span>
+        <span className="truncate text-sm font-semibold leading-tight">{title}</span>
+        <span className="truncate text-xs text-muted-foreground">{meta}</span>
       </span>
-      <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+      <ChevronRight className="size-4 shrink-0 text-muted-foreground/70" />
     </button>
   );
 }
 
 function AddRow({ onClick, title, meta }: { onClick: () => void; title: string; meta: string }) {
   return (
-    <button type="button" onClick={onClick} className="flex items-center gap-3 rounded-2xl p-2 -mx-2 text-left hover:bg-foreground/[0.04]">
-      <span className="grid size-11 shrink-0 place-items-center rounded-full border border-dashed border-foreground/30">
+    <button type="button" onClick={onClick} className="-mx-2 flex items-center gap-3 rounded-xl p-2 text-left hover:bg-foreground/[0.04]">
+      <span className="grid size-9 shrink-0 place-items-center rounded-full border border-dashed border-foreground/30">
         <Plus className="size-4" />
       </span>
       <span className="flex min-w-0 flex-col">
-        <span className="text-[15px] font-semibold">{title}</span>
-        <span className="text-[13px] text-muted-foreground">{meta}</span>
+        <span className="text-sm font-semibold leading-tight">{title}</span>
+        <span className="text-xs text-muted-foreground">{meta}</span>
       </span>
     </button>
   );
@@ -413,5 +436,5 @@ function AddRow({ onClick, title, meta }: { onClick: () => void; title: string; 
 
 function Initials({ name }: { name: string }) {
   const s = name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
-  return <span className="grid size-11 place-items-center rounded-xl bg-foreground text-sm font-semibold text-background">{s || "?"}</span>;
+  return <span className="grid size-9 place-items-center rounded-lg bg-foreground text-xs font-semibold text-background">{s || "?"}</span>;
 }

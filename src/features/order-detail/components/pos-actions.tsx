@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { CalendarClock } from "lucide-react";
+import { CalendarClock, X } from "lucide-react";
 import { itemCount, usePosStore } from "../../pos/store/pos";
 import { SaleRequestDto, SaleResponseDto } from "@/features/sale/types/sale.dto";
 import { PaymentType, StatusEnum } from "@/features/sale/types/sale";
@@ -10,7 +10,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useItemSelectionStore } from "@/features/item-selector/store/item-selection";
 import { ItemSelectionEnum } from "@/features/item-selector/types/item-selection-enum";
 import { toastError } from "@/lib/toast";
-import { calculateUnitItemTotalCost, getTotal } from "@/features/sale/utils/sale";
+import { getTotal } from "@/features/sale/utils/sale";
 import { GlassTray } from "@/components/glass-tray";
 import { Input } from "@/components/ui/input";
 import { useState } from "react";
@@ -49,6 +49,7 @@ export function POSActions({ saleId, className, handlePayment }: PosActionsProps
 
   const total = getTotal({ items, maintenanceServices: maintenance.services, discount });
   const owes = Math.max(0, total - paidAmount);
+  const count = items.reduce((n, i) => n + itemCount(i), 0) + maintenance.services.length;
   const isEmpty = items.length === 0 && maintenance.services.length === 0;
 
   const saleMutation = useMutation({
@@ -61,7 +62,8 @@ export function POSActions({ saleId, className, handlePayment }: PosActionsProps
 
   function validate(): boolean {
     if (!pos.customer.id || !pos.vehicle.id) {
-      toastError("Pick a customer and vehicle first");
+      // straight into "Who's this for?" rather than an error
+      window.dispatchEvent(new Event("karas:pick-customer"));
       return false;
     }
     if (items.length === 0 && maintenance.services.length === 0) {
@@ -142,36 +144,15 @@ export function POSActions({ saleId, className, handlePayment }: PosActionsProps
         onBack={step === "hold" ? () => setStep("pay") : undefined}
         stepKey={step}
       >
-            <IssuedDate />
             {step === "pay" ? (
               <>
-                <ul className="flex flex-col gap-2 text-sm max-h-48 overflow-y-auto">
-                  {items.map((i) => (
-                    <li key={i.id} className="flex justify-between gap-3">
-                      <span className="truncate">
-                        {i.unit.product?.name ? `${i.unit.product.name} · ` : ""}
-                        {i.unit.name} × {itemCount(i)}
-                      </span>
-                      <b className="tabular-nums shrink-0">
-                        {money(calculateUnitItemTotalCost(i.price, i.discount, i))}
-                      </b>
-                    </li>
-                  ))}
-                  {maintenance.services.map((s) => (
-                    <li key={s.service.id} className="flex justify-between gap-3">
-                      <span className="truncate">{s.service.name}</span>
-                      <b className="tabular-nums shrink-0">{money(s.price - s.discount)}</b>
-                    </li>
-                  ))}
-                  {discount > 0 && (
-                    <li className="flex justify-between text-muted-foreground">
-                      <span>Discount</span>
-                      <span className="tabular-nums">−{money(discount)}</span>
-                    </li>
-                  )}
-                </ul>
-                <div className="border-t pt-4 text-center">
-                  <div className="text-5xl font-semibold tracking-tight tabular-nums">{money(total)}</div>
+                <div className="flex flex-col items-center gap-3 py-2">
+                  <span className="text-[13px] text-muted-foreground tabular-nums">
+                    {count} {count === 1 ? "item" : "items"}
+                    {discount > 0 && <> · {money(discount)} off</>}
+                  </span>
+                  <span className="text-[56px] font-semibold leading-none tracking-tight tabular-nums">{money(total)}</span>
+                  <IssuedDate />
                 </div>
                 <div className="flex flex-col gap-2">
                   <Button
@@ -242,6 +223,10 @@ export function POSActions({ saleId, className, handlePayment }: PosActionsProps
                 </div>
 
                 <div className="flex items-center justify-between text-sm">
+                  <span className="text-muted-foreground">Sale date</span>
+                  <IssuedDate />
+                </div>
+                <div className="-mt-2 flex items-center justify-between text-sm">
                   <span className="text-muted-foreground">Pay by</span>
                   <Popover>
                     <PopoverTrigger asChild>
@@ -306,19 +291,16 @@ function IssuedDate() {
     setIssuedAt(next > new Date() ? new Date() : next);
   }
   return (
-    <div className="-mt-2 flex items-center justify-between gap-3 text-sm">
-      <span className="text-muted-foreground">Date</span>
       <div className="flex items-center gap-1">
-        {!isNow && (
-          <button type="button" onClick={() => setIssuedAt(null)} className="h-8 rounded-full px-3 text-xs text-muted-foreground hover:bg-foreground/5">
-            Use now
-          </button>
-        )}
         <Popover>
           <PopoverTrigger asChild>
-            <Button variant="outline" size="sm" className="rounded-full font-semibold tabular-nums">
+            <Button
+              variant="secondary"
+              size="sm"
+              className={cn("rounded-full tabular-nums", isNow ? "text-muted-foreground" : "bg-foreground/[0.08] font-semibold")}
+            >
               <CalendarClock className="size-4" />
-              {isNow ? "Now" : format(at, "d MMM yyyy, h:mm a")}
+              {isNow ? "Today, now" : format(at, "EEE d MMM, h:mm a")}
             </Button>
           </PopoverTrigger>
           <PopoverContent align="end" className="w-auto p-0">
@@ -329,7 +311,11 @@ function IssuedDate() {
             </div>
           </PopoverContent>
         </Popover>
+        {!isNow && (
+          <button type="button" aria-label="Use now" title="Use now" onClick={() => setIssuedAt(null)} className="grid size-8 place-items-center rounded-full text-muted-foreground hover:bg-foreground/5">
+            <X className="size-3.5" />
+          </button>
+        )}
       </div>
-    </div>
   );
 }

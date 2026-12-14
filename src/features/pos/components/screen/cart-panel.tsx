@@ -122,6 +122,12 @@ function ContactBlock() {
   const [tray, setTray] = useState(false);
   const [details, setDetails] = useState(false);
 
+  useEffect(() => {
+    const open = () => setTray(true);
+    window.addEventListener("karas:pick-customer", open);
+    return () => window.removeEventListener("karas:pick-customer", open);
+  }, []);
+
   const plate = hasVehicle && vehicle.plateNumber && vehicle.plateNumber !== "-" ? vehicle.plateNumber : null;
   const model = hasVehicle && vehicle.makeAndModel && vehicle.makeAndModel !== "-" ? vehicle.makeAndModel : null;
   const phone = customer?.contact && customer.contact !== "-" ? customer.contact : null;

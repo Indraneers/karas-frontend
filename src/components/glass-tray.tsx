@@ -32,7 +32,7 @@ export function GlassTray({
       <DialogContent
         showCloseButton={false}
         className={cn(
-          "gap-0 overflow-hidden rounded-[30px] p-0 sm:max-w-[440px]",
+          "top-[12vh] translate-y-0 gap-0 overflow-hidden rounded-[30px] p-0 sm:max-w-[440px]",
           "bg-card/72 ring-1 ring-white/70 dark:ring-white/10 backdrop-blur-2xl backdrop-saturate-[1.8]",
           "shadow-[0_30px_90px_-24px_rgba(18,18,17,.45),inset_0_1px_0_rgba(255,255,255,.7)] dark:shadow-[0_30px_90px_-24px_rgba(0,0,0,.8)]",
           className
@@ -85,7 +85,7 @@ function AutoHeight({ children }: { children: React.ReactNode }) {
   return (
     <div
       style={{ height: h }}
-      className="max-h-[min(78vh,720px)] overflow-y-auto transition-[height] duration-300 ease-[cubic-bezier(.2,.9,.25,1.15)] motion-reduce:transition-none"
+      className="max-h-[min(76vh,680px)] overflow-y-auto transition-[height] duration-300 ease-[cubic-bezier(.2,.9,.25,1.15)] motion-reduce:transition-none"
     >
       <div ref={inner}>{children}</div>
     </div>
