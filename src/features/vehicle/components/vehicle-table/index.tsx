@@ -7,7 +7,7 @@ import { useState } from "react";
 import { ContextOption } from "@/types/context-options";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { Edit } from "lucide-react";
+import { SquarePen } from "lucide-react";
 import { Vehicle } from "../../types/vehicle";
 import { deleteVehicle } from "../../api/vehicle";
 import { DeleteWithConfirmation } from "@/components/delete-with-confirmation";
@@ -39,7 +39,7 @@ export function VehicleTable({
       },
       content: (
         <>
-          <Edit /> Edit Vehicle
+          <SquarePen /> Edit Vehicle
         </>
       ),
     },

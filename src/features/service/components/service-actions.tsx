@@ -2,7 +2,7 @@ import { ServiceDto } from "../types/service.dto";
 import { useNavigate } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { DropdownAction } from "@/components/dropdown-action";
-import { Edit } from "lucide-react";
+import { SquarePen } from "lucide-react";
 import { Service } from "../types/service";
 import { DropdownActionItem } from "@/types/context-options";
 import { DeleteWithConfirmation } from "@/components/delete-with-confirmation";
@@ -28,7 +28,7 @@ export function ServiceActions({ value, handleDelete }: ServiceActionsProps) {
       },
       content: (
         <>
-          <Edit /> Edit Service
+          <SquarePen /> Edit Service
         </>
       ),
     },

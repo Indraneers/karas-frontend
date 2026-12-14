@@ -10,7 +10,7 @@ import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ContextOption } from "@/types/context-options";
 import { onClickUrl } from "@/lib/link";
-import { BadgeDollarSign, Printer, Edit } from "lucide-react";
+import { BadgeDollarSign, Printer, SquarePen } from "lucide-react";
 import { useSearchPagination } from "@/hooks/use-search-pagination";
 import { DeleteWithConfirmation } from "@/components/delete-with-confirmation";
 
@@ -72,7 +72,7 @@ export function SalesTable({
       },
       content: (
         <>
-          <Edit /> Edit
+          <SquarePen /> Edit
         </>
       ),
     },

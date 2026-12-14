@@ -7,7 +7,7 @@ import { useState } from "react";
 import { ContextOption } from "@/types/context-options";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { Edit } from "lucide-react";
+import { SquarePen } from "lucide-react";
 import { deleteProduct } from "../../api/product";
 import { DeleteWithConfirmation } from "@/components/delete-with-confirmation";
 
@@ -40,7 +40,7 @@ export function ProductTable({
       },
       content: (
         <>
-          <Edit /> Edit Product
+          <SquarePen /> Edit Product
         </>
       ),
     },

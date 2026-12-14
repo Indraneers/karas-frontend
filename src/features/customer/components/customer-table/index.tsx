@@ -8,7 +8,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { Customer } from "../../types/customer";
 import { ContextOption } from "@/types/context-options";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
-import { Edit } from "lucide-react";
+import { SquarePen } from "lucide-react";
 import { deleteCustomer } from "../../api/customer";
 import { DeleteWithConfirmation } from "@/components/delete-with-confirmation";
 
@@ -38,7 +38,7 @@ export function CustomerTable({
       },
       content: (
         <>
-          <Edit /> Edit Customer
+          <SquarePen /> Edit Customer
         </>
       ),
     },

@@ -1,7 +1,7 @@
 import { DropdownAction } from "@/components/dropdown-action";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { Edit } from "lucide-react";
+import { SquarePen } from "lucide-react";
 import { CategoryDto } from "../types/category.dto";
 import { Category } from "../types/category";
 import { DropdownActionItem } from "@/types/context-options";
@@ -29,7 +29,7 @@ export function CategoryActions({ value, handleDelete }: CategoryActionsProps) {
       },
       content: (
         <>
-          <Edit /> Edit Category
+          <SquarePen /> Edit Category
         </>
       ),
     },

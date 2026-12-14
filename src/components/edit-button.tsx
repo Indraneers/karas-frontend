@@ -1,6 +1,6 @@
 import { useNavigate } from "@tanstack/react-router";
 import { Button } from "./ui/button";
-import { Edit } from "lucide-react";
+import { SquarePen } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function EditButton({ to, className }: { to: string, className?: string }) {
@@ -18,7 +18,7 @@ export function EditButton({ to, className }: { to: string, className?: string }
       }}
       size="icon"
     >
-      <Edit />
+      <SquarePen />
     </Button>
   );
 }

@@ -8,7 +8,7 @@ import { ContextOption } from "@/types/context-options";
 import { deleteUnit } from "../../api/unit";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { Edit } from "lucide-react";
+import { SquarePen } from "lucide-react";
 import { DeleteWithConfirmation } from "@/components/delete-with-confirmation";
 
 interface UnitTablePage {
@@ -40,7 +40,7 @@ export function UnitTable({
       },
       content: (
         <>
-          <Edit /> Edit Unit
+          <SquarePen /> Edit Unit
         </>
       ),
     },
