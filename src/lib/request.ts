@@ -1,4 +1,4 @@
-import { getUser } from '@/features/auth/utils/get-user';
+import { freshToken, renewToken } from '@/features/auth/utils/session';
 import axios, { AxiosRequestConfig, AxiosResponse } from 'axios';
 import { toApiError } from './api-error';
 
@@ -12,9 +12,8 @@ export const client = (() => {
 
 
   instance.interceptors.request.use(
-    (config) => {
-      const user = getUser();
-      const token = user?.access_token;
+    async (config) => {
+      const token = await freshToken();
       if (token) {
         // Attach token to the Authorization header
         config.headers['Authorization'] = `Bearer ${ token }`;
@@ -22,6 +21,22 @@ export const client = (() => {
       return config;
     },
     (error) => {
+      return Promise.reject(error);
+    }
+  );
+
+  instance.interceptors.response.use(
+    (response) => response,
+    async (error) => {
+      const config = error?.config;
+      if (error?.response?.status === 401 && config && !config._retried) {
+        config._retried = true;
+        const token = await renewToken();
+        if (token) {
+          config.headers['Authorization'] = `Bearer ${ token }`;
+          return instance(config);
+        }
+      }
       return Promise.reject(error);
     }
   );

@@ -9,6 +9,7 @@ import { onSigninCallback, userManager } from '@/features/auth/config/oidc-confi
 import { useEffect, useState } from 'react';
 import { LoadingPage } from '@/components/loading-page';
 import { ThemeProvider } from 'next-themes';
+import { renewToken, signInAgain, watchSession } from '@/features/auth/utils/session';
 
 // Register the router instance for type safety
 declare module '@tanstack/react-router' {
@@ -36,6 +37,12 @@ function AuthorizedRouter({ children }: { children: React.ReactNode}) {
       setHasTriedSignin(true);
     }
   }, [auth, hasTriedSignin]);
+
+  useEffect(() => watchSession(), []);
+
+  // Silent renew failed in the background (e.g. the laptop slept past the session): sign in again.
+  useEffect(() => auth.events.addSilentRenewError(() => signInAgain()), [auth.events]);
+  useEffect(() => auth.events.addAccessTokenExpired(() => void renewToken()), [auth.events]);
 
   if (!auth.isAuthenticated) {
     return (
