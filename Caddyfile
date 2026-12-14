@@ -26,17 +26,3 @@
 		file_server
 	}
 }
-
-# ---- MinIO: S3 API + web console ----
-{$MINIO_HOSTNAME} {
-	tls internal
-	# Console (strips /minio/ui prefix, like the old nginx rewrite). Websockets work automatically.
-	handle_path /minio/ui/* {
-		reverse_proxy minio:9001
-	}
-
-	# S3 API (large uploads stream fine; Caddy has no default body-size limit)
-	handle {
-		reverse_proxy minio:9000
-	}
-}
