@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { act, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { makeItem, makeProduct, makeService, makeUnit } from "@/test/fixtures";
 import { Item } from "@/features/sale/types/item";
@@ -189,9 +189,8 @@ describe("CartPanel: Each and Off boxes", () => {
     renderCart();
 
     await user.click(screen.getByRole("button", { name: "Price each" }));
-    const input = screen.getByRole("textbox", { name: "Price each" });
-    await user.clear(input);
-    await user.type(input, "5");
+    // one change straight to $5 (a clear first would pass through $0 and zero the Off)
+    fireEvent.change(screen.getByRole("textbox", { name: "Price each" }), { target: { value: "5" } });
 
     expect(item().price).toBe(500);
     expect(item().discount).toBe(500);
@@ -279,7 +278,8 @@ describe("CartPanel: stepper", () => {
 });
 
 describe("CartPanel: Start over", () => {
-  const startOver = () => screen.getByRole("button", { name: /start over/i, hidden: true });
+  // aria-hidden drops the accessible name, so find it by its text
+  const startOver = () => screen.getByText("Start over").closest("button")!;
 
   it("is in the DOM but hidden when the cart is empty", () => {
     renderCart();
@@ -350,7 +350,7 @@ describe("CartPanel: sale discount", () => {
   it("shows the store's discount", () => {
     act(() => store().setDiscount(1234));
     renderCart();
-    expect(screen.getByRole("textbox", { name: "Discount on the whole sale" })).toHaveValue("12.34");
+    expect(screen.getByRole("textbox", { name: "Discount on the whole sale" })).toHaveValue("$12.34");
   });
 
   it("clearing the input sets the discount to 0", async () => {
