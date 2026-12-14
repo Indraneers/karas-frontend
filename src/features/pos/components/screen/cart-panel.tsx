@@ -35,15 +35,20 @@ export function CartPanel({ saleId, handlePayment, className }: CartPanelProps) 
 
   return (
     <aside className={cn("flex min-h-0 flex-col bg-card", className)}>
-      <header className="flex items-start justify-between gap-3 px-6 pt-6">
+      <header className="flex h-[58px] items-center justify-between gap-3 px-6 pt-6">
         <h2 className="text-[26px] font-bold leading-none tracking-tight">{saleId ? "Edit sale" : "New sale"}</h2>
         <div className="flex items-center gap-2">
           {saleId && <span className="font-mono text-xs text-muted-foreground">{saleId}</span>}
-          {!saleId && !empty && (
+          {!saleId && (
             <button
               type="button"
               onClick={() => setConfirmClear(true)}
-              className="inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] text-muted-foreground hover:bg-secondary hover:text-foreground"
+              aria-hidden={empty}
+              tabIndex={empty ? -1 : 0}
+              className={cn(
+                "inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] text-muted-foreground transition-opacity duration-200 hover:bg-secondary hover:text-foreground",
+                empty && "pointer-events-none opacity-0"
+              )}
             >
               <RotateCcw className="size-3.5" /> Start over
             </button>
