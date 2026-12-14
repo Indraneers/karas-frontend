@@ -35,9 +35,9 @@ export function OdometerField({ className, bare }: { className?: string; bare?: 
   return (
     <label
       className={cn(
-        "flex items-center gap-2",
+        "group flex cursor-text items-center gap-2",
         bare
-          ? "h-11 px-3 focus-within:bg-secondary/60"
+          ? "h-12 px-3"
           : "h-10 rounded-[10px] border border-input bg-card px-3 focus-within:border-foreground/40 focus-within:ring-2 focus-within:ring-ring/40",
         warn && !bare && "border-warning/60",
         className
@@ -45,19 +45,28 @@ export function OdometerField({ className, bare }: { className?: string; bare?: 
     >
       <Gauge className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.8} />
       <span className="shrink-0 text-[13px] text-muted-foreground">{t("mileage.now")}</span>
-      <input
-        inputMode="numeric"
-        aria-label={t("mileage.now")}
-        className="min-w-0 flex-1 bg-transparent text-right text-[15px] font-semibold text-foreground tabular-nums outline-none placeholder:font-normal placeholder:text-muted-foreground/60"
-        placeholder="Enter km"
-        value={text}
-        onChange={(e) => {
-          const digits = e.target.value.replace(/[^\d]/g, "").slice(0, 8);
-          setText(digits ? Number(digits).toLocaleString() : "");
-          setMileage(digits ? Number(digits) : null);
-        }}
-      />
-      <span className="shrink-0 text-[13px] text-muted-foreground">km</span>
+      <span
+        className={cn(
+          "ml-auto flex min-w-0 items-center gap-1.5",
+          bare &&
+            "h-8 w-36 rounded-[10px] border border-input bg-card px-2.5 shadow-[inset_0_1px_0_rgba(0,0,0,0.03)] transition-colors hover:border-foreground/30 group-focus-within:border-foreground/40 group-focus-within:ring-2 group-focus-within:ring-ring/40",
+          bare && warn && "border-warning/60"
+        )}
+      >
+        <input
+          inputMode="numeric"
+          aria-label={t("mileage.now")}
+          className="min-w-0 flex-1 bg-transparent text-right text-[15px] font-semibold text-foreground tabular-nums outline-none placeholder:font-normal placeholder:text-muted-foreground/60"
+          placeholder={last ? last.toLocaleString() : "0"}
+          value={text}
+          onChange={(e) => {
+            const digits = e.target.value.replace(/[^\d]/g, "").slice(0, 8);
+            setText(digits ? Number(digits).toLocaleString() : "");
+            setMileage(digits ? Number(digits) : null);
+          }}
+        />
+        <span className="shrink-0 text-[13px] text-muted-foreground">km</span>
+      </span>
       {warn ? (
         <span className="shrink-0 rounded-[5px] bg-warning-soft px-1.5 py-0.5 text-xs font-medium text-warning">{warn}</span>
       ) : last ? (
