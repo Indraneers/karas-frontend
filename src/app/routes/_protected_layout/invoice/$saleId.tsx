@@ -147,13 +147,13 @@ export function InvoiceStatusBadge({ statusEnum }: { statusEnum: StatusEnum }) {
   return (
     <>
       {statusEnum === StatusEnum.PAID && (
-        <Badge className="bg-emerald-600 text-white border-transparent shadow-none font-semibold text-sm uppercase tracking-[0.16em] px-3.5 py-1 rounded-md">
+        <Badge variant="info-green" className="h-7 px-2.5 text-sm">
           Paid
         </Badge>
       )}
       {statusEnum === StatusEnum.HOLD && (
-        <Badge className="bg-amber-500 text-white border-transparent shadow-none font-semibold text-sm uppercase tracking-[0.16em] px-3.5 py-1 rounded-md">
-          Hold
+        <Badge variant="info-amber" className="h-7 px-2.5 text-sm">
+          Held
         </Badge>
       )}
     </>
@@ -168,13 +168,13 @@ export function InvoicePaymentTypeBadge({
   return (
     <>
       {paymentType === PaymentType.BANK && (
-        <Badge className="bg-sky-600 text-white border-transparent shadow-none font-semibold text-sm uppercase tracking-[0.16em] px-3.5 py-1 rounded-md">
-          By Bank
+        <Badge variant="secondary" className="h-7 px-2.5 text-sm">
+          Bank
         </Badge>
       )}
       {paymentType === PaymentType.CASH && (
-        <Badge className="bg-emerald-600 text-white border-transparent shadow-none font-semibold text-sm uppercase tracking-[0.16em] px-3.5 py-1 rounded-md">
-          By Cash
+        <Badge variant="secondary" className="h-7 px-2.5 text-sm">
+          Cash
         </Badge>
       )}
     </>

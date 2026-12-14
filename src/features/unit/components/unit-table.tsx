@@ -86,7 +86,7 @@ export function ToBaseUnitCell({ product, toBaseUnit }: ToBaseUnitCellProps) {
         <div className="flex items-center">
           {convertBaseQuantityToDisplayQuantity(toBaseUnit)}
           <span><Dot /></span> 
-          <Badge className="border-primary text-primary" variant='outline'>1{product.baseUnit}</Badge>
+          <Badge variant='outline'>1{product.baseUnit}</Badge>
         </div>
       }
       {

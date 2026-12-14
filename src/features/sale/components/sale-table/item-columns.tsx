@@ -21,7 +21,7 @@ export const itemColumns: AppColumnDef<Item>[] = [
     accessorKey: "type",
     header: () => <div className="font-medium text-muted-foreground">Type</div>,
     cell: () => (
-      <Badge variant="outline" className="text-[10px] font-medium">
+      <Badge variant="outline">
         Product
       </Badge>
     ),

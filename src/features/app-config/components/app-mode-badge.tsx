@@ -9,9 +9,7 @@ export function AppModeBadge({ className }: { className?: string }) {
     <Badge
       variant="outline"
       className={cn([
-        "font-semibold uppercase tracking-wider",
-        mode === AppMode.WHOLESALE && 'border-warning text-warning',
-        mode === AppMode.STORE && 'border-primary text-primary',
+        mode === AppMode.WHOLESALE && 'bg-warning-soft text-warning',
         className
       ])}
     >

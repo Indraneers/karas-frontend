@@ -86,7 +86,7 @@ function CustomerInformation({
             <Badge
               variant="outline"
               className={cn([
-                "border-primary px-1 py-0 mt-1 rounded-full h-4 font-normal text-[10px] text-primary",
+                "mt-1",
                 "hidden",
                 customer.contact && "flex",
               ])}

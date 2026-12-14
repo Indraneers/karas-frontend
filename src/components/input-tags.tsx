@@ -49,7 +49,7 @@ const InputTags = React.forwardRef<HTMLInputElement, InputTagsProps>(
         )}
       >
         {value.map((item) => (
-          <Badge key={item} variant="secondary" className="bg-accent hover:bg-accent/80 transition-colors text-accent-foreground">
+          <Badge key={item} variant="secondary">
             {item}
             <button
               type="button"

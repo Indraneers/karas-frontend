@@ -138,7 +138,6 @@ export function UnitSelectionCard({ unit }: UnitSelectionCardProps) {
                 variant={
                   stockCount === 0 ? "destructive" : lowStock ? "info-orange" : "info-green"
                 }
-                className="text-[10px]"
               >
                 {stockCount} left
               </Badge>
@@ -222,7 +221,7 @@ export function UnitSearchResultCard({ unit }: { unit: Unit }) {
               )}
             </div>
             <div className="mt-auto pt-2 flex items-end justify-between gap-2">
-              <Badge variant={stockCount === 0 ? "destructive" : lowStock ? "info-orange" : "info-green"} className="text-[10px]">
+              <Badge variant={stockCount === 0 ? "destructive" : lowStock ? "info-orange" : "info-green"}>
                 {stockCount} left
               </Badge>
               <div className="font-display tabular-nums text-foreground text-base">

@@ -18,7 +18,7 @@ export function OrderDetails({ saleId, handlePayment }: OrderDetailsProps) {
           Order
         </h2>
         {saleId && (
-          <Badge variant="outline" className="font-mono text-[10px]">
+          <Badge variant="outline" className="font-mono">
             {saleId.slice(0, 8)}
           </Badge>
         )}

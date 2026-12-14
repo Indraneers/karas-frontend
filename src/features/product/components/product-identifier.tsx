@@ -5,7 +5,7 @@ export function ProductIdentifier({ identifier, className } : { identifier?: str
   return (
     <span
       className={cn(
-        "inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wider bg-warning-soft text-warning",
+        "inline-flex h-6 items-center whitespace-nowrap rounded-[5px] bg-secondary px-2 text-xs font-medium text-foreground",
         className
       )}
     >

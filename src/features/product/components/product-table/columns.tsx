@@ -42,7 +42,7 @@ export const columns: AppColumnDef<Product>[] = [
     accessorKey: 'subcategory.name',
     header: 'Category',
     cell: ({ row }) => (
-      <Badge variant='outline' className="border-border text-foreground">
+      <Badge variant='outline'>
         {row.original.subcategory.name}
       </Badge>
     )
@@ -60,7 +60,7 @@ export const columns: AppColumnDef<Product>[] = [
     cell: ({ row }) => (
       <>
         {row.original.variable && 
-          <Badge className="border-primary text-primary" variant='outline'>
+          <Badge variant='outline'>
             1{row.original.baseUnit}
           </Badge>
         }

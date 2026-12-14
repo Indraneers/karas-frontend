@@ -10,7 +10,7 @@ interface UnitQuantityBadgeProps {
 
 export function UnitQuantityBadge({ variable, baseUnit, quantity, toBaseUnit }: UnitQuantityBadgeProps) {
   return (
-    <Badge className="font-medium group-hover:text-background" variant="outline">
+    <Badge variant="outline">
       {
         variable &&
       <>

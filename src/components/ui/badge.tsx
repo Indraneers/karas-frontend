@@ -4,31 +4,24 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 import { Slot } from "radix-ui";
 
+// One tag shape everywhere (design language): square 5px, 24px tall, soft fill,
+// no border, no pill, no dot. Colour says the meaning, never decoration.
 const badgeVariants = cva(
-  "inline-flex items-center px-2.5 py-0.5 border rounded-md focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 font-semibold text-xs transition-colors",
+  "inline-flex h-6 items-center gap-1 whitespace-nowrap rounded-[5px] border-0 px-2 text-xs font-medium tabular-nums transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-3.5",
   {
     variants: {
       variant: {
-        default:
-          "border-transparent bg-primary text-primary-foreground hover:bg-primary/80",
-        secondary:
-          "border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        destructive:
-          "border-transparent bg-destructive text-destructive-foreground hover:bg-destructive/80",
-        outline: "text-foreground",
-        "info-primary":
-          "bg-primary/10 border-primary/30 rounded-full text-primary/70",
-        "info-green":
-          "bg-success-soft border-success rounded-full text-success",
-        "info-dark-green":
-          "bg-success-soft border-success rounded-full text-success",
-        "info-amber-dark":
-          "bg-warning-soft border-warning rounded-full text-warning",
-        "info-amber":
-          "bg-warning-soft border-warning rounded-full text-warning",
-        "info-orange":
-          "bg-warning-soft border-warning rounded-full text-warning",
-        "info-blue": "bg-muted border-foreground rounded-full text-foreground",
+        default: "bg-foreground text-background",
+        secondary: "bg-secondary text-secondary-foreground",
+        destructive: "bg-danger-soft text-destructive",
+        outline: "bg-secondary text-foreground",
+        "info-primary": "bg-secondary text-foreground",
+        "info-green": "bg-success-soft text-success",
+        "info-dark-green": "bg-success-soft text-success",
+        "info-amber-dark": "bg-warning-soft text-warning",
+        "info-amber": "bg-warning-soft text-warning",
+        "info-orange": "bg-warning-soft text-warning",
+        "info-blue": "bg-secondary text-foreground",
       },
     },
     defaultVariants: { variant: "default" },
