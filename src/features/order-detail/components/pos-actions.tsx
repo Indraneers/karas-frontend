@@ -13,7 +13,7 @@ import { toastError } from "@/lib/toast";
 import { getTotal } from "@/features/sale/utils/sale";
 import { GlassTray } from "@/components/glass-tray";
 import { Input } from "@/components/ui/input";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "react-oidc-context";
 import { addDays, format, startOfDay } from "date-fns";
 import { Calendar } from "@/components/ui/calendar";
@@ -113,7 +113,7 @@ export function POSActions({ saleId, className, handlePayment }: PosActionsProps
     setOpen(false);
     resetPos();
     setSelector(ItemSelectionEnum.CATEGORY);
-    navigate({ to: "/sales/" + data.id + "?print=true" });
+    navigate({ to: "/sales/$saleId", params: { saleId: data.id }, search: { print: true } });
   }
 
   const pending = saleMutation.isPending;
@@ -182,18 +182,7 @@ export function POSActions({ saleId, className, handlePayment }: PosActionsProps
                   </label>
                   <div className="flex items-center rounded-2xl bg-muted px-4 h-16 focus-within:ring-2 focus-within:ring-ring">
                     <span className="text-3xl font-semibold text-muted-foreground">$</span>
-                    <input
-                      id="paid-now"
-                      inputMode="decimal"
-                      autoFocus
-                      value={paidAmount ? convertRawCurrencyToDisplayCurrency(paidAmount).replace(/\.00$/, "") : ""}
-                      placeholder="0"
-                      onChange={(e) => {
-                        const v = Number(e.target.value.replace(/[^0-9.]/g, ""));
-                        setPaidAmount(Number.isFinite(v) ? Math.round(v * 100) : 0);
-                      }}
-                      className="w-full bg-transparent text-3xl font-semibold tabular-nums outline-none pl-1"
-                    />
+                    <DepositInput cents={paidAmount} onChange={setPaidAmount} />
                   </div>
                   <div className="flex gap-2">
                     {[
@@ -317,5 +306,32 @@ function IssuedDate() {
           </button>
         )}
       </div>
+  );
+}
+
+
+/** Typed text is kept as-is so "12." and "12.5" can be typed; the store gets cents. */
+function DepositInput({ cents, onChange }: { cents: number; onChange: (c: number) => void }) {
+  const [text, setText] = useState(cents ? String(cents / 100) : "");
+  useEffect(() => {
+    setText((cur) => (Math.round(Number(cur || 0) * 100) === cents ? cur : cents ? String(cents / 100) : ""));
+  }, [cents]);
+  return (
+    <input
+      id="paid-now"
+      inputMode="decimal"
+      autoFocus
+      value={text}
+      placeholder="0"
+      onChange={(e) => {
+        let v = e.target.value.replace(/[^0-9.]/g, "");
+        const [whole, ...rest] = v.split(".");
+        if (rest.length) v = whole + "." + rest.join("").slice(0, 2);
+        setText(v);
+        const n = Number(v);
+        onChange(Number.isFinite(n) ? Math.round(n * 100) : 0);
+      }}
+      className="w-full bg-transparent pl-1 text-3xl font-semibold tabular-nums outline-none"
+    />
   );
 }

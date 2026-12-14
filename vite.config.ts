@@ -29,6 +29,8 @@ export default defineConfig(({ mode }) => {
   server: {
     host: true,
     strictPort: true,
+    // lets a Cloudflare quick tunnel show this dev server to someone else
+    allowedHosts: [".trycloudflare.com", ".ngrok-free.app", ".ngrok.app"],
     port: 5173,
     watch: {
       usePolling: true,
