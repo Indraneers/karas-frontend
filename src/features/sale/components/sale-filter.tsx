@@ -158,7 +158,7 @@ export function SalesPopupFilter() {
       <PopoverTrigger asChild>
         <Button variant="outline" size="sm" className="h-8 gap-1.5">
           <Filter className="size-3.5" strokeWidth={1.8} />
-          Filter Sales
+          Filter
         </Button>
       </PopoverTrigger>
       <PopoverContent

@@ -5,15 +5,13 @@ import { getSales } from "@/features/sale/api/sale";
 import { SaleResponseDto } from "@/features/sale/types/sale.dto";
 import { StatusEnum } from "@/features/sale/types/sale";
 import { saleTotal } from "@/features/sale/components/sales-history";
-import { StatusBadge } from "@/features/sale/components/status-badge";
-import { getVehicleIcon } from "@/features/vehicle/utils/vehicle";
+import { SaleRow } from "@/features/sale/components/sale-rows";
 import { VehicleType } from "@/features/vehicle/types/vehicle";
 import { convertRawCurrencyToDisplayCurrency } from "@/features/currency/utils/currency";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
 const money = (c: number) => (c < 0 ? "−$" : "$") + convertRawCurrencyToDisplayCurrency(Math.abs(Math.round(c)));
-const shown = (s?: string | null) => (s && s.trim() && s !== "-" ? s : null);
 
 async function salesBetween(from: Date, to: Date): Promise<SaleResponseDto[]> {
   const out: SaleResponseDto[] = [];
@@ -145,33 +143,9 @@ function LatestSales({ sales, loading }: { sales?: SaleResponseDto[]; loading: b
             </Link>
           </div>
         )}
-        {rows.map((s) => {
-          const plate = shown(s.vehicle?.plateNumber);
-          const model = shown(s.vehicle?.makeAndModel);
-          const items = s.items.map((i) => i.unit?.product?.name).filter(Boolean);
-          const owes = s.status === StatusEnum.HOLD ? Math.max(0, saleTotal(s) - (s.paidAmount ?? 0)) : 0;
-          return (
-            <Link
-              key={s.id}
-              to="/sales/$saleId"
-              params={{ saleId: s.id }}
-              className="grid h-[60px] grid-cols-[56px_40px_minmax(0,1fr)_auto_96px] items-center gap-4 border-b px-4 transition-colors hover:bg-background lg:grid-cols-[64px_40px_minmax(0,1fr)_minmax(0,260px)_auto_104px] lg:px-6"
-            >
-              <span className="text-[13px] text-muted-foreground tabular-nums">{format(new Date(s.createdAt), "HH:mm")}</span>
-              <span className="grid size-10 place-items-center rounded-xl bg-secondary [&_svg]:size-5">{getVehicleIcon(s.vehicle?.vehicleType)}</span>
-              <span className="flex min-w-0 flex-col">
-                <span className={cn("truncate text-[15px] font-semibold", plate && "font-mono")}>{plate ?? model ?? "Walk-in"}</span>
-                <span className="truncate text-[13px] text-muted-foreground">{[s.customer?.name, plate ? model : null].filter(Boolean).join(" · ")}</span>
-              </span>
-              <span className="hidden truncate text-[13px] text-muted-foreground lg:block">
-                {items.slice(0, 2).join(", ")}
-                {items.length > 2 && ` +${items.length - 2}`}
-              </span>
-              <StatusBadge status={s.status as StatusEnum} owes={owes ? money(owes) : undefined} />
-              <span className="text-right text-[15px] font-semibold tabular-nums">{money(saleTotal(s))}</span>
-            </Link>
-          );
-        })}
+        {rows.map((s) => (
+          <SaleRow key={s.id} sale={s} />
+        ))}
       </div>
     </section>
   );

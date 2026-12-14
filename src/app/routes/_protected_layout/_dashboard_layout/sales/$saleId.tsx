@@ -1,20 +1,14 @@
-import { LoadingSpinner } from "@/components/loading-spinner";
 import { Section } from "@/components/section";
 import { SectionContent } from "@/components/section-content";
 import { SectionHeader } from "@/components/section-header";
-import { Card, CardContent } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TypographyH1 } from "@/components/ui/typography/h1";
 import { getSaleById } from "@/features/sale/api/sale";
-import { CustomerInformation } from "@/features/sale/components/customer-information";
-import { SaleInformation } from "@/features/sale/components/sale-information";
-import { SaleTable } from "@/features/sale/components/sale-table";
-import { VehicleInformation } from "@/features/sale/components/vehicle-information";
 import { convertSaleResponseDtoToSale } from "@/features/sale/utils/sale";
 import { openInNewTab } from "@/lib/link";
 import { useQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { SaleDetail } from "@/features/sale/components/sale-detail";
 import { useCallback, useEffect, useRef } from "react";
 
 interface SaleDetailSearch {
@@ -55,93 +49,46 @@ function SaleDetailPage() {
   }, [goToPrint, print, isSuccess]);
 
   if (isError) {
-    return "error";
-  }
-
-  if (isLoading || !data) {
     return (
       <Section>
         <SectionHeader>
-          <TypographyH1>Sale</TypographyH1>
-          <p className="mt-1 text-sm text-muted-foreground">Loading sale details…</p>
+          <TypographyH1>Sale {saleId}</TypographyH1>
         </SectionHeader>
         <SectionContent>
-      <div className="gap-4 grid grid-cols-1 xl:grid-cols-4 py-4 h-full">
-        <div className="xl:block flex space-x-6 xl:space-x-0 xl:space-y-4">
-          <Card>
-            <CardContent className="mt-4">
-              <Skeleton className="w-full h-12" />
-              <Skeleton className="mt-2 w-full h-8" />
-              <Skeleton className="mt-4 w-[100px] h-8" />
-              <Skeleton className="mt-4 w-full h-8" />
-            </CardContent>
-          </Card>
-          <Separator className="mt-3 mb-2" />
-          <Card>
-            <CardContent className="mt-4">
-              <Skeleton className="w-full h-8" />
-              <Skeleton className="mt-2 w-full h-8" />
-              <Skeleton className="mt-4 w-full h-8" />
-            </CardContent>
-          </Card>
-          <Separator className="mt-3 mb-2" />
-          <Card>
-            <CardContent className="mt-4">
-              <Skeleton className="w-full h-8" />
-              <Skeleton className="mt-2 w-full h-8" />
-              <Skeleton className="mt-4 w-full h-8" />
-              <Skeleton className="mt-2 w-full h-8" />
-            </CardContent>
-          </Card>
-        </div>
-        <div className="xl:col-span-3 h-full">
-          {isLoading && (
-            <div className="place-content-center grid h-full">
-              <LoadingSpinner className="w-80 h-80" />
-            </div>
-          )}
-        </div>
-      </div>
+          <p className="py-16 text-center text-sm text-muted-foreground">This sale couldn't be loaded. It may have been deleted.</p>
         </SectionContent>
       </Section>
     );
   }
 
-  const sale = convertSaleResponseDtoToSale(data);
-
   return (
-    <Section>
-      <SectionHeader>
-        <TypographyH1>Sale</TypographyH1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Invoice details and items for this sale.
-        </p>
+    <Section className="pb-12">
+      <SectionHeader className="justify-start gap-2">
+        <Link to="/sales" className="text-sm text-muted-foreground hover:text-foreground">Sales</Link>
+        <span className="text-muted-foreground/50">/</span>
+        <TypographyH1 className="font-mono">{saleId}</TypographyH1>
       </SectionHeader>
-      <SectionContent>
-    <div className="gap-4 grid grid-cols-1 xl:grid-cols-4 py-4 h-full">
-      <div className="xl:block flex space-x-4 xl:space-x-0 xl:space-y-4">
-        <Card>
-          <CardContent className="mt-4">
-            <SaleInformation sale={sale} />
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="mt-4">
-            <CustomerInformation customer={sale.customer} />
-          </CardContent>
-        </Card>
-        <Card className="grow">
-          <CardContent className="mt-4">
-            <VehicleInformation vehicle={sale.vehicle} />
-          </CardContent>
-        </Card>
-      </div>
-      <Card className="xl:col-span-3 h-full">
-        <CardContent className="mt-4">
-          <SaleTable sale={sale} />
-        </CardContent>
-      </Card>
-    </div>
+      <SectionContent className="pt-2">
+        {isLoading || !data ? (
+          <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_360px]">
+            <div className="space-y-6">
+              <Skeleton className="h-4 w-24" />
+              <Skeleton className="h-14 w-64 rounded-xl" />
+              <div className="space-y-3 pt-6">
+                {Array.from({ length: 3 }).map((_, i) => (
+                  <Skeleton key={i} className="h-14 w-full rounded-xl" />
+                ))}
+              </div>
+            </div>
+            <div className="space-y-4">
+              <Skeleton className="h-20 w-full rounded-[20px]" />
+              <Skeleton className="h-20 w-full rounded-[20px]" />
+              <Skeleton className="h-32 w-full rounded-[20px]" />
+            </div>
+          </div>
+        ) : (
+          <SaleDetail sale={convertSaleResponseDtoToSale(data)} />
+        )}
       </SectionContent>
     </Section>
   );

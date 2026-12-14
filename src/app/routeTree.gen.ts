@@ -28,6 +28,7 @@ import { Route as Protected_layoutDashboard_layoutServicesIndexRouteImport } fro
 import { Route as Protected_layoutDashboard_layoutServicesCreateRouteImport } from './routes/_protected_layout/_dashboard_layout/services/create'
 import { Route as Protected_layoutDashboard_layoutSettingInvoiceRouteImport } from './routes/_protected_layout/_dashboard_layout/setting/invoice'
 import { Route as Protected_layoutDashboard_layoutVehiclesIndexRouteImport } from './routes/_protected_layout/_dashboard_layout/vehicles/index'
+import { Route as Protected_layoutDashboard_layoutVehiclesVehicleIdRouteImport } from './routes/_protected_layout/_dashboard_layout/vehicles/$vehicleId'
 import { Route as Protected_layoutDashboard_layoutVehiclesCreateRouteImport } from './routes/_protected_layout/_dashboard_layout/vehicles/create'
 import { Route as Protected_layoutDashboard_layoutCustomersEditCustomerIdRouteImport } from './routes/_protected_layout/_dashboard_layout/customers/edit/$customerId'
 import { Route as Protected_layoutDashboard_layoutInventoryCategoriesCreateRouteImport } from './routes/_protected_layout/_dashboard_layout/inventory/categories/create'
@@ -156,6 +157,12 @@ const Protected_layoutDashboard_layoutVehiclesIndexRoute =
   Protected_layoutDashboard_layoutVehiclesIndexRouteImport.update({
     id: '/vehicles/',
     path: '/vehicles/',
+    getParentRoute: () => Protected_layoutDashboard_layoutRoute,
+  } as any)
+const Protected_layoutDashboard_layoutVehiclesVehicleIdRoute =
+  Protected_layoutDashboard_layoutVehiclesVehicleIdRouteImport.update({
+    id: '/vehicles/$vehicleId',
+    path: '/vehicles/$vehicleId',
     getParentRoute: () => Protected_layoutDashboard_layoutRoute,
   } as any)
 const Protected_layoutDashboard_layoutVehiclesCreateRoute =
@@ -298,6 +305,7 @@ export interface FileRoutesByFullPath {
   '/sales/$saleId': typeof Protected_layoutDashboard_layoutSalesSaleIdRoute
   '/services/create': typeof Protected_layoutDashboard_layoutServicesCreateRoute
   '/setting/invoice': typeof Protected_layoutDashboard_layoutSettingInvoiceRoute
+  '/vehicles/$vehicleId': typeof Protected_layoutDashboard_layoutVehiclesVehicleIdRoute
   '/vehicles/create': typeof Protected_layoutDashboard_layoutVehiclesCreateRoute
   '/audit/': typeof Protected_layoutDashboard_layoutAuditIndexRoute
   '/customers/': typeof Protected_layoutDashboard_layoutCustomersIndexRoute
@@ -335,6 +343,7 @@ export interface FileRoutesByTo {
   '/sales/$saleId': typeof Protected_layoutDashboard_layoutSalesSaleIdRoute
   '/services/create': typeof Protected_layoutDashboard_layoutServicesCreateRoute
   '/setting/invoice': typeof Protected_layoutDashboard_layoutSettingInvoiceRoute
+  '/vehicles/$vehicleId': typeof Protected_layoutDashboard_layoutVehiclesVehicleIdRoute
   '/vehicles/create': typeof Protected_layoutDashboard_layoutVehiclesCreateRoute
   '/audit': typeof Protected_layoutDashboard_layoutAuditIndexRoute
   '/customers': typeof Protected_layoutDashboard_layoutCustomersIndexRoute
@@ -374,6 +383,7 @@ export interface FileRoutesById {
   '/_protected_layout/_dashboard_layout/sales/$saleId': typeof Protected_layoutDashboard_layoutSalesSaleIdRoute
   '/_protected_layout/_dashboard_layout/services/create': typeof Protected_layoutDashboard_layoutServicesCreateRoute
   '/_protected_layout/_dashboard_layout/setting/invoice': typeof Protected_layoutDashboard_layoutSettingInvoiceRoute
+  '/_protected_layout/_dashboard_layout/vehicles/$vehicleId': typeof Protected_layoutDashboard_layoutVehiclesVehicleIdRoute
   '/_protected_layout/_dashboard_layout/vehicles/create': typeof Protected_layoutDashboard_layoutVehiclesCreateRoute
   '/_protected_layout/_dashboard_layout/audit/': typeof Protected_layoutDashboard_layoutAuditIndexRoute
   '/_protected_layout/_dashboard_layout/customers/': typeof Protected_layoutDashboard_layoutCustomersIndexRoute
@@ -413,6 +423,7 @@ export interface FileRouteTypes {
     | '/sales/$saleId'
     | '/services/create'
     | '/setting/invoice'
+    | '/vehicles/$vehicleId'
     | '/vehicles/create'
     | '/audit/'
     | '/customers/'
@@ -450,6 +461,7 @@ export interface FileRouteTypes {
     | '/sales/$saleId'
     | '/services/create'
     | '/setting/invoice'
+    | '/vehicles/$vehicleId'
     | '/vehicles/create'
     | '/audit'
     | '/customers'
@@ -488,6 +500,7 @@ export interface FileRouteTypes {
     | '/_protected_layout/_dashboard_layout/sales/$saleId'
     | '/_protected_layout/_dashboard_layout/services/create'
     | '/_protected_layout/_dashboard_layout/setting/invoice'
+    | '/_protected_layout/_dashboard_layout/vehicles/$vehicleId'
     | '/_protected_layout/_dashboard_layout/vehicles/create'
     | '/_protected_layout/_dashboard_layout/audit/'
     | '/_protected_layout/_dashboard_layout/customers/'
@@ -654,6 +667,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Protected_layoutDashboard_layoutVehiclesIndexRouteImport
       parentRoute: typeof Protected_layoutDashboard_layoutRoute
     }
+    '/_protected_layout/_dashboard_layout/vehicles/$vehicleId': {
+      id: '/_protected_layout/_dashboard_layout/vehicles/$vehicleId'
+      path: '/vehicles/$vehicleId'
+      fullPath: '/vehicles/$vehicleId'
+      preLoaderRoute: typeof Protected_layoutDashboard_layoutVehiclesVehicleIdRouteImport
+      parentRoute: typeof Protected_layoutDashboard_layoutRoute
+    }
     '/_protected_layout/_dashboard_layout/vehicles/create': {
       id: '/_protected_layout/_dashboard_layout/vehicles/create'
       path: '/vehicles/create'
@@ -817,6 +837,7 @@ interface Protected_layoutDashboard_layoutRouteChildren {
   Protected_layoutDashboard_layoutSalesSaleIdRoute: typeof Protected_layoutDashboard_layoutSalesSaleIdRoute
   Protected_layoutDashboard_layoutServicesCreateRoute: typeof Protected_layoutDashboard_layoutServicesCreateRoute
   Protected_layoutDashboard_layoutSettingInvoiceRoute: typeof Protected_layoutDashboard_layoutSettingInvoiceRoute
+  Protected_layoutDashboard_layoutVehiclesVehicleIdRoute: typeof Protected_layoutDashboard_layoutVehiclesVehicleIdRoute
   Protected_layoutDashboard_layoutVehiclesCreateRoute: typeof Protected_layoutDashboard_layoutVehiclesCreateRoute
   Protected_layoutDashboard_layoutAuditIndexRoute: typeof Protected_layoutDashboard_layoutAuditIndexRoute
   Protected_layoutDashboard_layoutCustomersIndexRoute: typeof Protected_layoutDashboard_layoutCustomersIndexRoute
@@ -860,6 +881,8 @@ const Protected_layoutDashboard_layoutRouteChildren: Protected_layoutDashboard_l
       Protected_layoutDashboard_layoutServicesCreateRoute,
     Protected_layoutDashboard_layoutSettingInvoiceRoute:
       Protected_layoutDashboard_layoutSettingInvoiceRoute,
+    Protected_layoutDashboard_layoutVehiclesVehicleIdRoute:
+      Protected_layoutDashboard_layoutVehiclesVehicleIdRoute,
     Protected_layoutDashboard_layoutVehiclesCreateRoute:
       Protected_layoutDashboard_layoutVehiclesCreateRoute,
     Protected_layoutDashboard_layoutAuditIndexRoute:

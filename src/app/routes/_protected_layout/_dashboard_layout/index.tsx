@@ -48,7 +48,7 @@ function Block({ label, children }: BlockProps) {
 export function Homepage() {
   return (
     <Section className="pb-12">
-      <SectionHeader className="flex items-center gap-3">
+      <SectionHeader className="justify-start gap-2">
         <TypographyH1>Home</TypographyH1>
         <span className="text-sm text-muted-foreground">{format(new Date(), "EEE d MMM")}</span>
         <Link to="/pos" className="ml-auto inline-flex h-9 items-center rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90">

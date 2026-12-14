@@ -10,6 +10,7 @@ import { StatusBadge } from "../status-badge";
 import { SaleActions } from "../sale-actions";
 import { deleteSale } from "../../api/sale";
 import { Currency } from "@/components/currency";
+import { getVehicleIcon } from "@/features/vehicle/utils/vehicle";
 
 export const columns: AppColumnDef<Sale>[] = [
   {
@@ -47,11 +48,18 @@ export const columns: AppColumnDef<Sale>[] = [
       const { vehicle, customer } = row.original;
       const plate = vehicle?.plateNumber && vehicle.plateNumber !== '-' ? vehicle.plateNumber : null;
       return (
-        <div className="flex flex-col leading-tight min-w-0">
-          <span className="font-mono text-sm font-semibold text-foreground">{plate ?? '—'}</span>
-          <span className="text-[13px] text-muted-foreground truncate max-w-[280px]">
-            {[customer?.name, vehicle?.makeAndModel].filter(Boolean).join(' · ')}
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-secondary [&_svg]:size-5">
+            {getVehicleIcon(vehicle?.vehicleType)}
           </span>
+          <div className="flex min-w-0 flex-col leading-tight">
+            <span className={plate ? "font-mono text-sm font-semibold text-foreground" : "text-sm font-semibold text-foreground"}>
+              {plate ?? vehicle?.makeAndModel ?? 'Walk-in'}
+            </span>
+            <span className="text-[13px] text-muted-foreground truncate max-w-[280px]">
+              {[customer?.name, plate ? vehicle?.makeAndModel : null].filter(Boolean).join(' · ')}
+            </span>
+          </div>
         </div>
       );
     }

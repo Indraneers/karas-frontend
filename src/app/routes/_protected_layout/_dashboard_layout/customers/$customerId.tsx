@@ -1,140 +1,109 @@
-import { EditButton } from "@/components/edit-button";
-import { InfoField } from "@/components/info-field";
 import { Section } from "@/components/section";
 import { SectionContent } from "@/components/section-content";
 import { SectionHeader } from "@/components/section-header";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
 import { TypographyH1 } from "@/components/ui/typography/h1";
-import { TypographyH2 } from "@/components/ui/typography/h2";
 import { getCustomerById } from "@/features/customer/api/customer";
-import { SalesTable } from "@/features/sale/components/sales-table";
 import { getVehiclesByCustomerId } from "@/features/vehicle/api/vehicle";
-import { VehicleItem } from "@/features/vehicle/components/vehicle-item";
-import { useQueries } from "@tanstack/react-query";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { getVehicleIcon } from "@/features/vehicle/utils/vehicle";
+import { SaleHistory } from "@/features/sale/components/sale-rows";
+import { Facts } from "@/features/sale/components/sale-detail";
+import { useQuery } from "@tanstack/react-query";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ChevronRight, Pencil } from "lucide-react";
+import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute(
-  "/_protected_layout/_dashboard_layout/customers/$customerId",
-)({
+export const Route = createFileRoute("/_protected_layout/_dashboard_layout/customers/$customerId")({
   component: () => <CustomerDetailPage />,
-  validateSearch: (search: Record<string, unknown>) => ({
-    page: (search.page as number | undefined) ?? 0,
-    q: (search.q as string | undefined) ?? "",
-    customerId: search.customerId as string | undefined,
-  }),
 });
+
+const shown = (s?: string | null) => (s && s.trim() && s !== "-" ? s : null);
 
 function CustomerDetailPage() {
   const { customerId } = Route.useParams();
-  const navigate = useNavigate({ from: Route.fullPath });
-
-  useEffect(() => {
-    void navigate({
-      search: (prev: Record<string, unknown>) =>
-        ({ ...prev, customerId }) as never,
-      replace: true,
-    });
-  }, [customerId]);
-
-  const [customerQuery, vehicleQuery] = useQueries({
-    queries: [
-      {
-        queryKey: ["customer", customerId],
-        queryFn: () => getCustomerById(customerId),
-      },
-      {
-        queryKey: ["vehicles-customer", customerId],
-        queryFn: async () => await getVehiclesByCustomerId(customerId),
-      },
-    ],
-  });
-
-  if (customerQuery.isLoading || vehicleQuery.isLoading) {
-    return (
-      <div className="gap-4 grid grid-cols-4">
-        <div>
-          <Card className="px-1">
-            <CardHeader>
-              <Skeleton className="w-full h-5" />
-            </CardHeader>
-            <CardContent>
-              <Skeleton className="w-full h-4" />
-              <Skeleton className="mt-1 w-full h-4" />
-              <Skeleton className="mt-2 w-full h-4" />
-              <Skeleton className="mt-1 w-full h-4" />
-              <Skeleton className="mt-1 w-full h-4" />
-            </CardContent>
-          </Card>
-          <Card className="mt-2 px-1">
-            <CardHeader>
-              <TypographyH2>Vehicles</TypographyH2>
-            </CardHeader>
-            <CardContent>
-              <ul className="space-y-2 list-none">
-                <Skeleton className="w-full h-12" />
-                <Skeleton className="mt-2 w-full h-12" />
-              </ul>
-            </CardContent>
-          </Card>
-        </div>
-        <div className="col-span-3"></div>
-      </div>
-    );
-  }
+  const customer = useQuery({ queryKey: ["customer", customerId], queryFn: () => getCustomerById(customerId) });
+  const vehicles = useQuery({ queryKey: ["vehicles-customer", customerId], queryFn: () => getVehiclesByCustomerId(customerId) });
+  const c = customer.data;
+  const initials = (c?.name ?? "").split(/\s+/).map((p) => p[0]).filter(Boolean).slice(0, 2).join("").toUpperCase();
 
   return (
-    <Section>
-      <SectionHeader>
-        <TypographyH1>{customerQuery.data?.name || "Customer"}</TypographyH1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Customer profile, vehicles, and sales history.
-        </p>
+    <Section className="pb-12">
+      <SectionHeader className="justify-start gap-2">
+        <Link to="/customers" className="text-sm text-muted-foreground hover:text-foreground">Customers</Link>
+        <span className="text-muted-foreground/50">/</span>
+        <TypographyH1 className="truncate">{c?.name ?? "Customer"}</TypographyH1>
       </SectionHeader>
-      <SectionContent>
-    <div className="gap-4 grid grid-cols-1 xl:grid-cols-4">
-      <div className="xl:block flex gap-4 w-full xl:w-auto">
-        <Card className="px-1">
-          <CardHeader className="flex flex-row justify-between items-center gap-4">
-            <TypographyH2>{customerQuery.data?.name || "-"}</TypographyH2>
-            <EditButton
-              className="w-8 h-8"
-              to={"/customers/edit/" + customerId}
+      <SectionContent className="space-y-10 pt-2">
+        <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_360px]">
+          <section className="flex flex-wrap items-center gap-5">
+            {c ? (
+              <span className="grid size-16 place-items-center rounded-full bg-foreground text-xl font-semibold text-background">{initials || "?"}</span>
+            ) : (
+              <Skeleton className="size-16 rounded-full" />
+            )}
+            <div className="min-w-0 flex-1">
+              {c ? <div className="truncate text-[34px] font-semibold leading-tight tracking-tight">{c.name}</div> : <Skeleton className="h-9 w-56" />}
+              <div className="mt-1 text-sm text-muted-foreground">
+                {c ? shown(c.contact) ?? "No phone" : <Skeleton className="h-4 w-40" />}
+              </div>
+            </div>
+            <Button variant="outline" className="h-10 rounded-full px-4" asChild>
+              <Link to="/customers/edit/$customerId" params={{ customerId }}>
+                <Pencil className="size-4" /> Edit
+              </Link>
+            </Button>
+          </section>
+          <aside className="rounded-[20px] border bg-card p-5">
+            <Facts
+              rows={[
+                ["Phone", shown(c?.contact) ?? "—"],
+                ["Address", shown(c?.address) ?? "—"],
+                ["Vehicles", vehicles.data ? String(vehicles.data.length) : "…"],
+              ]}
             />
-          </CardHeader>
-          <CardContent>
-            <InfoField label="Phone Number">
-              {customerQuery.data?.contact || "-"}
-            </InfoField>
-            <InfoField className="mt-2" label="Address">
-              {customerQuery.data?.address || "-"}
-            </InfoField>
-          </CardContent>
-        </Card>
-        <Card className="xl:mt-4 px-1 w-full xl:w-auto">
-          <CardHeader>
-            <TypographyH2>Vehicles</TypographyH2>
-          </CardHeader>
-          <CardContent>
-            <ul className="space-y-2 list-none">
-              {vehicleQuery.data
-                ? vehicleQuery.data.map((v) => (
-                    <VehicleItem showCustomer={false} vehicle={v} key={v.id} />
-                  ))
-                : []}
-            </ul>
-          </CardContent>
-        </Card>
-      </div>
-      <div className="col-span-3">
-        <Card>
-          <CardContent className="mt-4">
-            <SalesTable queryKey={["sales-customer"]} />
-          </CardContent>
-        </Card>
-      </div>
-    </div>
+          </aside>
+        </div>
+
+        <section>
+          <h2 className="mb-3 text-lg font-semibold tracking-tight">Vehicles</h2>
+          {vehicles.isLoading ? (
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              <Skeleton className="h-20 rounded-[20px]" />
+              <Skeleton className="h-20 rounded-[20px]" />
+            </div>
+          ) : vehicles.data?.length ? (
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              {vehicles.data.map((v) => {
+                const plate = shown(v.plateNumber);
+                const model = shown(v.makeAndModel);
+                return (
+                  <Link
+                    key={v.id}
+                    to="/vehicles/$vehicleId"
+                    params={{ vehicleId: v.id! }}
+                    className="flex items-center gap-3 rounded-[20px] border bg-card p-4 transition-colors hover:bg-secondary/40"
+                  >
+                    <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-secondary [&_svg]:size-6">{getVehicleIcon(v.vehicleType)}</span>
+                    <div className="min-w-0 flex-1">
+                      <div className={cn("truncate text-[17px] font-semibold", plate && "font-mono")}>{plate ?? model ?? "No plate"}</div>
+                      <div className="truncate text-[13px] text-muted-foreground">
+                        {[plate ? model : null, v.mileage ? `${v.mileage.toLocaleString()} km` : null].filter(Boolean).join(" · ") || "No details"}
+                      </div>
+                    </div>
+                    <ChevronRight className="size-4 text-muted-foreground" />
+                  </Link>
+                );
+              })}
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">No vehicles yet. Add one from a sale.</p>
+          )}
+        </section>
+
+        <div className="-mx-4 lg:-mx-6">
+          <SaleHistory filter={{ customerId }} />
+        </div>
       </SectionContent>
     </Section>
   );
