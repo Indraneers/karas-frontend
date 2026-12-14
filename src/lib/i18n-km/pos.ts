@@ -27,7 +27,6 @@ const pos: Record<string, string> = {
 
   // catalog
   "Search oil, filters, sizes…": "រកប្រេង តម្រង ទំហំ…",
-  "Clear search": "លុបការស្វែងរក",
   All: "ទាំងអស់",
   Services: "សេវាកម្ម",
   Everything: "ទាំងអស់",
@@ -105,7 +104,6 @@ const pos: Record<string, string> = {
   "Today, now": "ថ្ងៃនេះ ឥឡូវ",
   Time: "ម៉ោង",
   "Use now": "ប្រើពេលឥឡូវ",
-  "Currency can't be negative": "ទឹកប្រាក់មិនអាចតិចជាងសូន្យ",
 
   // vehicle sheet
   "Details for the vehicle attached to this order.": "ព័ត៌មានយានយន្តក្នុងវិក្កយបត្រនេះ។",

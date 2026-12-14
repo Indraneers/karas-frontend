@@ -19,7 +19,6 @@ const shell: Record<string, string> = {
   "Currency can't be negative": "ទឹកប្រាក់មិនអាចតិចជាង 0 ទេ",
   "Select {what}...": "ជ្រើស{what}...",
   "No {what} found.": "រកមិនឃើញ{what}។",
-  More: "ច្រើនទៀត",
   "Toggle Sidebar": "បើក/បិទម៉ឺនុយ",
   "Remove {item}": "ដក {item}",
 
@@ -29,13 +28,11 @@ const shell: Record<string, string> = {
   vehicle: "យានយន្ត",
   service: "សេវាកម្ម",
   product: "ផលិតផល",
-  unit: "ទំនិញ",
   category: "ប្រភេទ",
   subcategory: "ប្រភេទរង",
   Sale: "ការលក់",
   Service: "សេវាកម្ម",
   Product: "ផលិតផល",
-  Unit: "ទំនិញ",
   Category: "ប្រភេទ",
   Subcategory: "ប្រភេទរង",
 

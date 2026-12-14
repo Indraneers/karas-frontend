@@ -3,11 +3,29 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { PaginationState, RowSelectionState } from "@tanstack/react-table";
-import { columns as customerColumns } from "@/features/customer/components/customer-table/columns";
+import { Checkbox } from "@/components/ui/checkbox";
+import { AppColumnDef } from "@/lib/table";
 import { Customer } from "@/features/customer/types/customer";
 import { DataTableAutoPagination, DataTablePagination } from "./data-table-pagination";
 
-const columns = customerColumns.filter((c) => c.id !== "actions");
+// The table's own behaviour, independent of any one list's styling.
+const columns: AppColumnDef<Customer>[] = [
+  {
+    id: "select",
+    header: ({ table }) => (
+      <Checkbox
+        checked={table.getIsAllPageRowsSelected() || (table.getIsSomePageRowsSelected() && "indeterminate")}
+        onCheckedChange={(v) => table.toggleAllPageRowsSelected(!!v)}
+        aria-label="Select all"
+      />
+    ),
+    cell: ({ row }) => (
+      <Checkbox checked={row.getIsSelected()} onCheckedChange={(v) => row.toggleSelected(!!v)} aria-label="Select row" />
+    ),
+  },
+  { accessorKey: "name", header: "Customer Name" },
+  { accessorKey: "contact", header: "Phone Number" },
+];
 
 function makeCustomers(count: number, offset = 0): Customer[] {
   return Array.from({ length: count }, (_, i) => ({
@@ -53,7 +71,7 @@ function ServerTable({
   );
 }
 
-const bodyRows = () => screen.getAllByRole("row").filter((r) => within(r).queryByRole("checkbox", { name: "Select row" }));
+const bodyRows = () => screen.getAllByRole("row").filter((r) => within(r).queryByText(/^Customer \d+$/));
 
 describe("DataTablePagination (server-side pages)", () => {
   it("renders headers and one row per record of the current page", () => {
@@ -66,19 +84,10 @@ describe("DataTablePagination (server-side pages)", () => {
     expect(screen.getByText("Page 1 of 1")).toBeInTheDocument();
   });
 
-  it("selects single rows and all rows of the page", async () => {
-    const user = userEvent.setup();
+  it("hides the checkbox column: rows are opened or acted on, not ticked", () => {
     render(<ServerTable data={makeCustomers(3)} rowCount={25} />);
-
-    await user.click(within(bodyRows()[1]).getByRole("checkbox"));
-    expect(screen.getByText("1 of 25 row(s) selected.")).toBeInTheDocument();
-    expect(bodyRows()[1]).toHaveAttribute("data-state", "selected");
-
-    await user.click(screen.getByRole("checkbox", { name: "Select all" }));
-    expect(screen.getByText("3 of 25 row(s) selected.")).toBeInTheDocument();
-
-    await user.click(screen.getByRole("checkbox", { name: "Select all" }));
-    expect(screen.getByText("0 of 25 row(s) selected.")).toBeInTheDocument();
+    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+    expect(screen.getByText("25 total")).toBeInTheDocument();
   });
 
   it("asks the server for the next page instead of slicing locally", async () => {

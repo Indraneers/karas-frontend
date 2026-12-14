@@ -21,7 +21,6 @@ const inventory: Record<string, string> = {
 
   // Tables
   Identifier: "លេខកូដ",
-  Type: "របៀបលក់",
   "Base unit": "ខ្នាតគោល",
   "In stock": "ស្តុក",
   "Subcategory Count": "ចំនួនប្រភេទរង",
@@ -87,7 +86,6 @@ const inventory: Record<string, string> = {
   "Search units": "ស្វែងរកខ្នាត",
   "Search Units": "ស្វែងរកខ្នាត",
   "Search for a unit...": "ស្វែងរកខ្នាត...",
-  "Select {what}...": "រើស{what}...",
   "Empty...": "គ្មានទេ...",
 
   // Forms
@@ -127,7 +125,6 @@ const inventory: Record<string, string> = {
   "Product is required": "សូមរើសផលិតផល",
   "Variable is required": "សូមរើសរបៀបលក់",
   "Base Unit is required if variable is true": "លក់តាមចំណុះ ត្រូវដាក់ខ្នាតគោល",
-  "Only SVG and PNG files are allowed": "ដាក់បានតែរូប SVG ឬ PNG",
 
   // Services page
   "Labour you charge for. The price here is what the sale starts with; you can change it on each sale.":
