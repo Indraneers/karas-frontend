@@ -344,3 +344,59 @@ describe("InvoiceDocument: signatures", () => {
     }
   });
 });
+
+describe("InvoiceDocument: multi-page printing", () => {
+  const many = (n: number) =>
+    Array.from({ length: n }, (_, i) =>
+      item({ id: `line-${i}`, unit: makeUnitResponseDto({ id: `unit-${i}`, name: `Pack ${i + 1}` }) })
+    );
+
+  it("prints every line of a long sale, numbered in order", () => {
+    renderInvoice({ items: many(60) });
+
+    const rows = bodyRows();
+    expect(rows).toHaveLength(60);
+    expect(cells(rows[0])[0]).toBe("1");
+    expect(cells(rows[59])[0]).toBe("60");
+  });
+
+  it("has the letterhead, parties and signatures once, however long the sale", () => {
+    const { container } = renderInvoice({ items: many(60) });
+
+    expect(container.querySelectorAll("[data-invoice-letterhead]")).toHaveLength(1);
+    expect(screen.getAllByText("Invoice")).toHaveLength(1);
+    expect(screen.getAllByText("Billed to")).toHaveLength(1);
+    expect(screen.getAllByText("Salesperson")).toHaveLength(1);
+    expect(container.querySelectorAll("table")).toHaveLength(1);
+  });
+
+  it("does not repeat the column titles on later pages", () => {
+    const { container } = renderInvoice({ items: many(60) });
+
+    const thead = container.querySelector("[data-invoice-lines] thead")!;
+    expect(thead).toHaveAttribute("data-repeat", "none");
+    // browsers repeat a table-header-group on every page; a row group prints once
+    expect(thead.className).toContain("[display:table-row-group]");
+  });
+
+  it("never splits a line, the totals or the signatures across a page break", () => {
+    renderInvoice({
+      items: many(30),
+      maintenance: maintenance([makeMaintenanceService({ service: makeService({ id: "svc-1", name: "Oil change" }) })]),
+    });
+
+    for (const row of bodyRows().filter((r) => r.querySelectorAll("td").length > 1)) {
+      expect(row.className).toContain("[break-inside:avoid]");
+    }
+    expect(screen.getByText("Subtotal").closest("section")!.className).toContain("[break-inside:avoid]");
+    expect(screen.getByText("Salesperson").closest("footer")!.className).toContain("[break-inside:avoid]");
+  });
+
+  it("is not clipped to one sheet: the page grows with its content", () => {
+    const { container } = renderInvoice({ items: many(60) });
+    const page = container.querySelector("[data-invoice]")!;
+
+    expect(page.className).toContain("a4-page");
+    expect(page.className).not.toMatch(/\b(h-\[|max-h-|overflow-hidden|overflow-clip)/);
+  });
+});

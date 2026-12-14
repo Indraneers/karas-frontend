@@ -196,9 +196,10 @@
     -webkit-backdrop-filter: saturate(220%) blur(32px);
   }
 
+  /* A4 wide, at least one page tall, and free to run onto more pages. */
   .a4-page {
     width: 210mm;
-    height: 297mm;
+    min-height: 297mm;
   }
 
   .animate-accordion-down {
@@ -258,9 +259,17 @@
   }
 
   @media print {
+    /* Page margins come from @page so every printed page gets them, not just the first. */
+    @page {
+      size: A4;
+      margin: 12mm 0;
+    }
     .a4-page {
       width: 210mm;
-      min-height: 297mm;
+      height: auto;
+      min-height: calc(297mm - 24mm);
+      padding-top: 0;
+      padding-bottom: 0;
     }
   }
 }

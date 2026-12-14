@@ -65,9 +65,9 @@ export const InvoiceDocument = forwardRef<HTMLDivElement, { sale: SaleResponseDt
   let n = 0;
 
   return (
-    <div ref={ref} className="a4-page flex flex-col bg-white px-[14mm] py-[12mm] font-body text-neutral-900 [print-color-adjust:exact] [-webkit-print-color-adjust:exact]">
+    <div ref={ref} data-invoice className="a4-page flex flex-col bg-white px-[14mm] py-[12mm] font-body text-neutral-900 [print-color-adjust:exact] [-webkit-print-color-adjust:exact]">
       {/* Letterhead */}
-      <header className="flex items-start justify-between gap-8">
+      <header data-invoice-letterhead className="flex items-start justify-between gap-8">
         <div className="flex items-center gap-4">
           <Logo src={getLogoSrc(config)} className="h-16 w-auto" />
           <div>
@@ -141,8 +141,9 @@ export const InvoiceDocument = forwardRef<HTMLDivElement, { sale: SaleResponseDt
       </section>
 
       {/* Lines */}
-      <table className="mt-5 w-full border-collapse text-[12px]">
-        <thead>
+      <table data-invoice-lines className="mt-5 w-full border-collapse text-[12px]">
+        {/* printed once: column titles do not repeat on later pages */}
+        <thead data-repeat="none" className="[display:table-row-group]">
           <tr className="border-b-2 border-neutral-900 text-left align-bottom">
             <th className="w-8 pb-2 pr-2 font-normal"><L en="No." kh="ល.រ" /></th>
             <th className="pb-2 pr-2 font-normal"><L en="Item or service" kh="មុខទំនិញ" /></th>
