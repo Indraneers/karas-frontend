@@ -23,9 +23,9 @@ import { cn } from "@/lib/utils";
 export type ContactStep = "who" | "vehicles" | "newCustomer" | "newVehicle";
 
 const TYPES: { value: VehicleType; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+  { value: VehicleType.PASSENGER_CAR, label: "Car", icon: CarIcon },
   { value: VehicleType.MOTORBIKE, label: "Motorcycle", icon: MotorbikeIcon },
   { value: VehicleType.TUK_TUK, label: "Tuk-tuk", icon: TuktukIcon },
-  { value: VehicleType.PASSENGER_CAR, label: "Car", icon: CarIcon },
   { value: VehicleType.COMMERCIAL_VEHICLE, label: "Truck", icon: TruckIcon },
   { value: VehicleType.OTHER, label: "Other", icon: Ellipsis },
 ];
@@ -250,7 +250,7 @@ function VehiclesStep({ owner, onPick, onAdd }: { owner: CustomerDto; onPick: (v
         </div>
       )}
       {q.data && q.data.length === 0 && <p className="text-sm text-muted-foreground">No vehicles yet.</p>}
-      <AddRow onClick={onAdd} title="Add a vehicle" meta="Motorcycle, tuk-tuk, car…" />
+      <AddRow onClick={onAdd} title="Add a vehicle" meta="Car, motorcycle, tuk-tuk…" />
     </>
   );
 }

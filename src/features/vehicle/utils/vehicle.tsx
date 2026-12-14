@@ -62,14 +62,14 @@ export const vehicleTypeList = [
     icon: MotorbikeIcon
   },
   {
-    value: VehicleType.COMMERCIAL_VEHICLE,
-    content: "Truck",
-    icon: TruckIcon
-  },
-  {
     value: VehicleType.TUK_TUK,
     content: "Tuk-tuk",
     icon: TuktukIcon
+  },
+  {
+    value: VehicleType.COMMERCIAL_VEHICLE,
+    content: "Truck",
+    icon: TruckIcon
   },
   {
     value: VehicleType.OTHER,
