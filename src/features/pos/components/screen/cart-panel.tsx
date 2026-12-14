@@ -261,6 +261,8 @@ function ItemLine({ item }: { item: Item }) {
 
 /** Small money box typed straight into on the cart line. */
 function LineMoney({ label, value, tone, onChange }: { label: string; value: number; tone?: "changed" | "off"; onChange: (v: number) => void }) {
+  // Typing uses the raw input; at rest it reads like money everywhere else ("$2,148.50").
+  const [editing, setEditing] = useState(false);
   return (
     <label
       className={cn(
@@ -270,18 +272,32 @@ function LineMoney({ label, value, tone, onChange }: { label: string; value: num
       )}
     >
       <span className="shrink-0 text-xs text-muted-foreground">{label}</span>
-      <PrefixedCurrencyInput
-        value={value}
-        onValueChange={onChange}
-        prefix="$"
-        aria-label={label === "Off" ? "Off each" : "Price each"}
-        onFocus={(e: React.FocusEvent<HTMLInputElement>) => e.currentTarget.select()}
-        className={cn(
-          "h-full w-0 min-w-0 flex-1 border-0 bg-transparent p-0 text-[14px] font-semibold tabular-nums [&>span]:hidden [&_input]:w-0 [&_input]:min-w-0 [&_input]:flex-1 [&_input]:text-right",
-          tone === "off" && "text-success",
-          !value && label === "Off" && "font-normal text-muted-foreground"
-        )}
-      />
+      {editing ? (
+        <PrefixedCurrencyInput
+          value={value}
+          onValueChange={onChange}
+          prefix="$"
+          autoFocus
+          aria-label={label === "Off" ? "Off each" : "Price each"}
+          onFocus={(e: React.FocusEvent<HTMLInputElement>) => e.currentTarget.select()}
+          onBlur={() => setEditing(false)}
+          className="h-full w-0 min-w-0 flex-1 border-0 bg-transparent p-0 text-[14px] font-semibold tabular-nums [&>span]:hidden [&_input]:w-0 [&_input]:min-w-0 [&_input]:flex-1 [&_input]:text-right"
+        />
+      ) : (
+        <button
+          type="button"
+          onFocus={() => setEditing(true)}
+          onClick={() => setEditing(true)}
+          aria-label={label === "Off" ? "Off each" : "Price each"}
+          className={cn(
+            "min-w-0 flex-1 truncate text-right text-[14px] font-semibold tabular-nums outline-none",
+            tone === "off" && "text-success",
+            !value && label === "Off" && "font-normal text-muted-foreground"
+          )}
+        >
+          {money(value)}
+        </button>
+      )}
     </label>
   );
 }
