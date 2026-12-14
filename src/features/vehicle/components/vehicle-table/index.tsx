@@ -7,10 +7,11 @@ import { useState } from "react";
 import { ContextOption } from "@/types/context-options";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { Edit } from "lucide-react";
+import { SquarePen } from "lucide-react";
 import { Vehicle } from "../../types/vehicle";
 import { deleteVehicle } from "../../api/vehicle";
 import { DeleteWithConfirmation } from "@/components/delete-with-confirmation";
+import { RowSelectionState } from "@tanstack/react-table";
 
 interface VehicleTableProps {
   className?: string;
@@ -23,7 +24,7 @@ export function VehicleTable({
   data,
   paginationDetail,
 }: VehicleTableProps) {
-  const [rowSelection, setRowSelection] = useState<Record<string, boolean>>({});
+  const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const mutation = useMutation({
@@ -39,7 +40,7 @@ export function VehicleTable({
       },
       content: (
         <>
-          <Edit /> Edit Vehicle
+          <SquarePen /> Edit Vehicle
         </>
       ),
     },

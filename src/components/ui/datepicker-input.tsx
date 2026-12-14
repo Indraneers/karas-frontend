@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { DayEventHandler, SelectSingleEventHandler } from "react-day-picker";
+import { DayEventHandler, OnSelectHandler } from "react-day-picker";
 
 export interface DatePickerInputProps extends Omit<
   React.ButtonHTMLAttributes<HTMLButtonElement>,
@@ -50,7 +50,7 @@ export const DatePickerInput = React.forwardRef<
     const displayValue =
       value && isValid(value) ? format(value, formatString) : "Select Date";
 
-    const handleSelect: SelectSingleEventHandler = (selectedDate) => {
+    const handleSelect: OnSelectHandler<Date | undefined> = (selectedDate) => {
       onChange?.(selectedDate);
       if (selectedDate) setOpen(false);
     };
@@ -85,7 +85,7 @@ export const DatePickerInput = React.forwardRef<
             selected={value}
             onSelect={handleSelect}
             onDayClick={onDayClick} // Restored property
-            initialFocus
+            autoFocus
           />
         </PopoverContent>
       </Popover>

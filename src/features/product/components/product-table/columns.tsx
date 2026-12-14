@@ -1,5 +1,5 @@
 import { Checkbox } from "@/components/ui/checkbox";
-import { ColumnDef } from "@tanstack/react-table";
+import { AppColumnDef } from "@/lib/table";
 
 import { Product } from "@/features/product/types/product";
 import { deleteProduct } from "../../api/product";
@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { ProductTypeBadge } from "../product-type-badge";
 import { ProductActions } from "../product-actions";
 
-export const columns: ColumnDef<Product>[] = [
+export const columns: AppColumnDef<Product>[] = [
   {
     id: 'select',
     header: ({ table }) => (
@@ -27,7 +27,6 @@ export const columns: ColumnDef<Product>[] = [
         aria-label="Select row"
       />
     ),
-    enableSorting: false,
     enableHiding: false
   },
   {

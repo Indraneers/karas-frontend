@@ -6,7 +6,7 @@ import { deleteSubcategory } from "../../api/subcategory";
 import { ContextOption } from "@/types/context-options";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { Edit } from "lucide-react";
+import { SquarePen } from "lucide-react";
 import { DeleteWithConfirmation } from "@/components/delete-with-confirmation";
 
 interface SubcategoryTableProps {
@@ -36,7 +36,7 @@ export function SubcategoryTable({
       },
       content: (
         <>
-          <Edit /> Edit Subcategory
+          <SquarePen /> Edit Subcategory
         </>
       ),
     },

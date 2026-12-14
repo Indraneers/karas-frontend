@@ -1,4 +1,4 @@
-import { ColumnDef } from "@tanstack/react-table";
+import { AppColumnDef } from "@/lib/table";
 import { Vehicle } from "../../types/vehicle";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
@@ -8,7 +8,7 @@ import { deleteVehicle } from "../../api/vehicle";
 import { vehicleTypeList } from "../../utils/vehicle";
 import { VehicleIcon } from "../vehicle-icon";
 
-export const columns: ColumnDef<Vehicle>[] = [
+export const columns: AppColumnDef<Vehicle>[] = [
   {
     id: 'select',
     size: 50,
@@ -29,7 +29,6 @@ export const columns: ColumnDef<Vehicle>[] = [
         aria-label="Select row"
       />
     ),
-    enableSorting: false,
     enableHiding: false
   },
   {

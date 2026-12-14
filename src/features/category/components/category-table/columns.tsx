@@ -1,10 +1,10 @@
 import { Checkbox } from "@/components/ui/checkbox";
-import { ColumnDef } from "@tanstack/react-table";
+import { AppColumnDef } from "@/lib/table";
 import { Category } from "@/features/category/types/category";
 import { deleteCategory } from "../../api/category";
 import { CategoryActions } from "../category-actions";
 
-export const columns: ColumnDef<Category>[] = [
+export const columns: AppColumnDef<Category>[] = [
   {
     id: 'select',
     size: 50,
@@ -25,7 +25,6 @@ export const columns: ColumnDef<Category>[] = [
         aria-label="Select row"
       />
     ),
-    enableSorting: false,
     enableHiding: false
   },
   {

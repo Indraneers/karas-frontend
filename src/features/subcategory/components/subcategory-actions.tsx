@@ -1,7 +1,7 @@
 import { DropdownAction } from "@/components/dropdown-action";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { Edit } from "lucide-react";
+import { SquarePen } from "lucide-react";
 import { SubcategoryResponseDto } from "../types/subcategory.dto";
 import { Subcategory } from "../types/subcategory";
 import { DropdownActionItem } from "@/types/context-options";
@@ -32,7 +32,7 @@ export function SubcategoryActions({
       },
       content: (
         <>
-          <Edit /> Edit Subcategory
+          <SquarePen /> Edit Subcategory
         </>
       ),
     },

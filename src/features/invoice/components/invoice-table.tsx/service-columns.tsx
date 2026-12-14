@@ -1,9 +1,9 @@
-import { ColumnDef } from "@tanstack/react-table";
+import { AppColumnDef } from "@/lib/table";
 import { Currency } from "@/components/currency";
 import { calculateTotalCost } from "@/features/sale/utils/sale";
 import { MaintenanceService } from "@/features/maintenance/types/maintenance-service";
 
-export const serviceColumns: ColumnDef<MaintenanceService>[] = [
+export const serviceColumns: AppColumnDef<MaintenanceService>[] = [
   {
     id: 'no',
     header: 'N.O',

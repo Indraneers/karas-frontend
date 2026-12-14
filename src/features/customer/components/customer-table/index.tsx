@@ -8,9 +8,10 @@ import { useNavigate } from "@tanstack/react-router";
 import { Customer } from "../../types/customer";
 import { ContextOption } from "@/types/context-options";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
-import { Edit } from "lucide-react";
+import { SquarePen } from "lucide-react";
 import { deleteCustomer } from "../../api/customer";
 import { DeleteWithConfirmation } from "@/components/delete-with-confirmation";
+import { RowSelectionState } from "@tanstack/react-table";
 
 export function CustomerTable({
   className,
@@ -22,7 +23,7 @@ export function CustomerTable({
   paginationDetail: PaginationDetail;
 }) {
   const navigate = useNavigate();
-  const [rowSelection, setRowSelection] = useState<Record<string, boolean>>({});
+  const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
 
   const queryClient = useQueryClient();
   const mutation = useMutation({
@@ -38,7 +39,7 @@ export function CustomerTable({
       },
       content: (
         <>
-          <Edit /> Edit Customer
+          <SquarePen /> Edit Customer
         </>
       ),
     },

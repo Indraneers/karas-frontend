@@ -1,4 +1,4 @@
-import { ColumnDef } from "@tanstack/react-table";
+import { AppColumnDef } from "@/lib/table";
 import { Badge } from "@/components/ui/badge";
 import { Currency } from "@/components/currency";
 import { calculateUnitItemTotalCost } from "../../utils/sale";
@@ -6,7 +6,7 @@ import { Item } from "../../types/item";
 import { ProductIdentifier } from "@/features/product/components/product-identifier";
 import { ItemQuantity } from "@/components/item-quantity";
 
-export const itemColumns: ColumnDef<Item>[] = [
+export const itemColumns: AppColumnDef<Item>[] = [
   {
     accessorKey: 'id',
     header: () => <div className="font-semibold"> Item ID</div>,

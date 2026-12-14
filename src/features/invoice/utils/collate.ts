@@ -17,7 +17,7 @@ export function collateUnitItem(items: Item[]): Item[] {
       foundCollatedItem.quantity += curr.quantity;
     }
     else {
-      result.push(curr);
+      result.push({ ...curr });
     }
 
     return result;

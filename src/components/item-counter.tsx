@@ -35,7 +35,7 @@ export function ItemCounter({
     if (isValidVariableQty(value)) {
       const quantity = variable
         ? convertDisplayQuantityToVariableQuantity(value)
-        : convertDiscreteQuantityToVariableQuantity(toBaseUnit, Number(value));
+        : convertDiscreteQuantityToVariableQuantity(Number(value), toBaseUnit);
       setValue(quantity);
       setDisplayQuantity(value);
     }
@@ -46,7 +46,7 @@ export function ItemCounter({
     if (isValidVariableQty(formattedValue)) {
       const quantity = variable
         ? convertDisplayQuantityToVariableQuantity(value)
-        : convertDiscreteQuantityToVariableQuantity(toBaseUnit, Number(value));
+        : convertDiscreteQuantityToVariableQuantity(Number(value), toBaseUnit);
       setValue(quantity);
     }
   }

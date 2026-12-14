@@ -1,10 +1,10 @@
-import { ColumnDef } from "@tanstack/react-table";
+import { AppColumnDef } from "@/lib/table";
 import { Customer } from "../../types/customer";
 import { Checkbox } from "@/components/ui/checkbox";
 import { CustomerActions } from "../customer-actions";
 import { deleteCustomer } from "../../api/customer";
 
-export const columns: ColumnDef<Customer>[] = [
+export const columns: AppColumnDef<Customer>[] = [
   {
     id: 'select',
     size: 50,
@@ -25,7 +25,6 @@ export const columns: ColumnDef<Customer>[] = [
         aria-label="Select row"
       />
     ),
-    enableSorting: false,
     enableHiding: false
   },
   {
