@@ -18,7 +18,7 @@ const common: Record<string, string> = {
   "Saving…": "កំពុងរក្សាទុក…",
   "Show more": "មើលបន្ថែម",
   "No plate": "គ្មានស្លាកលេខ",
-  "Walk-in": "អតិថិជនដើរចូល",
+  "Walk-in": "អតិថិជន Walk-in",
   Car: "ឡាន",
   Motorcycle: "ម៉ូតូ",
   "Tuk-tuk": "តុកតុក",
