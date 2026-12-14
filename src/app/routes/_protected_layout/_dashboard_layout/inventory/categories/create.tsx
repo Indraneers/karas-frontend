@@ -1,3 +1,4 @@
+import { T } from "@/lib/i18n";
 import { Section } from '@/components/section';
 import { SectionContent } from '@/components/section-content';
 import { SectionHeader } from '@/components/section-header';
@@ -27,7 +28,7 @@ function CreateCategoryPage() {
   return (
     <Section>
       <SectionHeader>
-        <TypographyH1>Create Category</TypographyH1>
+        <TypographyH1><T>Create Category</T></TypographyH1>
       </SectionHeader>
       <SectionContent>
         <CategoryForm handleSubmit={mutation.mutate} />

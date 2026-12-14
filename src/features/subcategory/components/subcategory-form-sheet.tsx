@@ -1,3 +1,4 @@
+import { useTr, trNow } from "@/lib/i18n";
 import {
   Sheet,
   SheetContent,
@@ -35,6 +36,7 @@ export function SubcategoryFormSheet({
   onSaved
 }: SubcategoryFormSheetProps) {
   const queryClient = useQueryClient();
+  const tr = useTr();
   const isEdit = !!subcategoryId;
 
   const subcategoryQuery = useQuery({
@@ -53,12 +55,12 @@ export function SubcategoryFormSheet({
       if (isEdit) {
         queryClient.invalidateQueries({ queryKey: ["subcategory-" + subcategoryId] });
       }
-      toast.success(isEdit ? "Subcategory updated" : "Subcategory created");
+      toast.success(trNow(isEdit ? "Subcategory updated" : "Subcategory created"));
       onSaved?.(saved);
       onOpenChange(false);
     },
     onError: () => {
-      toast.error(isEdit ? "Failed to update subcategory" : "Failed to create subcategory");
+      toast.error(trNow(isEdit ? "Failed to update subcategory" : "Failed to create subcategory"));
     }
   });
 
@@ -70,12 +72,12 @@ export function SubcategoryFormSheet({
       <SheetContent side="right" className="w-[480px] sm:max-w-[480px] gap-0 p-0">
         <SheetHeader className="px-5 py-4 border-b border-border/60">
           <SheetTitle className="font-display text-xl font-medium">
-            {isEdit ? "Edit Subcategory" : "New Subcategory"}
+            {tr(isEdit ? "Edit Subcategory" : "New Subcategory")}
           </SheetTitle>
           <SheetDescription className="text-xs">
-            {isEdit
+            {tr(isEdit
               ? "Update the subcategory name, POS icon, color, and category."
-              : "Create a subcategory and set its POS icon, color, and category."}
+              : "Create a subcategory and set its POS icon, color, and category.")}
           </SheetDescription>
         </SheetHeader>
 

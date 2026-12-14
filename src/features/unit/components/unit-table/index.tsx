@@ -1,3 +1,4 @@
+import { T, useTr } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { columns } from "./columns";
 import { DataTablePagination } from "@/components/data-table-pagination";
@@ -28,6 +29,7 @@ export function UnitTable({
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
   const [editUnit, setEditUnit] = useState<Unit | null>(null);
   const queryClient = useQueryClient();
+  const tr = useTr();
   const mutation = useMutation({
     mutationFn: async (id: string) => deleteUnit(id),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["units"] }),
@@ -41,7 +43,7 @@ export function UnitTable({
       },
       content: (
         <>
-          <SquarePen /> Edit
+          <SquarePen /> <T>Edit</T>
         </>
       ),
     },
@@ -49,7 +51,7 @@ export function UnitTable({
       key: 2,
       content: (unit) => (
         <DeleteWithConfirmation
-          object="unit"
+          object={tr("unit")}
           onConfirm={() => mutation.mutate(unit.id || "")}
           isLoading={mutation.isPending}
         />

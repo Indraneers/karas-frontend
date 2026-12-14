@@ -1,3 +1,4 @@
+import { useTr } from "@/lib/i18n";
 import { IconInput } from "@/components/ui/icon-input";
 import { Search } from "lucide-react";
 import { FormEvent } from "react";
@@ -9,6 +10,7 @@ interface SubcategorySearchProps {
 }
 
 export function SubcategorySearch({ value, className, onChange = console.log } : SubcategorySearchProps) {
+  const tr = useTr();
   function handleOnInput(event: FormEvent<HTMLInputElement>) {
     const inputText = event.currentTarget.value;
     onChange(inputText);
@@ -20,7 +22,7 @@ export function SubcategorySearch({ value, className, onChange = console.log } :
       className={className}
       icon={Search} 
       iconProps={{ behavior: 'prepend' }}  
-      placeholder="Search subcategory" 
+      placeholder={tr("Search subcategory")} 
     />
   );
 }

@@ -1,3 +1,4 @@
+import { T, useTr } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import {
@@ -41,6 +42,7 @@ export function ProductDetailedSearch({
   onChange,
 }: ProductDetailedSearchProps) {
   const [open, setOpen] = useState(false);
+  const tr = useTr();
   const [entity, setEntity] = useState<ProductResponseDto>();
 
   const {
@@ -93,7 +95,7 @@ export function ProductDetailedSearch({
               ? entity
                 ? `${entity.name} (${entity.identifier})`
                 : ""
-              : `Select ${entityName}...`}
+              : tr("Select {what}...", { what: entityName })}
             <ChevronsUpDown className="opacity-50 ml-2 w-4 h-4 shrink-0" />
           </Button>
         </PopoverTrigger>
@@ -108,12 +110,12 @@ export function ProductDetailedSearch({
           />
           <ScrollArea className="p-2 border-t h-60">
             <div className="mb-1 font-semibold text-muted-foreground text-xs">
-              Products
+              <T>Products</T>
             </div>
             <div className={cn(["space-y-1 font-body"])}>
               {totalElements === 0 && (
                 <div className="place-content-center grid p-4 h-40 text-muted-foreground text-sm text-center">
-                  Empty...
+                  <T>Empty...</T>
                 </div>
               )}
               {isLoading && !data && <SearchLoading />}
@@ -137,7 +139,7 @@ export function ProductDetailedSearch({
               {hasNextPage && (
                 <SearchNext
                   fetchNextPage={fetchNextPage}
-                  placeholder="Products"
+                  placeholder={tr("Products")}
                 />
               )}
             </div>

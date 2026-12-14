@@ -1,4 +1,5 @@
 import { Badge } from "@/components/ui/badge";
+import { T } from "@/lib/i18n";
 import { ProductRequestDto } from "@/features/product/types/product.dto";
 import { cn } from "@/lib/utils";
 
@@ -59,13 +60,13 @@ export function UnitQuantityCell({ product, quantity, toBaseUnit }: UnitQuantity
       {
         product.variable &&
       <>
-        {convertVariableQuantityToDiscreteQuantity(quantity, toBaseUnit)} Qty
+        <T vars={{ n: convertVariableQuantityToDiscreteQuantity(quantity, toBaseUnit) }}>{"{n} Qty"}</T>
         {' '}({convertVariableQuantityToDisplayQuantity(quantity)}{product.baseUnit})
       </>
       }
       {
         !product.variable &&
-      <>{convertVariableQuantityToDiscreteQuantity(quantity, toBaseUnit)} Qty</>
+      <T vars={{ n: convertVariableQuantityToDiscreteQuantity(quantity, toBaseUnit) }}>{"{n} Qty"}</T>
       }
     </>
   );
@@ -90,7 +91,7 @@ export function ToBaseUnitCell({ product, toBaseUnit }: ToBaseUnitCellProps) {
         </div>
       }
       {
-        !product.baseUnit && "N/A"
+        !product.baseUnit && <T>N/A</T>
       }
     </>
   );

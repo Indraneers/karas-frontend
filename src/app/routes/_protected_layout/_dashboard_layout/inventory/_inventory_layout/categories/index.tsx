@@ -1,3 +1,4 @@
+import { T } from "@/lib/i18n";
 import { SectionContent } from "@/components/section-content";
 import { SectionHeader } from "@/components/section-header";
 import { Card, CardContent } from "@/components/ui/card";
@@ -19,7 +20,7 @@ function CategoryPage() {
   return (
     <>
       <SectionHeader>
-        <TypographyH1>Category</TypographyH1>
+        <TypographyH1><T>Category</T></TypographyH1>
       </SectionHeader>
       <SectionContent className="flex flex-col h-full">
         <div className="flex justify-between gap-4">

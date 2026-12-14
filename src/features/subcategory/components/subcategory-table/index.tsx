@@ -1,3 +1,4 @@
+import { T, useTr } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { DataTableAutoPagination } from "@/components/data-table-pagination";
 import { columns } from "./columns";
@@ -22,6 +23,7 @@ export function SubcategoryTable({
   subcategories,
 }: SubcategoryTableProps) {
   const queryClient = useQueryClient();
+  const tr = useTr();
   const [editSubcategory, setEditSubcategory] = useState<Subcategory | null>(null);
   const mutation = useMutation({
     mutationFn: async (id: string) => deleteSubcategory(id),
@@ -37,7 +39,7 @@ export function SubcategoryTable({
       },
       content: (
         <>
-          <SquarePen /> Edit
+          <SquarePen /> <T>Edit</T>
         </>
       ),
     },
@@ -45,7 +47,7 @@ export function SubcategoryTable({
       key: 2,
       content: (subcategory) => (
         <DeleteWithConfirmation
-          object="subcategory"
+          object={tr("subcategory")}
           onConfirm={() => mutation.mutate(subcategory.id || "")}
           isLoading={mutation.isPending}
         />

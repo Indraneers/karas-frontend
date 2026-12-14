@@ -1,3 +1,4 @@
+import { T } from "@/lib/i18n";
 import { Badge } from "@/components/ui/badge";
 import { convertVariableQuantityToDiscreteQuantity, convertVariableQuantityToDisplayQuantity } from "../util/convert";
 
@@ -14,13 +15,13 @@ export function UnitQuantityBadge({ variable, baseUnit, quantity, toBaseUnit }: 
       {
         variable &&
       <>
-        {convertVariableQuantityToDiscreteQuantity(quantity, toBaseUnit)} Qty
+        <T vars={{ n: convertVariableQuantityToDiscreteQuantity(quantity, toBaseUnit) }}>{"{n} Qty"}</T>
         {' '}({convertVariableQuantityToDisplayQuantity(quantity)}{baseUnit})
       </>
       }
       {
         !variable &&
-      <>{convertVariableQuantityToDiscreteQuantity(quantity, toBaseUnit)} Qty</>
+      <T vars={{ n: convertVariableQuantityToDiscreteQuantity(quantity, toBaseUnit) }}>{"{n} Qty"}</T>
       }
     </Badge>
   );

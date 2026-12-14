@@ -1,3 +1,4 @@
+import { T } from "@/lib/i18n";
 import { Section } from '@/components/section';
 import { SectionContent } from '@/components/section-content';
 import { SectionHeader } from '@/components/section-header';
@@ -26,7 +27,7 @@ function CreateSubcategoryPage() {
   return (
     <Section>
       <SectionHeader>
-        <TypographyH1>Create Subcategory</TypographyH1>
+        <TypographyH1><T>Create Subcategory</T></TypographyH1>
       </SectionHeader>
       <SectionContent>
         <SubcategoryForm handleSubmit={mutation.mutateAsync} />

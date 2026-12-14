@@ -1,3 +1,4 @@
+import { T } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "@tanstack/react-router";
 import { RefreshCcw } from "lucide-react";
@@ -12,7 +13,7 @@ export function RestockButton() {
     >
       <RefreshCcw />
       <span>
-        Restock
+        <T>Restock</T>
       </span>
     </Button>
   );

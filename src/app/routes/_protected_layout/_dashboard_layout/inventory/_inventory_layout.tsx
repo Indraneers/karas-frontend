@@ -1,3 +1,4 @@
+import { T } from "@/lib/i18n";
 import { Section } from '@/components/section';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { createFileRoute, Outlet, useLocation, useNavigate } from '@tanstack/react-router';
@@ -53,7 +54,7 @@ export function InventoryLayout() {
                 key={d.url}
               >
                 <d.icon size={16} />
-                <span className='ml-2'>{d.title}</span>
+                <span className='ml-2'><T>{d.title}</T></span>
               </TabsTrigger>
             ))
           }

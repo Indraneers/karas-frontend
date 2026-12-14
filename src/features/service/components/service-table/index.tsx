@@ -1,3 +1,4 @@
+import { T, useTr } from "@/lib/i18n";
 import { columns } from "./columns";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { deleteAutoService, getAutoServices } from "../../api/auto-services";
@@ -19,6 +20,7 @@ export function ServiceTable({ className }: { className?: string }) {
   const services = data?.map((s) => convertServiceDtoToService(s));
 
   const queryClient = useQueryClient();
+  const tr = useTr();
   const navigate = useNavigate();
   const mutation = useMutation({
     mutationFn: async (id: string) => deleteAutoService(id),
@@ -33,7 +35,7 @@ export function ServiceTable({ className }: { className?: string }) {
       },
       content: (
         <>
-          <SquarePen /> Edit
+          <SquarePen /> <T>Edit</T>
         </>
       ),
     },
@@ -41,7 +43,7 @@ export function ServiceTable({ className }: { className?: string }) {
       key: 2,
       content: (service) => (
         <DeleteWithConfirmation
-          object="service"
+          object={tr("service")}
           onConfirm={() => mutation.mutate(service.id || "")}
           isLoading={mutation.isPending}
         />

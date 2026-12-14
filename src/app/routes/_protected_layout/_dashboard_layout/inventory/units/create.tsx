@@ -1,3 +1,4 @@
+import { T } from "@/lib/i18n";
 import { Section } from '@/components/section';
 import { SectionContent } from '@/components/section-content';
 import { SectionHeader } from '@/components/section-header';
@@ -28,7 +29,7 @@ function CreateUnitPage() {
   return (
     <Section>
       <SectionHeader>
-        <TypographyH1>New unit</TypographyH1>
+        <TypographyH1><T>New unit</T></TypographyH1>
       </SectionHeader>
       <SectionContent>
         <UnitForm handleSubmit={mutation.mutate} />

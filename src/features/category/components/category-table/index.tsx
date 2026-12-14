@@ -1,3 +1,4 @@
+import { T, useTr } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { columns } from "./columns";
 import { Category } from "@/features/category/types/category";
@@ -22,6 +23,7 @@ export function CategoryTable({
   categories,
 }: CategoryTablePage) {
   const queryClient = useQueryClient();
+  const tr = useTr();
   const [editCategory, setEditCategory] = useState<Category | null>(null);
   const mutation = useMutation({
     mutationFn: async (id: string) => deleteCategory(id),
@@ -37,7 +39,7 @@ export function CategoryTable({
       },
       content: (
         <>
-          <SquarePen /> Edit
+          <SquarePen /> <T>Edit</T>
         </>
       ),
     },
@@ -45,7 +47,7 @@ export function CategoryTable({
       key: 2,
       content: (category) => (
         <DeleteWithConfirmation
-          object="category"
+          object={tr("category")}
           onConfirm={() => mutation.mutate(category.id || "")}
           isLoading={mutation.isPending}
         />

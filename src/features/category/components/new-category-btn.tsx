@@ -1,3 +1,4 @@
+import { T } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import { useState } from "react";
@@ -10,7 +11,7 @@ export function NewCategoryButton() {
     <>
       <Button onClick={() => setOpen(true)}>
         <span><Plus className='font-bold' size={16} /></span>
-        New Category
+        <T>New Category</T>
       </Button>
       <CategoryFormSheet open={open} onOpenChange={setOpen} />
     </>

@@ -1,3 +1,4 @@
+import { T } from "@/lib/i18n";
 import { Section } from '@/components/section';
 import { SectionContent } from '@/components/section-content';
 import { SectionHeader } from '@/components/section-header';
@@ -47,7 +48,7 @@ function UpdateCategoryPage() {
   return (
     <Section>
       <SectionHeader>
-        <TypographyH1>Edit Category</TypographyH1>
+        <TypographyH1><T>Edit Category</T></TypographyH1>
       </SectionHeader>
       <SectionContent>
         {

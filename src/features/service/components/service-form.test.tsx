@@ -23,9 +23,9 @@ describe("ServiceForm", () => {
     render(<ServiceForm handleSubmit={handleSubmit} />);
 
     await user.type(screen.getByPlaceholderText("Ex: Oil Change"), "A");
-    await user.click(screen.getByRole("button", { name: "Submit" }));
+    await user.click(screen.getByRole("button", { name: "Save" }));
 
-    expect(await screen.findByText("Name is required")).toBeInTheDocument();
+    expect(await screen.findByText("Name is too short")).toBeInTheDocument();
     expect(handleSubmit).not.toHaveBeenCalled();
   });
 
@@ -38,7 +38,7 @@ describe("ServiceForm", () => {
     const price = screen.getAllByRole("textbox").find((i) => i !== screen.getByPlaceholderText("Ex: Oil Change"))!;
     await user.clear(price);
     await user.type(price, "12.50");
-    await user.click(screen.getByRole("button", { name: "Submit" }));
+    await user.click(screen.getByRole("button", { name: "Save" }));
 
     await waitFor(() => expect(handleSubmit).toHaveBeenCalledTimes(1));
     expect(handleSubmit).toHaveBeenCalledWith({ id: "", name: "Oil Change", price: 1250, active: true });

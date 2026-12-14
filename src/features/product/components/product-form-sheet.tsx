@@ -1,3 +1,4 @@
+import { useTr, trNow } from "@/lib/i18n";
 import {
   Sheet,
   SheetContent,
@@ -36,6 +37,7 @@ export function ProductFormSheet({
   onSaved
 }: ProductFormSheetProps) {
   const queryClient = useQueryClient();
+  const tr = useTr();
   const isEdit = !!productId;
 
   const productQuery = useQuery({
@@ -54,12 +56,12 @@ export function ProductFormSheet({
       if (isEdit) {
         queryClient.invalidateQueries({ queryKey: ["product-" + productId] });
       }
-      toast.success(isEdit ? "Product updated" : "Product created");
+      toast.success(trNow(isEdit ? "Product updated" : "Product created"));
       onSaved?.(saved);
       onOpenChange(false);
     },
     onError: () => {
-      toast.error(isEdit ? "Failed to update product" : "Failed to create product");
+      toast.error(trNow(isEdit ? "Failed to update product" : "Failed to create product"));
     }
   });
 
@@ -71,12 +73,12 @@ export function ProductFormSheet({
       <SheetContent side="right" className="w-[480px] sm:max-w-[480px] gap-0 p-0">
         <SheetHeader className="px-5 py-4 border-b border-border/60">
           <SheetTitle className="font-display text-xl font-medium">
-            {isEdit ? "Edit product" : "New product"}
+            {tr(isEdit ? "Edit product" : "New product")}
           </SheetTitle>
           <SheetDescription className="text-xs">
-            {isEdit
+            {tr(isEdit
               ? "Update the product details, POS icon, and stock settings."
-              : "Create a product and set its POS icon and stock settings."}
+              : "Create a product and set its POS icon and stock settings.")}
           </SheetDescription>
         </SheetHeader>
 

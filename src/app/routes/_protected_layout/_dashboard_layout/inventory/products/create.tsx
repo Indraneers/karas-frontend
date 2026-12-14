@@ -1,3 +1,4 @@
+import { T } from "@/lib/i18n";
 import { Section } from '@/components/section';
 import { SectionContent } from '@/components/section-content';
 import { SectionHeader } from '@/components/section-header';
@@ -27,7 +28,7 @@ function CreateProductPage() {
     <Section>
       <SectionHeader>
         <TypographyH1>
-        New product
+        <T>New product</T>
         </TypographyH1>
       </SectionHeader>
       <SectionContent>

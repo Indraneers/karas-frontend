@@ -1,3 +1,4 @@
+import { T, useTr, trNow } from "@/lib/i18n";
 import { z } from "zod";
 import { ServiceDto } from "../types/service.dto";
 import { useForm } from "react-hook-form";
@@ -28,7 +29,7 @@ export interface ServiceForm {
 
 const formSchema = z.object({
   id: z.string(),
-  name: z.string({ message: "Name is required" }).min(2).max(75),
+  name: z.string({ error: () => trNow("Name is required") }).min(2, { error: () => trNow("Name is too short") }).max(75),
   price: z.number(),
   active: z.boolean(),
 });
@@ -46,6 +47,7 @@ export function ServiceForm({
 }: ServiceFormProps) {
   const router = useRouter();
   const navigate = useNavigate();
+  const tr = useTr();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -68,16 +70,16 @@ export function ServiceForm({
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-10 pb-6">
-        <FormGroup title="Details">
+        <FormGroup title={tr("Details")}>
           <div className="gap-4 grid grid-cols-3">
             <FormField
               control={form.control}
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Unit name</FormLabel>
+                  <FormLabel><T>Service name</T></FormLabel>
                   <FormControl>
-                    <Input placeholder="Ex: Oil Change" {...field} />
+                    <Input placeholder={tr("Ex: Oil Change")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -85,13 +87,13 @@ export function ServiceForm({
             />
           </div>
         </FormGroup>
-        <FormGroup title="Stock Information (Price)">
+        <FormGroup title={tr("Stock Information (Price)")}>
           <FormField
             control={form.control}
             name="price"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Service price ($)</FormLabel>
+                <FormLabel><T>Service price ($)</T></FormLabel>
                 <FormControl>
                   <PrefixedCurrencyInput
                     className="w-24 h-9"
@@ -115,7 +117,7 @@ export function ServiceForm({
               render={({ field }) => (
                 <FormItem className="flex flex-row justify-between items-center bg-surface p-4 border border-border/60 rounded-lg">
                   <div className="space-y-0.5">
-                    <FormLabel>Status</FormLabel>
+                    <FormLabel><T>Status</T></FormLabel>
                   </div>
                   <FormControl>
                     <Switch
@@ -129,7 +131,7 @@ export function ServiceForm({
             />
           </div>
         </FormGroup>
-        <Button type="submit">Save</Button>
+        <Button type="submit"><T>Save</T></Button>
       </form>
     </Form>
   );

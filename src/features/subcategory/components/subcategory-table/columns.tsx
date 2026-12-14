@@ -1,3 +1,4 @@
+import { T, trNow } from "@/lib/i18n";
 import { Checkbox } from "@/components/ui/checkbox";
 import { AppColumnDef } from "@/lib/table";
 import { Subcategory } from "../../types/subcategory";
@@ -16,32 +17,32 @@ export const columns: AppColumnDef<Subcategory>[] = [
           (table.getIsSomePageRowsSelected() && "indeterminate")
         }
         onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-        aria-label="Select all"
+        aria-label={trNow("Select all")}
       />
     ),
     cell: ({ row }) => (
       <Checkbox
         checked={row.getIsSelected()}
         onCheckedChange={(value) => row.toggleSelected(!!value)}
-        aria-label="Select row"
+        aria-label={trNow("Select row")}
       />
     ),
     enableHiding: false
   },
   {
     accessorKey: 'name',
-    header: 'Name',
+    header: () => <T>Name</T>,
     cell: ({ row }) => <div className="font-medium">{row.getValue('name')}</div>
   },
   {
     accessorKey: 'category.name',
-    header: 'Category',
+    header: () => <T>Category</T>,
     cell: ({ row }) => <Badge variant='outline'>{row.original.category.name}</Badge>
   },
   {
     accessorKey: 'productCount',
     size: 125,
-    header: () => <div className="min-w-[250px]">Product Count</div>
+    header: () => <div className="min-w-[250px]"><T>Product Count</T></div>
   },
   {
     id: "actions",

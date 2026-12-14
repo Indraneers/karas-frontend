@@ -1,3 +1,4 @@
+import { T, trNow } from "@/lib/i18n";
 import { Checkbox } from "@/components/ui/checkbox";
 import { AppColumnDef } from "@/lib/table";
 import { Unit } from "@/features/unit/types/unit";
@@ -16,40 +17,40 @@ export const columns: AppColumnDef<Unit>[] = [
           (table.getIsSomePageRowsSelected() && "indeterminate")
         }
         onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-        aria-label="Select all"
+        aria-label={trNow("Select all")}
       />
     ),
     cell: ({ row }) => (
       <Checkbox
         checked={row.getIsSelected()}
         onCheckedChange={(value) => row.toggleSelected(!!value)}
-        aria-label="Select row"
+        aria-label={trNow("Select row")}
       />
     ),
     enableHiding: false
   },
   {
     accessorKey: 'name',
-    header: 'Unit',
+    header: () => <T>Unit</T>,
     cell: ({ row }) => <div className="font-medium">{row.getValue('name')}</div>
   },
   {
     accessorKey: 'product',
-    header: 'Product',
+    header: () => <T>Product</T>,
     cell: ({ row }) => (
       <ProductCell product={row.original.product} />
     )
   },
   {
     accessorKey: 'product.variable',
-    header: 'Type',
+    header: () => <T>Type</T>,
     cell: ({ row }) => (
       <ProductTypeBadge variable={row.original.product.variable} />
     )
   },
   {
     accessorKey: 'toBaseUnit',
-    header: 'Base unit',
+    header: () => <T>Base unit</T>,
     cell: ({ row }) => 
       <ToBaseUnitCell 
         product={row.original.product}
@@ -58,7 +59,7 @@ export const columns: AppColumnDef<Unit>[] = [
   },
   {
     accessorKey: 'price',
-    header: 'Price',
+    header: () => <T>Price</T>,
     cell: ({ row }) => 
       <PriceCell 
         product={row.original.product}
@@ -67,7 +68,7 @@ export const columns: AppColumnDef<Unit>[] = [
   },
   {
     accessorKey: 'quantity',
-    header: 'In stock',
+    header: () => <T>In stock</T>,
     cell: ({ row }) => 
       <UnitQuantityCell
         product={row.original.product}

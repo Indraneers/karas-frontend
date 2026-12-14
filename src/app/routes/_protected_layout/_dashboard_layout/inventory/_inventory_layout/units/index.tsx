@@ -1,3 +1,4 @@
+import { T } from "@/lib/i18n";
 import { createFileRoute } from "@tanstack/react-router";
 import { UnitTable } from "@/features/unit/components/unit-table/index";
 import { TypographyH1 } from "@/components/ui/typography/h1";
@@ -35,7 +36,7 @@ function UnitPage() {
   return (
     <>
       <SectionHeader>
-        <TypographyH1>Unit and Stock</TypographyH1>
+        <TypographyH1><T>Unit and Stock</T></TypographyH1>
       </SectionHeader>
       <SectionContent className="flex flex-col h-full">
         <div className="flex justify-between">

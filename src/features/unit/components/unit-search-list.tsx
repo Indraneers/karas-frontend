@@ -1,3 +1,4 @@
+import { T, useTr } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { UnitResponseDto } from "../types/unit.dto";
 import { Box } from "lucide-react";
@@ -79,16 +80,17 @@ export function UnitSearchList
   fetchNextPage, 
   hasNextPage = false 
 }: UnitSearchListProps) {
+  const tr = useTr();
   return (
     <ScrollArea className="h-60">
-      <div className="mb-1 font-semibold text-muted-foreground text-xs">Search Units</div>
+      <div className="mb-1 font-semibold text-muted-foreground text-xs"><T>Search Units</T></div>
       <div className={cn([
         'space-y-2 font-body',
         className
       ])}>
         {
           totalElements === 0 &&
-          <div className="place-content-center grid p-4 h-40 text-muted-foreground text-sm text-center">Empty...</div>
+          <div className="place-content-center grid p-4 h-40 text-muted-foreground text-sm text-center"><T>Empty...</T></div>
         }
         {isLoading &&
           <SearchLoading />
@@ -109,12 +111,12 @@ export function UnitSearchList
           ))
         }
         {(!data?.pages || !totalElements) && 
-          <div className="place-content-center grid p-4 h-40 text-muted-foreground text-sm text-center">Search for a unit...</div>
+          <div className="place-content-center grid p-4 h-40 text-muted-foreground text-sm text-center"><T>Search for a unit...</T></div>
         }
       </div>
       {
         hasNextPage &&
-        <SearchNext placeholder='Units' fetchNextPage={fetchNextPage} />
+        <SearchNext placeholder={tr('Units')} fetchNextPage={fetchNextPage} />
       }
     </ScrollArea>
   );

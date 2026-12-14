@@ -1,3 +1,4 @@
+import { T, useTr, trNow } from "@/lib/i18n";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -26,14 +27,14 @@ export interface UnitForm {
 
 const formSchema = z.object({
   id: z.string(),
-  name: z.string({ message: 'Name is required' }).min(2).max(50),
+  name: z.string({ error: () => trNow('Name is required') }).min(2, { error: () => trNow('Name is too short') }).max(50),
   price: z.number(),
-  productId: z.string({ message: 'Product is required' }).min(1, 'Product is required'),
+  productId: z.string({ error: () => trNow('Product is required') }).min(1, { error: () => trNow('Product is required') }),
   quantity: z.number(),
   toBaseUnit: z.number(),
   file: z.any()
     .refine(file => ACCEPTED_IMAGE_TYPES.includes(file.type), {
-      message: "Only SVG and PNG files are allowed"
+      error: () => trNow("Only SVG and PNG files are allowed")
     })
     .optional()
 });
@@ -67,6 +68,7 @@ export function UnitForm({
 }: UnitFormProps) {
   const navigate = useNavigate();
   const router = useRouter();
+  const tr = useTr();
 
   const [product, setProduct] = useState<ProductResponseDto>({
     variable: false,
@@ -106,16 +108,16 @@ export function UnitForm({
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-10 pb-6">
-        <FormGroup title="Details">
+        <FormGroup title={tr("Details")}>
           <div className={isSheet ? 'grid grid-cols-1' : 'gap-8 grid grid-cols-3'}>
             <FormField
               control={form.control}
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Unit name</FormLabel>
+                  <FormLabel><T>Unit name</T></FormLabel>
                   <FormControl>
-                    <Input placeholder="Ex: Bottle, Drum, Box, etc" {...field} />
+                    <Input placeholder={tr("Ex: Bottle, Drum, Box, etc")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -127,13 +129,13 @@ export function UnitForm({
             name="productId"
             render={({ field }) => (
               <FormItem className="mt-4">
-                <FormLabel>Select product</FormLabel>
+                <FormLabel><T>Select product</T></FormLabel>
                 <ProductDetailedSearch
                   value={field.value}
                   onChange={field.onChange}
                   onEntityChange={setProduct}
-                  placeholder='Search for products'
-                  entityName='product'
+                  placeholder={tr('Search for products')}
+                  entityName={tr('product')}
                 />
                 <FormMessage />
               </FormItem>
@@ -142,12 +144,12 @@ export function UnitForm({
           <ImageCropperFormField
             form={form}
             name="file"
-            label="Set POS Icon"
+            label={tr("Set POS Icon")}
             className="mt-6"
             initialPreviewUrl={existingImg}
           />
         </FormGroup>
-        <FormGroup title="Stock Information (Quantity and Price)">
+        <FormGroup title={tr("Stock Information (Quantity and Price)")}>
           <div className={isSheet ? 'items-center gap-4 grid grid-cols-2' : 'items-center gap-8 grid grid-cols-3'}>
             <FormField
               control={form.control}
@@ -157,11 +159,11 @@ export function UnitForm({
                   <FormLabel>
                     {
                       product.variable  &&
-                      "Price ($ / " + product.baseUnit + ")"
+                      tr("Price ($ / {unit})", { unit: product.baseUnit })
                     }
                     {
                       !product.variable &&
-                      "Price ($)"
+                      tr("Price ($)")
                     }
                   </FormLabel>
                   <FormControl>
@@ -185,7 +187,7 @@ export function UnitForm({
               render={({ field }) => {
                 return (
                   <FormItem className="w-full">
-                    <FormLabel>To Base Unit { product.baseUnit && `(${ product.baseUnit })` }</FormLabel>
+                    <FormLabel><T>To Base Unit</T> { product.baseUnit && `(${ product.baseUnit })` }</FormLabel>
                     <FormControl>
                       <Input
                         {...field} 
@@ -206,7 +208,7 @@ export function UnitForm({
           disabled={isSubmitting}
           className={isSheet ? 'w-full' : undefined}
         >
-          {isSubmitting ? 'Saving…' : 'Save'}
+          {tr(isSubmitting ? 'Saving…' : 'Save')}
         </Button>
       </form>
     </Form>

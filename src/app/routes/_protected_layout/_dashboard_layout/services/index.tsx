@@ -1,3 +1,4 @@
+import { T } from "@/lib/i18n";
 import { Section } from '@/components/section';
 import { SectionContent } from '@/components/section-content';
 import { SectionHeader } from '@/components/section-header';
@@ -14,12 +15,12 @@ export function ServicePage() {
   return (
     <Section>
       <SectionHeader>
-        <TypographyH1>Services</TypographyH1>
+        <TypographyH1><T>Services</T></TypographyH1>
       </SectionHeader>
       <SectionContent>
         <div className='flex items-end justify-between gap-4'>
           <p className='max-w-md text-sm text-muted-foreground'>
-            Labour you charge for. The price here is what the sale starts with; you can change it on each sale.
+            <T>Labour you charge for. The price here is what the sale starts with; you can change it on each sale.</T>
           </p>
           <NewServiceButton />
         </div>

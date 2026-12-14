@@ -1,3 +1,4 @@
+import { T, useTr } from "@/lib/i18n";
 import { openEditSheet } from "@/features/edit-sheet/store";
 import { ServiceDto } from "../types/service.dto";
 
@@ -15,6 +16,7 @@ interface ServiceActionsProps {
 
 export function ServiceActions({ value, handleDelete }: ServiceActionsProps) {
   const queryClient = useQueryClient();
+  const tr = useTr();
   const mutation = useMutation({
     mutationFn: async (id: string) => handleDelete(id),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["services"] }),
@@ -28,7 +30,7 @@ export function ServiceActions({ value, handleDelete }: ServiceActionsProps) {
       },
       content: (
         <>
-          <SquarePen /> Edit
+          <SquarePen /> <T>Edit</T>
         </>
       ),
     },
@@ -36,7 +38,7 @@ export function ServiceActions({ value, handleDelete }: ServiceActionsProps) {
       key: 2,
       content: (service) => (
         <DeleteWithConfirmation
-          object="service"
+          object={tr("service")}
           onConfirm={() => mutation.mutate(service.id || "")}
           isLoading={mutation.isPending}
         />

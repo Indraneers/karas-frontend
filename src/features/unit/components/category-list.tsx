@@ -1,3 +1,4 @@
+import { T } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Category } from "@/features/category/types/category";
@@ -28,7 +29,7 @@ export function CategoryList({ categories, className }: CategoryListProps) {
         className="hover:bg-background py-1 h-auto text-sm"
       >
         <span className="mr-1"><ResetIcon className="text-white" /></span>
-        Reset
+        <T>Reset</T>
       </Button>
     </div>
   );

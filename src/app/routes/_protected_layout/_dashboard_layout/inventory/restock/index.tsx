@@ -1,3 +1,4 @@
+import { T, useTr } from "@/lib/i18n";
 import { Section } from '@/components/section';
 import { SectionContent } from '@/components/section-content';
 import { SectionHeader } from '@/components/section-header';
@@ -45,6 +46,7 @@ function RestockPage() {
   const [restockItems, setRestockItems] = useState<RestockItem[]>([]);
   const [note, setNote] = useState<string>('');
   const [open, setOpen] = useState<boolean>(false);
+  const tr = useTr();
 
   const { q, setQ, isLoading, data, totalElements, fetchNextPage, hasNextPage } = useInfiniteSearch({
     getEntity: getUnits,
@@ -150,14 +152,14 @@ function RestockPage() {
         <Card className="gap-4 xl:gap-8 grid grid-cols-[auto_auto_1fr] shadow-none p-4 xl:p-8">
           <div>
             <TypographyH1>
-              Restock
+              <T>Restock</T>
             </TypographyH1>
             <Subtitle>
-              Restock Unit of Products here
+              <T>Restock Unit of Products here</T>
             </Subtitle>
             <div className='mt-4'>
               <Label>
-                Note
+                <T>Note</T>
               </Label>
               <Textarea
                 className='w-[300px]'
@@ -171,31 +173,31 @@ function RestockPage() {
           <Separator orientation='vertical' />
 
           <div>
-            <TypographyH2>Restock Information</TypographyH2>
+            <TypographyH2><T>Restock Information</T></TypographyH2>
             <div className='gap-4 grid grid-cols-[1fr_1fr_2fr] grid-rows-2 pt-4'>
-              <RestockHeaderElement label='Products Affected'>
-                {products.length} Products
+              <RestockHeaderElement label={tr('Products Affected')}>
+                <T vars={{ n: products.length }}>{"{n} Products"}</T>
               </RestockHeaderElement>
 
-              <RestockHeaderElement label='Units Affected'>
-                {units.length} Units
+              <RestockHeaderElement label={tr('Units Affected')}>
+                <T vars={{ n: units.length }}>{"{n} Units"}</T>
               </RestockHeaderElement>
 
               <div className='row-span-2'>
                 <div className='text-muted-foreground text-xs xl:text-sm capitalize'>
-                  Quantity Changes by Unit
+                  <T>Quantity Changes by Unit</T>
                 </div>
                 <div className='mt-2'>
                   <RestockUnitDeltas restockItems={restockItems} />
                 </div>
               </div>
 
-              <RestockHeaderElement label='Units Restocked' color='GREEN'>
-              +{unitsRestocked.length} Units
+              <RestockHeaderElement label={tr('Units Restocked')} color='GREEN'>
+              +<T vars={{ n: unitsRestocked.length }}>{"{n} Units"}</T>
               </RestockHeaderElement>
 
-              <RestockHeaderElement label='Units Deducted/Lost' color='RED'>
-              -{unitsDeducted.length} Units
+              <RestockHeaderElement label={tr('Units Deducted/Lost')} color='RED'>
+              -<T vars={{ n: unitsDeducted.length }}>{"{n} Units"}</T>
               </RestockHeaderElement>
             </div>
           </div>
@@ -235,7 +237,7 @@ function RestockPage() {
             disabled={restockItems.length === 0 || restockMutation.isPending}
           >
             <Check />
-            {restockMutation.isPending ? 'Restocking…' : 'Restock'}
+            {tr(restockMutation.isPending ? 'Restocking…' : 'Restock')}
           </Button>
         </div>
         <div className='grow py-4'>
@@ -243,7 +245,7 @@ function RestockPage() {
             <RestockItemList className='absolute inset-0 pr-4'>
               {restockItems.length === 0 &&
             <div className='place-content-center grid w-full h-full text-muted-foreground text-center'>
-              Add a unit to get started
+              <T>Add a unit to get started</T>
             </div>
               }
               {

@@ -1,3 +1,4 @@
+import { T } from "@/lib/i18n";
 import { openEditSheet } from "@/features/edit-sheet/store";
 import { useQuery } from "@tanstack/react-query";
 
@@ -19,7 +20,7 @@ export function ServiceGrid({ className }: { className?: string }) {
   const services = (data ?? []).map(convertServiceDtoToService).sort((a, b) => Number(b.active) - Number(a.active) || a.name.localeCompare(b.name));
 
   if (isError) {
-    return <p className={cn("rounded-2xl border border-dashed p-8 text-center text-sm text-muted-foreground", className)}>Couldn't load services. Try again in a moment.</p>;
+    return <p className={cn("rounded-2xl border border-dashed p-8 text-center text-sm text-muted-foreground", className)}><T>Couldn't load services. Try again in a moment.</T></p>;
   }
 
   return (
@@ -43,7 +44,7 @@ export function ServiceGrid({ className }: { className?: string }) {
               <Wrench className="size-[18px]" strokeWidth={1.8} />
             </span>
             <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
-              {!s.active && <Badge variant="secondary">Hidden</Badge>}
+              {!s.active && <Badge variant="secondary"><T>Hidden</T></Badge>}
               <ServiceActions value={s} handleDelete={deleteAutoService} />
             </div>
           </div>
@@ -51,7 +52,7 @@ export function ServiceGrid({ className }: { className?: string }) {
             <div className="truncate text-[15px] font-semibold" title={s.name}>{s.name}</div>
             <div className="mt-0.5 flex items-baseline gap-1.5">
               <span className="text-2xl font-bold tracking-tight tabular-nums">{formatMoney(s.price)}</span>
-              <span className="text-xs text-muted-foreground">labour</span>
+              <span className="text-xs text-muted-foreground"><T>labour</T></span>
             </div>
           </div>
         </div>
@@ -65,7 +66,7 @@ export function ServiceGrid({ className }: { className?: string }) {
           <span className="grid size-10 place-items-center rounded-full bg-secondary">
             <Plus className="size-[18px]" />
           </span>
-          {services.length ? "Add a service" : "Add your first service"}
+          <T>{services.length ? "Add a service" : "Add your first service"}</T>
         </button>
       )}
     </div>

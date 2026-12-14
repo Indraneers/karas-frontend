@@ -1,3 +1,4 @@
+import { T, useTr } from "@/lib/i18n";
 import { DropdownAction } from "@/components/dropdown-action";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { SquarePen } from "lucide-react";
@@ -15,6 +16,7 @@ interface CategoryActionsProps {
 
 export function CategoryActions({ value, handleDelete }: CategoryActionsProps) {
   const queryClient = useQueryClient();
+  const tr = useTr();
   const [editOpen, setEditOpen] = useState(false);
   const mutation = useMutation({
     mutationFn: async (id: string) => handleDelete(id),
@@ -30,7 +32,7 @@ export function CategoryActions({ value, handleDelete }: CategoryActionsProps) {
       },
       content: (
         <>
-          <SquarePen /> Edit
+          <SquarePen /> <T>Edit</T>
         </>
       ),
     },
@@ -38,7 +40,7 @@ export function CategoryActions({ value, handleDelete }: CategoryActionsProps) {
       key: 2,
       content: (category) => (
         <DeleteWithConfirmation
-          object="category"
+          object={tr("category")}
           onConfirm={() => mutation.mutate(category.id || "")}
           isLoading={mutation.isPending}
         />

@@ -1,3 +1,4 @@
+import { useTr, trNow } from "@/lib/i18n";
 import {
   Sheet,
   SheetContent,
@@ -36,6 +37,7 @@ export function CategoryFormSheet({
   onSaved
 }: CategoryFormSheetProps) {
   const queryClient = useQueryClient();
+  const tr = useTr();
   const isEdit = !!categoryId;
 
   const categoryQuery = useQuery({
@@ -54,12 +56,12 @@ export function CategoryFormSheet({
       if (isEdit) {
         queryClient.invalidateQueries({ queryKey: ["category-" + categoryId] });
       }
-      toast.success(isEdit ? "Category updated" : "Category created");
+      toast.success(trNow(isEdit ? "Category updated" : "Category created"));
       onSaved?.(saved);
       onOpenChange(false);
     },
     onError: () => {
-      toast.error(isEdit ? "Failed to update category" : "Failed to create category");
+      toast.error(trNow(isEdit ? "Failed to update category" : "Failed to create category"));
     }
   });
 
@@ -71,12 +73,12 @@ export function CategoryFormSheet({
       <SheetContent side="right" className="w-[480px] sm:max-w-[480px] gap-0 p-0">
         <SheetHeader className="px-5 py-4 border-b border-border/60">
           <SheetTitle className="font-display text-xl font-medium">
-            {isEdit ? "Edit Category" : "New Category"}
+            {tr(isEdit ? "Edit Category" : "New Category")}
           </SheetTitle>
           <SheetDescription className="text-xs">
-            {isEdit
+            {tr(isEdit
               ? "Update the category name, POS icon, and color."
-              : "Create a category and set its POS icon and color."}
+              : "Create a category and set its POS icon and color.")}
           </SheetDescription>
         </SheetHeader>
 

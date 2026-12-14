@@ -1,3 +1,4 @@
+import { useTr, trNow } from "@/lib/i18n";
 import {
   Sheet,
   SheetContent,
@@ -37,6 +38,7 @@ export function UnitFormSheet({
   onSaved
 }: UnitFormSheetProps) {
   const queryClient = useQueryClient();
+  const tr = useTr();
   const isEdit = !!unitId;
 
   const unitQuery = useQuery({
@@ -53,12 +55,12 @@ export function UnitFormSheet({
       if (isEdit) {
         queryClient.invalidateQueries({ queryKey: ["unit-" + unitId] });
       }
-      toast.success(isEdit ? "Unit updated" : "Unit created");
+      toast.success(trNow(isEdit ? "Unit updated" : "Unit created"));
       onSaved?.(saved);
       onOpenChange(false);
     },
     onError: () => {
-      toast.error(isEdit ? "Failed to update unit" : "Failed to create unit");
+      toast.error(trNow(isEdit ? "Failed to update unit" : "Failed to create unit"));
     }
   });
 
@@ -70,12 +72,12 @@ export function UnitFormSheet({
       <SheetContent side="right" className="w-[480px] sm:max-w-[480px] gap-0 p-0">
         <SheetHeader className="px-5 py-4 border-b border-border/60">
           <SheetTitle className="font-display text-xl font-medium">
-            {isEdit ? "Edit unit" : "New unit"}
+            {tr(isEdit ? "Edit unit" : "New unit")}
           </SheetTitle>
           <SheetDescription className="text-xs">
-            {isEdit
+            {tr(isEdit
               ? "Update the unit details, pricing, and POS icon."
-              : "Create a unit and set its pricing and POS icon."}
+              : "Create a unit and set its pricing and POS icon.")}
           </SheetDescription>
         </SheetHeader>
 
