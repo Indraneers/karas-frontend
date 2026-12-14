@@ -1,9 +1,7 @@
-import { getImageUrl } from "@/lib/image";
-
-export function Logo({ img, className }: { img?: string, className?: string }) {
+export function Logo({ src, className }: { src?: string, className?: string }) {
   return (
     <div>
-      <img className={className} src={img ? getImageUrl(img) : '/logo.png'} alt="Logo" />
+      <img className={className} src={src || '/logo.png'} alt="Logo" />
     </div>
   );
 }
