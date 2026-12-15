@@ -1,6 +1,6 @@
 import { useTr, trNow } from "@/lib/i18n";
 import {
-  Sheet,
+  Sheet, SheetBody,
   SheetContent,
   SheetDescription,
   SheetHeader,
@@ -70,19 +70,19 @@ export function ProductFormSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="w-[480px] sm:max-w-[480px] gap-0 p-0">
-        <SheetHeader className="px-5 py-4 border-b border-border/60">
-          <SheetTitle className="font-display text-xl font-medium">
+      <SheetContent>
+        <SheetHeader>
+          <SheetTitle>
             {tr(isEdit ? "Edit product" : "New product")}
           </SheetTitle>
-          <SheetDescription className="text-xs">
+          <SheetDescription className="sr-only">
             {tr(isEdit
               ? "Update the product details, POS icon, and stock settings."
               : "Create a product and set its POS icon and stock settings.")}
           </SheetDescription>
         </SheetHeader>
 
-        <div className="px-5 py-5 overflow-y-auto flex-1">
+        <SheetBody>
           {loadingData ? (
             <div className="space-y-4">
               <Skeleton className="w-full h-9" />
@@ -103,7 +103,7 @@ export function ProductFormSheet({
               handleSubmit={mutation.mutateAsync}
             />
           )}
-        </div>
+        </SheetBody>
       </SheetContent>
     </Sheet>
   );

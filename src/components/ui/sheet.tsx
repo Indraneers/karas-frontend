@@ -46,6 +46,15 @@ function SheetOverlay({
   );
 }
 
+// Right is the app's sheet: docked to the edge, full height. Width and spacing live here so every sheet matches.
+const SIDES = {
+  top: "inset-x-0 top-0 h-auto border-b data-closed:slide-out-to-top-10 data-open:slide-in-from-top-10",
+  bottom: "inset-x-0 bottom-0 h-auto border-t data-closed:slide-out-to-bottom-10 data-open:slide-in-from-bottom-10",
+  left: "inset-y-0 left-0 h-full w-3/4 border-r sm:max-w-lg data-closed:slide-out-to-left-10 data-open:slide-in-from-left-10",
+  right:
+    "inset-y-0 right-0 w-full gap-0 p-0 sm:max-w-[460px] sm:border-l data-closed:slide-out-to-right-10 data-open:slide-in-from-right-10",
+} as const;
+
 function SheetContent({
   className,
   children,
@@ -63,7 +72,8 @@ function SheetContent({
         data-slot="sheet-content"
         data-side={side}
         className={cn(
-          "data-[side=top]:data-closed:slide-out-to-top-10 data-[side=top]:top-0 data-[side=right]:data-closed:slide-out-to-right-10 data-[side=right]:data-open:slide-in-from-right-10 data-[side=right]:right-0 data-[side=bottom]:bottom-0 data-[side=bottom]:data-closed:slide-out-to-bottom-10 data-[side=bottom]:data-open:slide-in-from-bottom-10 data-[side=left]:data-closed:slide-out-to-left-10 data-[side=left]:left-0 z-50 fixed data-[side=bottom]:inset-x-0 data-[side=left]:inset-y-0 data-[side=right]:inset-y-0 data-[side=top]:inset-x-0 flex flex-col gap-4 bg-background bg-clip-padding data-[side=left]:data-open:slide-in-from-left-10 data-[side=top]:data-open:slide-in-from-top-10 shadow-lg data-[side=bottom]:border-t data-[side=left]:border-r data-[side=top]:border-b data-[side=right]:border-l data-[side=left]:w-3/4 data-[side=right]:w-3/4 data-[side=left]:sm:max-w-lg data-[side=right]:sm:max-w-lg data-[side=bottom]:h-auto data-[side=left]:h-full data-[side=right]:h-full data-[side=top]:h-auto text-sm transition data-closed:animate-out data-open:animate-in duration-200 ease-in-out data-closed:fade-out-0 data-open:fade-in-0",
+          "z-50 fixed flex flex-col gap-4 bg-background bg-clip-padding shadow-lg text-sm transition duration-200 ease-in-out data-closed:animate-out data-open:animate-in data-closed:fade-out-0 data-open:fade-in-0",
+          SIDES[side],
           className,
         )}
         {...props}
@@ -73,7 +83,7 @@ function SheetContent({
           <SheetPrimitive.Close data-slot="sheet-close" asChild>
             <Button
               variant="ghost"
-              className="top-3 right-3 absolute"
+              className="absolute right-4 top-4 size-10 rounded-full p-0"
               size="sm"
             >
               <XIcon />
@@ -90,7 +100,18 @@ function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="sheet-header"
-      className={cn("flex flex-col gap-0.5 p-4", className)}
+      className={cn("flex shrink-0 flex-col gap-1 pb-4 pl-6 pr-16 pt-6", className)}
+      {...props}
+    />
+  );
+}
+
+/** The part between header and footer that scrolls. */
+function SheetBody({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="sheet-body"
+      className={cn("min-h-0 flex-1 overflow-y-auto px-6 pb-6", className)}
       {...props}
     />
   );
@@ -100,7 +121,10 @@ function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="sheet-footer"
-      className={cn("flex flex-col gap-2 mt-auto p-4", className)}
+      className={cn(
+        "mt-auto flex shrink-0 items-center gap-2 border-t px-6 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]",
+        className,
+      )}
       {...props}
     />
   );
@@ -113,7 +137,7 @@ function SheetTitle({
   return (
     <SheetPrimitive.Title
       data-slot="sheet-title"
-      className={cn("font-medium text-foreground text-base", className)}
+      className={cn("text-xl font-semibold tracking-tight text-foreground", className)}
       {...props}
     />
   );
@@ -138,6 +162,7 @@ export {
   SheetClose,
   SheetContent,
   SheetHeader,
+  SheetBody,
   SheetFooter,
   SheetTitle,
   SheetDescription,

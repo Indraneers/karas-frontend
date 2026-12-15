@@ -1,10 +1,17 @@
 import { create } from "zustand";
 import { CustomerDto } from "@/features/customer/types/customer.dto";
+import { VehicleDto } from "@/features/vehicle/types/vehicle.dto";
 
 export type EditTarget =
   | { kind: "service"; id?: string }
   | { kind: "customer"; id?: string }
-  | { kind: "vehicle"; id?: string; customer?: CustomerDto };
+  | {
+      kind: "vehicle";
+      id?: string;
+      customer?: CustomerDto;
+      /** For a vehicle in use on a sale: gets the saved copy, and Delete is hidden. */
+      onSaved?: (vehicle: VehicleDto) => void;
+    };
 
 interface EditSheetState {
   target: EditTarget | null;

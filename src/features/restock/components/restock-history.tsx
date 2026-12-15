@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { ArrowRight, History } from "lucide-react";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Sheet, SheetBody, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Unit } from "@/features/unit/types/unit";
 import { cn } from "@/lib/utils";
@@ -39,12 +39,12 @@ export function RestockHistory() {
         <History className="size-5" strokeWidth={1.8} />
       </button>
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent side="right" className="w-full gap-0 bg-card p-0 sm:max-w-[460px]">
-          <SheetHeader className="px-6 pb-3 pt-6">
-            <SheetTitle className="text-[22px] font-bold tracking-tight"><T>Restock history</T></SheetTitle>
+        <SheetContent>
+          <SheetHeader>
+            <SheetTitle><T>Restock history</T></SheetTitle>
             <SheetDescription className="sr-only"><T>Restock history</T></SheetDescription>
           </SheetHeader>
-          <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-6">
+          <SheetBody>
             {query.isLoading ? (
               <div className="space-y-4 pt-2">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-28 rounded-2xl" />)}</div>
             ) : query.isError ? (
@@ -66,7 +66,7 @@ export function RestockHistory() {
                 <T>{query.isFetchingNextPage ? "Loading…" : "Show more"}</T>
               </button>
             )}
-          </div>
+          </SheetBody>
         </SheetContent>
       </Sheet>
     </>

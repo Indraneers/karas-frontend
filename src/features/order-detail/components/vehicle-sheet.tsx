@@ -1,8 +1,10 @@
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
+  SheetBody,
   SheetContent,
   SheetDescription,
+  SheetFooter,
   SheetHeader,
   SheetTitle
 } from "@/components/ui/sheet";
@@ -10,10 +12,8 @@ import { InfoField } from "@/components/info-field";
 import { VehicleDto } from "@/features/vehicle/types/vehicle.dto";
 import { usePosStore } from "@/features/pos/store/pos";
 import { Edit, X } from "lucide-react";
-import { useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { updateVehicle } from "@/features/vehicle/api/vehicle";
-import { VehicleForm } from "@/features/vehicle/components/vehicle-form";
+import { openEditSheet } from "@/features/edit-sheet/store";
+import { vehicleTypeList } from "@/features/vehicle/utils/vehicle";
 import { SalesHistory } from "@/features/sale/components/sales-history";
 import { T, useTr } from "@/lib/i18n";
 
@@ -23,24 +23,15 @@ interface VehicleSheetProps {
   onOpenChange: (open: boolean) => void;
 }
 
+/** "-" is how an unknown value is stored. */
+const shown = (s?: string | null) => (s && s.trim() && s.trim() !== "-" ? s : null);
+
 /**
- * Read-only sheet for the picked vehicle. Edit opens an inline edit sheet
- * (no page reroute). Service history slots in once a sales-by-vehicle
- * endpoint is wired.
+ * Read-only sheet for the picked vehicle. Edit opens the shared edit sheet.
  */
 export function VehicleSheet({ vehicle, open, onOpenChange }: VehicleSheetProps) {
   const { setDefaultVehicle, setVehicle } = usePosStore();
-  const queryClient = useQueryClient();
-  const [editOpen, setEditOpen] = useState(false);
   const tr = useTr();
-
-  const updateMutation = useMutation({
-    mutationFn: (dto: VehicleDto) => updateVehicle(vehicle.id || "", dto),
-    onSuccess: (updated) => {
-      if (updated) setVehicle(updated);
-      queryClient.invalidateQueries({ queryKey: ["vehicles"] });
-    },
-  });
 
   function handleClear() {
     setDefaultVehicle();
@@ -49,36 +40,36 @@ export function VehicleSheet({ vehicle, open, onOpenChange }: VehicleSheetProps)
 
   function handleEdit() {
     if (!vehicle.id) return;
-    setEditOpen(true);
+    onOpenChange(false);
+    openEditSheet({ kind: "vehicle", id: vehicle.id, onSaved: setVehicle });
   }
 
   return (
-    <>
       <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent side="right" className="w-[420px] sm:max-w-[420px] gap-0 p-0">
-          <SheetHeader className="px-5 py-4 border-b border-border/60">
-            <SheetTitle className="font-display text-xl font-medium">
-              {vehicle.plateNumber || tr("Vehicle")}
+        <SheetContent>
+          <SheetHeader>
+            <SheetTitle>
+              {shown(vehicle.plateNumber) ?? tr("Vehicle")}
             </SheetTitle>
-            <SheetDescription className="text-xs">
+            <SheetDescription className="sr-only">
               <T>Details for the vehicle attached to this order.</T>
             </SheetDescription>
           </SheetHeader>
 
-          <div className="px-5 py-5 space-y-5 overflow-y-auto flex-1">
+          <SheetBody className="space-y-5">
             <section className="space-y-3">
               <h3 className="font-display text-sm font-medium text-foreground"><T>Details</T></h3>
               <div className="grid grid-cols-2 gap-3">
-                <InfoField label={tr("Plate")}>{vehicle.plateNumber || "—"}</InfoField>
-                <InfoField label={tr("Type")}>{vehicle.vehicleType}</InfoField>
-                <InfoField label={tr("Make / Model")}>{vehicle.makeAndModel || "—"}</InfoField>
+                <InfoField label={tr("Plate")}>{shown(vehicle.plateNumber) ?? "—"}</InfoField>
+                <InfoField label={tr("Type")}>{tr(vehicleTypeList.find((t) => t.value === vehicle.vehicleType)?.content ?? "Other")}</InfoField>
+                <InfoField label={tr("Make / Model")}>{shown(vehicle.makeAndModel) ?? "—"}</InfoField>
                 <InfoField label={tr("Mileage")}>
                   {vehicle.mileage?.toLocaleString() || 0} km
                 </InfoField>
-                <InfoField label={tr("VIN N.O")}>{vehicle.vinNo || "—"}</InfoField>
-                <InfoField label={tr("Engine N.O")}>{vehicle.engineNo || "—"}</InfoField>
+                <InfoField label={tr("VIN N.O")}>{shown(vehicle.vinNo) ?? "—"}</InfoField>
+                <InfoField label={tr("Engine N.O")}>{shown(vehicle.engineNo) ?? "—"}</InfoField>
               </div>
-              {vehicle.note && <InfoField label={tr("Note")}>{vehicle.note}</InfoField>}
+              {shown(vehicle.note) && <InfoField label={tr("Note")}>{vehicle.note}</InfoField>}
               {vehicle.customer?.name && (
                 <InfoField label={tr("Owner")}>
                   {vehicle.customer.name}
@@ -91,45 +82,21 @@ export function VehicleSheet({ vehicle, open, onOpenChange }: VehicleSheetProps)
               <h3 className="text-sm font-semibold text-foreground"><T>{"Visits & mileage"}</T></h3>
               {vehicle.id && <SalesHistory vehicleId={vehicle.id} />}
             </section>
-          </div>
+          </SheetBody>
 
-          <div className="mt-auto px-5 py-3 border-t border-border/60 flex items-center justify-between gap-2">
-            <Button variant="ghost" size="sm" onClick={handleClear}>
+          <SheetFooter className="justify-between">
+            <Button variant="ghost" className="-ml-3 h-11 rounded-full px-3" onClick={handleClear}>
               <X className="size-4" /> <T>Remove</T>
             </Button>
             <Button
-              size="sm"
               onClick={handleEdit}
               disabled={!vehicle.id}
-              className="bg-primary hover:bg-primary text-white"
+              className="h-11 rounded-full px-6"
             >
               <Edit className="size-4" /> <T>Edit</T>
             </Button>
-          </div>
+          </SheetFooter>
         </SheetContent>
       </Sheet>
-
-      <Sheet open={editOpen} onOpenChange={setEditOpen}>
-        <SheetContent side="right" className="w-[480px] sm:max-w-[480px] gap-0 p-0">
-          <SheetHeader className="px-5 py-4 border-b border-border/60">
-            <SheetTitle className="font-display text-xl font-medium"><T>Edit Vehicle</T></SheetTitle>
-            <SheetDescription className="text-xs">
-              <T>Make changes to this vehicle.</T>
-            </SheetDescription>
-          </SheetHeader>
-          <div className="px-5 py-5 overflow-y-auto flex-1">
-            <VehicleForm
-              data={vehicle}
-              defaultCustomer={vehicle.customer}
-              isSheet
-              handleSubmit={async (dto: VehicleDto) => {
-                await updateMutation.mutateAsync(dto);
-                setEditOpen(false);
-              }}
-            />
-          </div>
-        </SheetContent>
-      </Sheet>
-    </>
   );
 }

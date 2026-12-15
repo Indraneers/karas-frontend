@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
+import { Sheet, SheetBody, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -35,13 +35,10 @@ export function EditSheets() {
 
   return (
     <Sheet open={!!target} onOpenChange={(o) => !o && close()}>
-      <SheetContent
-        side="right"
-        className="flex w-full flex-col gap-0 p-0 sm:max-w-[440px] md:m-2 md:h-[calc(100%-1rem)] md:rounded-[24px] md:border"
-      >
+      <SheetContent>
         {shown?.kind === "service" && <ServiceBody key={`s-${shown.id ?? "new"}`} id={shown.id} />}
         {shown?.kind === "customer" && <CustomerBody key={`c-${shown.id ?? "new"}`} id={shown.id} />}
-        {shown?.kind === "vehicle" && <VehicleBody key={`v-${shown.id ?? "new"}`} id={shown.id} customer={shown.customer} />}
+        {shown?.kind === "vehicle" && <VehicleBody key={`v-${shown.id ?? "new"}`} id={shown.id} customer={shown.customer} onSaved={shown.onSaved} />}
       </SheetContent>
     </Sheet>
   );
@@ -85,11 +82,11 @@ function Shell({
         if (canSave && !saving) onSave();
       }}
     >
-      <div className="px-6 pb-4 pt-6 pr-14">
-        <SheetTitle className="text-xl font-semibold tracking-tight">{tr(title)}</SheetTitle>
-        <SheetDescription className={cn("mt-1 text-sm text-muted-foreground", !sub && "sr-only")}>{tr(sub ?? title)}</SheetDescription>
-      </div>
-      <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-6 pb-6">
+      <SheetHeader>
+        <SheetTitle>{tr(title)}</SheetTitle>
+        <SheetDescription className={cn(!sub && "sr-only")}>{tr(sub ?? title)}</SheetDescription>
+      </SheetHeader>
+      <SheetBody className="space-y-5">
         {loading ? (
           <>
             <Skeleton className="h-16 rounded-xl" />
@@ -99,27 +96,27 @@ function Shell({
         ) : (
           children
         )}
-      </div>
-      <div className="flex items-center gap-2 border-t px-4 py-3">
+      </SheetBody>
+      <SheetFooter>
         {onDelete && (
           <Button
             type="button"
             variant="ghost"
-            className={cn("rounded-full text-destructive hover:text-destructive", sure && "bg-danger-soft")}
+            className={cn("-ml-3 h-11 rounded-full px-3 text-destructive hover:text-destructive", sure && "bg-danger-soft")}
             onClick={() => (sure ? onDelete() : setSure(true))}
           >
             <Trash2 /> {tr(sure ? "Tap again to delete" : "Delete")}
           </Button>
         )}
         <div className="ml-auto flex gap-2">
-          <Button type="button" variant="ghost" className="rounded-full" onClick={close}>
+          <Button type="button" variant="ghost" className="h-11 rounded-full px-5" onClick={close}>
             {tr("Cancel")}
           </Button>
-          <Button type="submit" disabled={!canSave || saving || loading} className="h-10 rounded-full px-6">
+          <Button type="submit" disabled={!canSave || saving || loading} className="h-11 rounded-full px-6">
             {tr(saving ? "Saving…" : "Save")}
           </Button>
         </div>
-      </div>
+      </SheetFooter>
     </form>
   );
 }
@@ -174,6 +171,9 @@ function useRecord<T>(opts: {
   });
   return { save, remove };
 }
+
+/** "-" is how an unknown value is stored; a form shows it as empty. */
+const typed = (s?: string | null) => (!s || s.trim() === "-" ? "" : s);
 
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 
@@ -264,7 +264,7 @@ function CustomerBody({ id }: { id?: string }) {
 
 const emptyCustomer: CustomerDto = { id: "", name: "", contact: "", address: "", note: "" };
 
-function VehicleBody({ id, customer }: { id?: string; customer?: CustomerDto }) {
+function VehicleBody({ id, customer, onSaved }: { id?: string; customer?: CustomerDto; onSaved?: (v: VehicleDto) => void }) {
   const { data, isLoading } = useQuery({ queryKey: ["vehicle-" + id], queryFn: () => getVehicleById(id!), enabled: !!id });
   const [v, setV] = useState<VehicleDto>({
     customer: customer ?? emptyCustomer,
@@ -277,13 +277,16 @@ function VehicleBody({ id, customer }: { id?: string; customer?: CustomerDto }) 
     vehicleType: VehicleType.PASSENGER_CAR,
   });
   useEffect(() => {
-    if (data) setV({ ...data, vinNo: data.vinNo ?? "", engineNo: data.engineNo ?? "", note: data.note ?? "", plateNumber: data.plateNumber ?? "", makeAndModel: data.makeAndModel ?? "" });
+    if (data) setV({ ...data, vinNo: typed(data.vinNo), engineNo: typed(data.engineNo), note: typed(data.note), plateNumber: typed(data.plateNumber), makeAndModel: typed(data.makeAndModel) });
   }, [data]);
   const { save, remove } = useRecord<VehicleDto>({
     what: "vehicle",
     listPath: "/vehicles",
     id,
-    save: (dto) => (id ? updateVehicle(id, dto) : createVehicle(dto)),
+    save: async (dto) => {
+      const saved = await (id ? updateVehicle(id, dto) : createVehicle(dto));
+      if (saved) onSaved?.(saved);
+    },
     remove: deleteVehicle,
   });
   const set = <K extends keyof VehicleDto>(k: K, val: VehicleDto[K]) => setV((cur) => ({ ...cur, [k]: val }));
@@ -294,7 +297,7 @@ function VehicleBody({ id, customer }: { id?: string; customer?: CustomerDto }) 
       saving={save.isPending}
       canSave={!!v.customer?.id}
       onSave={() => save.mutate({ ...v, plateNumber: v.plateNumber.trim().toUpperCase(), makeAndModel: v.makeAndModel.trim() })}
-      onDelete={id ? () => remove.mutate() : undefined}
+      onDelete={id && !onSaved ? () => remove.mutate() : undefined}
     >
       <div>
         <span className="mb-1.5 block text-sm font-medium"><T>Type</T></span>
