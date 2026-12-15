@@ -9,12 +9,16 @@ import { PaymentType, StatusEnum } from "@/features/sale/types/sale";
 import { convertSaleResponseDtoToSale, calculateTotalCost, calculateUnitItemTotalCost, getSubtotal } from "@/features/sale/utils/sale";
 import { collateUnitItem } from "../utils/collate";
 import { countOf, offOf, priceOf, sellByOf } from "@/features/pos/utils/sell-by";
-import { baseLabel, toBase } from "@/features/restock/utils/amount";
+import { baseLabel, tidy, toBase } from "@/features/restock/utils/amount";
 import { Item } from "@/features/sale/types/item";
 import { formatMoney } from "@/features/currency/utils/currency";
 
 /** Oil reads in litres on paper however it was rung up; so does part of any other pack. */
 const perLitre = (i: Item) => i.unit.product.variable || sellByOf(i) === "base";
+
+/** A litre price can hold parts of a cent ($6.375). Print them, or qty × price misses the amount. */
+const exactMoney = (cents: number) =>
+  Number.isInteger(cents) ? formatMoney(cents) : `$${ (cents / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 6 }) }`;
 
 const shown = (s?: string | null) => (s && s.trim() && s.trim() !== "-" ? s : null);
 const when = (d?: string) => (d ? format(new Date(d), "d MMM yyyy, h:mm a") : "—");
@@ -58,7 +62,7 @@ export const InvoiceDocument = forwardRef<HTMLDivElement, { sale: SaleResponseDt
   const sale = convertSaleResponseDtoToSale(dto);
   const items = collateUnitItem(sale.items);
   const services = sale.maintenance?.services ?? [];
-  const subtotal = getSubtotal({ items, maintenanceServices: services });
+  const subtotal = getSubtotal({ items: sale.items, maintenanceServices: services });
   const total = subtotal - sale.discount;
   const held = dto.status === StatusEnum.HOLD;
   const paid = held ? Math.min(dto.paidAmount ?? 0, total) : total;
@@ -165,18 +169,18 @@ export const InvoiceDocument = forwardRef<HTMLDivElement, { sale: SaleResponseDt
               <td className="py-2 pr-2">
                 <div className="font-medium">{i.unit.product.name}</div>
                 <div className="text-[10.5px] text-neutral-500">
-                  {[i.unit.product.variable ? null : i.unit.name, shown(i.unit.product.identifier)].filter(Boolean).join(" · ")}
+                  {shown(i.unit.product.identifier)}
                 </div>
               </td>
               <td className="whitespace-nowrap py-2 pr-2 text-right tabular-nums">
-                {perLitre(i) ? `${toBase(i.quantity)} ${baseLabel(i.unit)}` : countOf(i)}
+                {perLitre(i) ? `${toBase(i.quantity)} ${baseLabel(i.unit)}` : `${countOf(i)} ${tidy(i.unit.name)}`}
               </td>
               <td className="whitespace-nowrap py-2 pr-2 text-right tabular-nums">
-                {formatMoney(Math.round(i.unit.product.variable ? i.price : priceOf(i)))}
+                {i.unit.product.variable ? exactMoney(i.price) : formatMoney(priceOf(i))}
                 {perLitre(i) && <span className="text-neutral-500"> /{baseLabel(i.unit)}</span>}
               </td>
               {lineDiscounts > 0 && (
-                <td className="whitespace-nowrap py-2 pr-2 text-right tabular-nums text-neutral-600">{i.discount > 0 ? `−${formatMoney(Math.round(i.unit.product.variable ? i.discount : offOf(i)))}` : "—"}</td>
+                <td className="whitespace-nowrap py-2 pr-2 text-right tabular-nums text-neutral-600">{i.discount > 0 ? `−${i.unit.product.variable ? exactMoney(i.discount) : formatMoney(offOf(i))}` : "—"}</td>
               )}
               <td className="whitespace-nowrap py-2 text-right font-semibold tabular-nums">{formatMoney(calculateUnitItemTotalCost(i.price, i.discount, i))}</td>
             </tr>

@@ -185,14 +185,14 @@ describe("InvoiceDocument: lines", () => {
     });
 
     const [row] = bodyRows();
-    expect(cells(row)).toEqual(["1", "Engine Oil 10W-40Bottle · EO-1040", "2", "$12.50", "−$0.50", "$24.00"]);
+    expect(cells(row)).toEqual(["1", "Engine Oil 10W-40EO-1040", "2 Bottle", "$12.50", "−$0.50", "$24.00"]);
   });
 
   it("hides the Off column when no line has a discount", () => {
     renderInvoice({ items: [item({ id: "a", discount: 0, quantity: 3000 })] });
 
     expect(screen.queryByText("Off")).not.toBeInTheDocument();
-    expect(cells(bodyRows()[0])).toEqual(["1", "Engine Oil 10W-40Bottle · EO-1040", "3", "$12.50", "$37.50"]);
+    expect(cells(bodyRows()[0])).toEqual(["1", "Engine Oil 10W-40EO-1040", "3 Bottle", "$12.50", "$37.50"]);
   });
 
   it("shows the Off column with a dash on undiscounted lines when any line has one", () => {
@@ -226,8 +226,8 @@ describe("InvoiceDocument: lines", () => {
     });
     renderInvoice({ items: [item({ id: "a", unit: bulk, price: 637.5, discount: 0, quantity: 4000 })] });
 
-    // unit name is not shown for variable products; the price rounds for display, the amount rounds once
-    expect(cells(bodyRows()[0])).toEqual(["1", "Bulk 15W-40", "4 L", "$6.38 /L", "$25.50"]);
+    // oil is always litres; the price keeps its part cents so 4 × 6.375 is 25.50
+    expect(cells(bodyRows()[0])).toEqual(["1", "Bulk 15W-40", "4 L", "$6.375 /L", "$25.50"]);
   });
 
   it("collates the same variable product at the same price into one line", () => {
