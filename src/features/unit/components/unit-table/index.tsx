@@ -1,4 +1,6 @@
-import { T, useTr } from "@/lib/i18n";
+import { toApiError } from "@/lib/api-error";
+import { toastError } from "@/lib/toast";
+import { T, useTr, trNow } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { columns } from "./columns";
 import { DataTableAutoPagination, DataTablePagination } from "@/components/data-table-pagination";
@@ -20,6 +22,9 @@ interface UnitTablePage {
   paginationDetail: PaginationDetail;
 }
 
+const deleteFailed = (e: unknown) =>
+  toastError(trNow("Not deleted"), trNow(toApiError(e).status === 409 ? "This size has sales or restocks." : "Try again."));
+
 export function UnitTable({
   isLoading,
   className,
@@ -33,6 +38,7 @@ export function UnitTable({
   const mutation = useMutation({
     mutationFn: async (id: string) => deleteUnit(id),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["units"] }),
+    onError: deleteFailed,
   });
 
   const contextOptions: ContextOption<Unit>[] = [
@@ -88,6 +94,7 @@ export function UnitList({ units, isLoading }: { units: Unit[]; isLoading?: bool
   const mutation = useMutation({
     mutationFn: async (id: string) => deleteUnit(id),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["units"] }),
+    onError: deleteFailed,
   });
   const contextOptions: ContextOption<Unit>[] = [
     {

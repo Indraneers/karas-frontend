@@ -3,6 +3,8 @@ import { DropdownAction } from "@/components/dropdown-action";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { SquarePen } from "lucide-react";
 import { useState } from "react";
+import { toApiError } from "@/lib/api-error";
+import { toastError } from "@/lib/toast";
 import { UnitResponseDto } from "../types/unit.dto";
 import { Unit } from "../types/unit";
 import { DropdownActionItem } from "@/types/context-options";
@@ -21,6 +23,8 @@ export function UnitActions({ value, handleDelete }: UnitActionsProps) {
   const mutation = useMutation({
     mutationFn: async (id: string) => handleDelete(id),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["units"] }),
+    onError: (e) =>
+      toastError(tr("Not deleted"), toApiError(e).status === 409 ? tr("This size has sales or restocks.") : tr("Try again.")),
   });
 
   const dropdownActionItems: DropdownActionItem<Unit>[] = [

@@ -2,16 +2,16 @@ import { UserDto } from "@/features/user/types/user.dto";
 import { RestockItemRequestDto, RestockItemResponseDto } from "./restock-item.dto";
 
 export interface RestockRequestDto {
-  id: string;
   items: RestockItemRequestDto[];
-  userId: string;
   note: string;
+  /** Sending the same id again returns the restock it already made. */
+  requestId: string;
 }
 
 export interface RestockResponseDto {
   id: string;
   items: RestockItemResponseDto[];
-  user: UserDto;
-  note: string;
-  createdAt: Date;
+  user: UserDto | null;
+  note: string | null;
+  createdAt: string;
 }
