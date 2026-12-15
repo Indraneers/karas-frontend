@@ -333,7 +333,7 @@ function UnitTile({ unit }: { unit: Unit }) {
             count && "border-brand ring-2 ring-brand"
           )}
         >
-          <div className="relative grid aspect-[16/10] w-full place-items-center overflow-hidden rounded-[13px] bg-secondary">
+          <div className="relative grid grid-rows-1 aspect-[16/10] w-full place-items-center overflow-hidden rounded-[13px] bg-secondary">
             {unit.img ? (
               <img src={unit.img} alt="" loading="lazy" className="h-full w-full object-contain p-3 mix-blend-multiply dark:mix-blend-normal" />
             ) : (

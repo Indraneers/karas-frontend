@@ -164,7 +164,7 @@ function Row({ row, activeId, onPick }: { row: ProductRow; activeId?: string; on
   return (
     <li className="flex flex-wrap items-center gap-x-4 gap-y-3 py-3.5">
       <div className="flex min-w-[200px] flex-1 items-center gap-3.5">
-        <span className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-[14px] bg-secondary">
+        <span className="grid grid-rows-1 size-14 shrink-0 place-items-center overflow-hidden rounded-[14px] bg-secondary">
           {row.img ? (
             <img src={row.img} alt="" loading="lazy" className="size-full object-contain p-1.5 mix-blend-multiply dark:mix-blend-normal" />
           ) : (

@@ -105,7 +105,7 @@ export function CategoryChips({ value, onChange }: { value?: string; onChange: (
 export function ItemCell({ unit }: { unit: Unit }) {
   return (
     <div className="flex min-w-0 items-center gap-3">
-      <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-xl bg-secondary">
+      <span className="grid grid-rows-1 size-10 shrink-0 place-items-center overflow-hidden rounded-xl bg-secondary">
         {unit.img ? (
           <img src={unit.img} alt="" className="h-full w-full object-contain p-1 mix-blend-multiply dark:mix-blend-normal" />
         ) : (

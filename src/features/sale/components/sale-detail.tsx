@@ -135,7 +135,7 @@ function ItemRow({ item }: { item: Item }) {
   const off = offOf(item);
   return (
     <li className="flex items-center gap-4 border-b py-3">
-      <span className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-secondary">
+      <span className="grid grid-rows-1 size-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-secondary">
         {unit.img ? (
           <img src={unit.img} alt="" className="h-full w-full object-contain p-1 mix-blend-multiply dark:mix-blend-normal" />
         ) : (

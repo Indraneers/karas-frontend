@@ -35,7 +35,7 @@ export function ItemLine({ item }: { item: Item }) {
         onClick={() => setOpenItem(open ? null : item.id)}
         className="flex w-full items-start gap-3 rounded-lg text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
       >
-        <span className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-secondary">
+        <span className="grid grid-rows-1 size-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-secondary">
           {unit.img ? (
             <img src={unit.img} alt="" draggable={false} className="h-full w-full object-contain p-1 mix-blend-multiply dark:mix-blend-normal" />
           ) : (
