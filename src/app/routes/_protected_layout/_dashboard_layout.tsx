@@ -16,7 +16,7 @@ export const Route = createFileRoute("/_protected_layout/_dashboard_layout")({
 function DashboardLayout() {
   const { pathname } = useLocation();
   const onPos = isPosPath(pathname);
-  // The POS gets the room: the sidebar folds to icons there and comes back as it was elsewhere.
+  // The POS and Restock get the room: the sidebar folds to icons there and comes back as it was elsewhere.
   const [open, setOpen] = useState(() => !onPos && readSidebarCookie());
   const before = useRef(readSidebarCookie());
   const wasPos = useRef(onPos);
@@ -66,5 +66,5 @@ function readSidebarCookie() {
 }
 
 function isPosPath(pathname: string) {
-  return pathname === "/pos" || pathname.startsWith("/sales/edit");
+  return pathname === "/pos" || pathname.startsWith("/sales/edit") || pathname.startsWith("/inventory/restock");
 }

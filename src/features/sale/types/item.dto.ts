@@ -5,6 +5,7 @@ export interface ItemRequestDto {
   quantity: number;
   discount: number;
   unitId: string;
+  stockUnitId?: string;
 }
 
 export interface ItemResponseDto {
@@ -13,4 +14,5 @@ export interface ItemResponseDto {
   quantity: number;
   discount: number;
   unit: UnitResponseDto;
+  stockUnit?: UnitResponseDto | null;
 }

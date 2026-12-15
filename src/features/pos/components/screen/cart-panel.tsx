@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
-import { Box, ChevronRight, UserPlus, Minus, Plus, RotateCcw, Trash2, Wrench, X } from "lucide-react";
+import { ChevronRight, UserPlus, RotateCcw, Trash2, Wrench, X } from "lucide-react";
 import { usePosStore, itemCount } from "@/features/pos/store/pos";
-import { Item } from "@/features/sale/types/item";
 import { MaintenanceService } from "@/features/maintenance/types/maintenance-service";
-import { calculateTotalCost, calculateUnitItemTotalCost, getTotal } from "@/features/sale/utils/sale";
+import { calculateTotalCost, getTotal } from "@/features/sale/utils/sale";
 import { convertRawCurrencyToDisplayCurrency } from "@/features/currency/utils/currency";
 import { getVehicleIcon } from "@/features/vehicle/utils/vehicle";
 import { VehicleSheet } from "@/features/order-detail/components/vehicle-sheet";
@@ -14,7 +13,10 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { SaleRequestDto, SaleResponseDto } from "@/features/sale/types/sale.dto";
+import { SortableLine, SortableLines } from "./sortable-lines";
+import { Keypad } from "@/features/restock/components/keypad";
 import { ContactTray } from "./contact-tray";
+import { ItemLine } from "./item-line";
 import { cn } from "@/lib/utils";
 import { T, useTr } from "@/lib/i18n";
 
@@ -27,8 +29,9 @@ interface CartPanelProps {
 }
 
 export function CartPanel({ saleId, handlePayment, className }: CartPanelProps) {
-  const { items, maintenance, discount, resetPos } = usePosStore();
+  const { items, maintenance, discount, resetPos, moveItem, moveService } = usePosStore();
   const [confirmClear, setConfirmClear] = useState(false);
+  const [typing, setTyping] = useState(false);
   const services = maintenance.services;
   const total = getTotal({ items, maintenanceServices: services, discount });
   const count = items.reduce((n, i) => n + itemCount(i), 0) + services.length;
@@ -61,24 +64,41 @@ export function CartPanel({ saleId, handlePayment, className }: CartPanelProps) 
         <ContactBlock />
       </div>
 
-      <div className="mt-4 min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-6">
+      <div
+        className="mt-4 min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-6"
+        onFocus={(e) => {
+          if (!e.target.matches("[data-amount]")) return;
+          setTyping(true);
+          // the keypad takes room from the list: keep the line being typed in view
+          const line = e.target.closest("li");
+          requestAnimationFrame(() => line?.scrollIntoView?.({ block: "nearest" }));
+        }}
+        onBlur={(e) => !(e.relatedTarget as Element | null)?.matches("[data-amount]") && setTyping(false)}
+      >
         {empty ? (
           <div className="grid h-full min-h-[120px] place-items-center text-center text-sm text-muted-foreground">
             <T>Tap a product to add it.</T>
           </div>
         ) : (
-          <ul className="flex flex-col">
+          <SortableLines
+            groups={[
+              { ids: items.map((i) => i.id), onMove: moveItem },
+              { ids: services.map((s) => s.service.id), onMove: moveService },
+            ]}
+          >
             {items.map((i) => (
               <ItemLine key={i.id} item={i} />
             ))}
             {services.map((s) => (
               <ServiceLine key={s.service.id} ms={s} />
             ))}
-          </ul>
+          </SortableLines>
         )}
       </div>
 
-      <footer className="border-t px-6 pb-6 pt-4">
+      <Keypad open={typing} />
+
+      <footer className={cn("border-t px-6 pb-6 pt-4", typing && "pointer-coarse:hidden")}>
         <dl className="flex flex-col gap-1.5 text-[13px]">
           <div className="flex h-8 items-center justify-between">
             <dt className="text-muted-foreground tabular-nums"><T vars={{ n: count }}>{count === 1 ? "Subtotal · {n} item" : "Subtotal · {n} items"}</T></dt>
@@ -210,113 +230,11 @@ function IconBtn({ label: en, onClick, children }: { label: string; onClick: () 
 
 /* ── Lines ───────────────────────────────────────────────────────── */
 
-function ItemLine({ item }: { item: Item }) {
-  const { setItemCount, updateItem } = usePosStore();
-  const unit = item.unit;
-  const n = itemCount(item);
-  const total = calculateUnitItemTotalCost(item.price, item.discount, item);
-  const variable = unit.product.variable;
-  const size = variable ? `${Math.round((unit.toBaseUnit / 1000) * 100) / 100} ${unit.product.baseUnit || "L"}` : unit.name;
-  // Cashiers quote the bottle/can, not the litre: edit "each", store per base unit.
-  const factor = variable ? unit.toBaseUnit / 1000 : 1;
-  const toEach = (perBase: number) => Math.round(perBase * factor);
-  // exact: 2550¢ for a 4 L can is stored as 637.5¢/L, the line rounds once
-  const fromEach = (each: number) => Math.round((each / factor) * 10000) / 10000;
-  const changed = item.price !== unit.price;
-  const off = toEach(item.discount);
-
-  return (
-    <li className="border-b py-3 last:border-b-0 animate-in fade-in slide-in-from-right-2 duration-200">
-      <div className="flex items-start gap-3">
-        <span className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-secondary">
-          {unit.img ? (
-            <img src={unit.img} alt="" className="h-full w-full object-contain p-1 mix-blend-multiply dark:mix-blend-normal" />
-          ) : (
-            <Box className="size-4 text-muted-foreground/60" strokeWidth={1.5} />
-          )}
-        </span>
-        <div className="min-w-0 flex-1">
-          <div className="line-clamp-2 text-sm font-semibold leading-snug" title={unit.product.name}>{unit.product.name}</div>
-          <div className="mt-0.5 text-xs text-muted-foreground">
-            {size}
-            {changed && <> · <T vars={{ price: money(toEach(unit.price)) }}>{"list {price}"}</T></>}
-          </div>
-        </div>
-        <span className="shrink-0 pt-0.5 text-right text-[15px] font-bold tabular-nums">{money(total)}</span>
-      </div>
-      <div className="mt-2.5 flex items-center gap-2">
-        <LineMoney
-          label="Each"
-          value={toEach(item.price)}
-          tone={changed ? "changed" : undefined}
-          onChange={(v) => updateItem(item.id, { ...item, price: fromEach(v), discount: v > 0 ? Math.min(item.discount, fromEach(v)) : item.discount })}
-        />
-        <LineMoney
-          label="Off"
-          value={off}
-          tone={off > 0 ? "off" : undefined}
-          onChange={(v) => updateItem(item.id, { ...item, discount: Math.min(fromEach(v), item.price) })}
-        />
-        {(changed || off > 0) && (
-          <IconBtn label="Back to list price" onClick={() => updateItem(item.id, { ...item, price: unit.price, discount: 0 })}>
-            <RotateCcw className="size-4" />
-          </IconBtn>
-        )}
-        <Stepper compact value={n} decimals={variable} onChange={(v) => setItemCount(item.id, v)} />
-      </div>
-    </li>
-  );
-}
-
-/** Small money box typed straight into on the cart line. */
-function LineMoney({ label, value, tone, onChange }: { label: string; value: number; tone?: "changed" | "off"; onChange: (v: number) => void }) {
-  const tr = useTr();
-  // Typing uses the raw input; at rest it reads like money everywhere else ("$2,148.50").
-  const [editing, setEditing] = useState(false);
-  return (
-    <label
-      className={cn(
-        "flex h-9 min-w-0 flex-1 cursor-text items-center gap-1 rounded-[10px] border border-input bg-card pl-2.5 pr-1 transition-colors hover:border-foreground/30 focus-within:border-foreground/40 focus-within:ring-2 focus-within:ring-ring/40",
-        tone === "changed" && "border-warning/50 bg-warning-soft/50",
-        tone === "off" && "border-success/40 bg-success-soft/60"
-      )}
-    >
-      <span className="shrink-0 text-xs text-muted-foreground">{tr(label)}</span>
-      {editing ? (
-        <PrefixedCurrencyInput
-          value={value}
-          onValueChange={onChange}
-          prefix="$"
-          autoFocus
-          aria-label={tr(label === "Off" ? "Off each" : "Price each")}
-          onFocus={(e: React.FocusEvent<HTMLInputElement>) => e.currentTarget.select()}
-          onBlur={() => setEditing(false)}
-          className="h-full w-0 min-w-0 flex-1 border-0 bg-transparent p-0 text-[14px] font-semibold tabular-nums [&>span]:hidden [&_input]:w-0 [&_input]:min-w-0 [&_input]:flex-1 [&_input]:text-right"
-        />
-      ) : (
-        <button
-          type="button"
-          onFocus={() => setEditing(true)}
-          onClick={() => setEditing(true)}
-          aria-label={tr(label === "Off" ? "Off each" : "Price each")}
-          className={cn(
-            "min-w-0 flex-1 truncate text-right text-[14px] font-semibold tabular-nums outline-none",
-            tone === "off" && "text-success",
-            !value && label === "Off" && "font-normal text-muted-foreground"
-          )}
-        >
-          {money(value)}
-        </button>
-      )}
-    </label>
-  );
-}
-
 function ServiceLine({ ms }: { ms: MaintenanceService }) {
   const { updateService, toggleService } = usePosStore();
   const total = calculateTotalCost(ms.price, ms.discount, 1);
   return (
-    <li className="flex items-center gap-3 border-b py-3 last:border-b-0 animate-in fade-in slide-in-from-right-2 duration-200">
+    <SortableLine id={ms.service.id} name={ms.service.name} className="flex items-center gap-3">
       <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-secondary">
         <Wrench className="size-4" strokeWidth={1.8} />
       </span>
@@ -339,7 +257,7 @@ function ServiceLine({ ms }: { ms: MaintenanceService }) {
         <Trash2 className="size-4" />
       </IconBtn>
       <span className="w-[72px] shrink-0 text-right text-[15px] font-bold tabular-nums">{money(total)}</span>
-    </li>
+    </SortableLine>
   );
 }
 
@@ -355,45 +273,6 @@ function MoneyField({ label, value, onChange, className }: { label: string; valu
         className="h-11 w-full rounded-xl border-input bg-card px-3 text-[15px] font-semibold tabular-nums focus-within:border-foreground/40 focus-within:ring-2 focus-within:ring-ring/40 [&>span]:hidden [&_input]:text-right"
       />
     </label>
-  );
-}
-
-function Stepper({ value, decimals, compact, onChange }: { value: number; decimals?: boolean; compact?: boolean; onChange: (v: number) => void }) {
-  const tr = useTr();
-  const [text, setText] = useState(String(value));
-  useEffect(() => setText(String(value)), [value]);
-  return (
-    <div className={cn("flex shrink-0 items-center rounded-full bg-secondary px-0.5", compact ? "h-9" : "h-11 px-1")}>
-      <button
-        type="button"
-        aria-label={tr("Less")}
-        onClick={() => onChange(Math.max(0, Math.round((value - 1) * 1000) / 1000))}
-        className={cn("grid place-items-center rounded-full hover:bg-card active:scale-90 transition", compact ? "size-8" : "size-9")}
-      >
-        {value <= 1 ? <Trash2 className="size-4 text-muted-foreground" /> : <Minus className="size-4" />}
-      </button>
-      <input
-        inputMode={decimals ? "decimal" : "numeric"}
-        aria-label={tr("Quantity")}
-        value={text}
-        onChange={(e) => {
-          const t = e.target.value.replace(decimals ? /[^\d.]/g : /[^\d]/g, "");
-          setText(t);
-          const n = Number(t);
-          if (t && !t.endsWith(".") && n > 0) onChange(n);
-        }}
-        onBlur={() => setText(String(value))}
-        className={cn("bg-transparent text-center text-[15px] font-semibold tabular-nums outline-none", compact ? "w-7" : "w-9")}
-      />
-      <button
-        type="button"
-        aria-label={tr("More")}
-        onClick={() => onChange(Math.round((value + 1) * 1000) / 1000)}
-        className={cn("grid place-items-center rounded-full hover:bg-card active:scale-90 transition", compact ? "size-8" : "size-9")}
-      >
-        <Plus className="size-4" />
-      </button>
-    </div>
   );
 }
 

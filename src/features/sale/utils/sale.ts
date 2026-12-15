@@ -2,7 +2,7 @@ import { Item } from "../types/item";
 import { ItemResponseDto } from "../types/item.dto";
 import { Sale } from "../types/sale";
 import {  SaleResponseDto } from "../types/sale.dto";
-import { convertUnitDtoToUnit, getQuantityFromItem } from "@/features/unit/util/convert";
+import { convertUnitDtoToUnit } from "@/features/unit/util/convert";
 import { MaintenanceService } from "@/features/maintenance/types/maintenance-service";
 
 export function convertSaleResponseDtoToSale(saleResponseDto: SaleResponseDto): Sale {
@@ -32,31 +32,21 @@ export function convertSaleResponseDtoToSale(saleResponseDto: SaleResponseDto): 
 
 
 export function convertItemDtoToItem(itemDto: ItemResponseDto): Item {
-  if (itemDto.unit.product.variable) {
-    return {
-      id: itemDto.id,
-      price: itemDto.price,
-      discount: itemDto.discount,
-      quantity: itemDto.quantity,
-      unit: convertUnitDtoToUnit(itemDto.unit)
-    };
-  }
-
   return {
     id: itemDto.id,
     price: itemDto.price,
     discount: itemDto.discount,
     quantity: itemDto.quantity,
-    unit: convertUnitDtoToUnit(itemDto.unit)
+    unit: convertUnitDtoToUnit(itemDto.unit),
+    ...(itemDto.stockUnit ? { stockUnit: convertUnitDtoToUnit(itemDto.stockUnit) } : {})
   };
 }
 
 export function calculateUnitItemTotalCost(price: number, discount: number, item: Item) {
-  return calculateTotalCost(
-    price,
-    discount,
-    getQuantityFromItem(item)
-  );
+  // Not the rounded quantity people read: 1 L is 0.0048 of a
+  // 208 L drum, and cutting that to 0.004 takes a sixth off the price.
+  const { product, toBaseUnit } = item.unit;
+  return calculateTotalCost(price, discount, item.quantity / (product.variable ? 1000 : toBaseUnit || 1000));
 }
 
 export function calculateServiceItemTotalCost(price: number, discount: number) {

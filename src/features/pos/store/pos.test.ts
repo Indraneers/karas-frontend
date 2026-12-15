@@ -151,3 +151,20 @@ describe("POS store: reset and load", () => {
     expect(store().vehicle).toEqual(dto.vehicle);
   });
 });
+
+describe("moving cart lines", () => {
+  const ids = () => usePosStore.getState().items.map((i) => i.id);
+
+  it("drops a line where another one sits, both ways, and ignores unknown ids", () => {
+    const { resetPos, addItem, moveItem } = usePosStore.getState();
+    resetPos();
+    ["a", "b", "c"].forEach((id) => addItem(makeItem({ id })));
+
+    moveItem("a", "c");
+    expect(ids()).toEqual(["b", "c", "a"]);
+    moveItem("a", "b");
+    expect(ids()).toEqual(["a", "b", "c"]);
+    moveItem("a", "nope");
+    expect(ids()).toEqual(["a", "b", "c"]);
+  });
+});

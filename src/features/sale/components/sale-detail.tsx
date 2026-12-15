@@ -9,7 +9,7 @@ import { Item } from "../types/item";
 import { getServicesTotal, getSubtotal, getTotal, calculateUnitItemTotalCost } from "../utils/sale";
 import { paySale } from "../api/sale";
 import { StatusBadge } from "./status-badge";
-import { itemCount } from "@/features/pos/store/pos";
+import { countOf, offOf, oneLabel, priceOf } from "@/features/pos/utils/sell-by";
 import { getVehicleIcon } from "@/features/vehicle/utils/vehicle";
 import { convertRawCurrencyToDisplayCurrency } from "@/features/currency/utils/currency";
 import { Button } from "@/components/ui/button";
@@ -132,11 +132,7 @@ export function SaleDetail({ sale }: { sale: Sale }) {
 
 function ItemRow({ item }: { item: Item }) {
   const unit = item.unit;
-  const variable = unit.product.variable;
-  const n = itemCount(item);
-  const each = variable ? Math.round((item.price * unit.toBaseUnit) / 1000) : item.price;
-  const off = variable ? Math.round((item.discount * unit.toBaseUnit) / 1000) : item.discount;
-  const size = variable ? `${Math.round((unit.toBaseUnit / 1000) * 100) / 100} ${unit.product.baseUnit || "L"}` : unit.name;
+  const off = offOf(item);
   return (
     <li className="flex items-center gap-4 border-b py-3">
       <span className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-secondary">
@@ -149,11 +145,12 @@ function ItemRow({ item }: { item: Item }) {
       <div className="min-w-0 flex-1">
         <div className="line-clamp-2 text-[15px] font-semibold leading-snug">{unit.product.name}</div>
         <div className="text-[13px] text-muted-foreground">
-          {size} · {money(each)}
+          {oneLabel(item)} · {money(priceOf(item))}
           {off > 0 && <span className="text-success"> −{money(off)}</span>}
+          {item.stockUnit && <> · <T vars={{ name: item.stockUnit.name.trim() }}>{"from {name}"}</T></>}
         </div>
       </div>
-      <span className="text-sm tabular-nums text-muted-foreground">× {n}</span>
+      <span className="text-sm tabular-nums text-muted-foreground">× {countOf(item)}</span>
       <span className="w-24 text-right text-[15px] font-semibold tabular-nums">
         {money(calculateUnitItemTotalCost(item.price, item.discount, item))}
       </span>

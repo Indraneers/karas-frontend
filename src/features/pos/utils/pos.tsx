@@ -11,7 +11,8 @@ export function convertPosStoreToSaleRequestDto
       price: i.price,
       discount: i.discount,
       quantity: i.quantity,
-      unitId: i.unit.id
+      unitId: i.unit.id,
+      ...(i.stockUnit ? { stockUnitId: i.stockUnit.id } : {})
     }));
 
   // const serviceItemList: ServiceRequestItemDto[] = 

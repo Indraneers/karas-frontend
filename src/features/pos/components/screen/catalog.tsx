@@ -1,12 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Box, Search, Wrench, X } from "lucide-react";
 import { getCategories } from "@/features/category/api/category";
 import { getSubcategories } from "@/features/subcategory/api/subcategory";
 import { getUnits, searchUnits } from "@/features/unit/api/unit";
 import { getAutoServices } from "@/features/service/api/auto-services";
 import { Unit } from "@/features/unit/types/unit";
-import { usePosStore, itemCount } from "@/features/pos/store/pos";
+import { baseLabel, sizeLabel } from "@/features/restock/utils/amount";
+import { Item, SellBy } from "@/features/sale/types/item";
+import { fullMatchesFirst } from "@/features/pos/utils/search";
+import { countOf, sellByOf } from "@/features/pos/utils/sell-by";
+import { usePosStore } from "@/features/pos/store/pos";
 import { convertRawCurrencyToDisplayCurrency } from "@/features/currency/utils/currency";
 import { convertVariableQuantityToDiscreteQuantity } from "@/features/unit/util/convert";
 import { ItemContextMenu } from "@/features/item-selector/components/item-context-menu";
@@ -46,7 +50,17 @@ export function Catalog({ className }: { className?: string }) {
   const [text, setText] = useState("");
   const q = useDebounce(text.trim(), 200);
   const searchRef = useRef<HTMLInputElement>(null);
+  const queryClient = useQueryClient();
+  const addOneUnit = usePosStore((s) => s.addOneUnit);
   const tr = useTr();
+
+  /** Enter adds the first match, so a paper receipt can be typed in without the mouse. */
+  async function addFirst() {
+    const query = text.trim();
+    if (!query) return;
+    const found = await queryClient.fetchQuery({ ...searchQuery(query), staleTime: 30_000 }).catch(() => []);
+    if (found.length > 0) addOneUnit(found[0]);
+  }
 
   // ⌘K / Ctrl+K focuses search; "/" too when not typing elsewhere
   useEffect(() => {
@@ -80,9 +94,13 @@ export function Catalog({ className }: { className?: string }) {
           <Search className="pointer-events-none absolute left-4 top-1/2 size-[18px] -translate-y-1/2 text-muted-foreground" strokeWidth={1.8} />
           <input
             ref={searchRef}
+            data-pos-search
             value={text}
             onChange={(e) => setText(e.target.value)}
-            onKeyDown={(e) => e.key === "Escape" && setText("")}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") setText("");
+              if (e.key === "Enter" && !e.nativeEvent.isComposing) addFirst();
+            }}
             placeholder={tr("Search oil, filters, sizes…")}
             className="h-12 w-full rounded-full border border-input bg-card pl-11 pr-16 text-[15px] outline-none placeholder:text-muted-foreground focus:border-foreground/40 focus:ring-2 focus:ring-ring/40"
           />
@@ -257,11 +275,16 @@ function UnitsGrid({ categoryId, subcategoryId }: { categoryId?: string; subcate
   );
 }
 
+const searchQuery = (q: string) => ({
+  queryKey: ["pos-unit-search", q],
+  queryFn: async () => fullMatchesFirst((await searchUnits(q, 50)) as unknown as Unit[], q)
+});
+
 function SearchGrid({ q }: { q: string }) {
-  const query = useQuery({ queryKey: ["pos-unit-search", q], queryFn: () => searchUnits(q, 50) });
+  const query = useQuery(searchQuery(q));
   if (query.isLoading) return <GridSkeleton />;
   if (query.isError) return <Empty><T>Search failed. Try again.</T></Empty>;
-  const units = (query.data ?? []) as unknown as Unit[];
+  const units = query.data ?? [];
   if (units.length === 0) return <Empty><T vars={{ q }}>{"Nothing matches “{q}”."}</T></Empty>;
   return (
     <div className={GRID}>
@@ -272,13 +295,19 @@ function SearchGrid({ q }: { q: string }) {
   );
 }
 
+/** "2", "3 L" or "2 + 3 L" for the badge; empty when none is on the sale. */
+function inCart(items: Item[], unit: Unit) {
+  const lines = items.filter((i) => i.unit.id === unit.id);
+  const sum = (by: SellBy) => Math.round(lines.reduce((n, i) => (sellByOf(i) === by ? n + countOf(i) : n), 0) * 1000) / 1000;
+  const [packs, base] = [sum("pack"), sum("base")];
+  return [packs && String(packs), base && `${ base } ${ baseLabel(unit) }`].filter(Boolean).join(" + ");
+}
+
 /** Direction B tile: image well, name, size, big price, stock. Tap = +1. */
 function UnitTile({ unit }: { unit: Unit }) {
   const addOneUnit = usePosStore((s) => s.addOneUnit);
   // select a number, not a fresh array (a new array each render loops zustand v5)
-  const count = usePosStore((s) =>
-    s.items.reduce((n, i) => (i.unit.id === unit.id ? n + itemCount(i) : n), 0)
-  );
+  const count = usePosStore((s) => inCart(s.items, unit));
   const [editOpen, setEditOpen] = useState(false);
   const [bump, setBump] = useState(0);
   const tr = useTr();
@@ -286,10 +315,8 @@ function UnitTile({ unit }: { unit: Unit }) {
 
   const variable = unit.product.variable;
   const packPrice = variable ? Math.round((unit.price * unit.toBaseUnit) / 1000) : unit.price;
-  const size = variable
-    ? `${Math.round((unit.toBaseUnit / 1000) * 100) / 100} ${unit.product.baseUnit || "L"}`
-    : unit.name;
-  const stock = convertVariableQuantityToDiscreteQuantity(unit.quantity, unit.toBaseUnit) || 0;
+  const size = sizeLabel(unit);
+  const stock = convertVariableQuantityToDiscreteQuantity(unit.quantity, unit.toBaseUnit || 1000);
   const stockTone = stock <= 0 ? "text-destructive" : stock <= 5 ? "text-warning" : "text-muted-foreground";
 
   return (
@@ -303,7 +330,7 @@ function UnitTile({ unit }: { unit: Unit }) {
           }}
           className={cn(
             "group relative flex w-full flex-col rounded-[18px] border bg-card p-1.5 text-left transition-[transform,border-color,box-shadow] duration-150 active:scale-[0.98] hover:border-foreground/25",
-            count > 0 && "border-brand ring-2 ring-brand"
+            count && "border-brand ring-2 ring-brand"
           )}
         >
           <div className="relative grid aspect-[16/10] w-full place-items-center overflow-hidden rounded-[13px] bg-secondary">
@@ -312,7 +339,7 @@ function UnitTile({ unit }: { unit: Unit }) {
             ) : (
               <Box className="size-9 text-muted-foreground/40" strokeWidth={1.2} />
             )}
-            {count > 0 && (
+            {count && (
               <span
                 key={bump}
                 className="absolute right-2 top-2 grid min-w-7 h-7 place-items-center rounded-full bg-brand px-1.5 text-[13px] font-bold tabular-nums text-[#121211] shadow-[0_0_0_3px_var(--card)] animate-in zoom-in-50 duration-200"

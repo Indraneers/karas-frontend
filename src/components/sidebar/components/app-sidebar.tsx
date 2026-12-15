@@ -33,15 +33,25 @@ export function AppSidebar() {
   const navRef = useRef<HTMLDivElement>(null);
   const [pill, setPill] = useState({ top: 0, height: 0 });
 
-  // Measure the active row and slide one shared highlight to it.
+  // Slide one shared highlight to the active row. Rows also move without a page
+  // change (Khmer text is taller, the sidebar folds, fonts load), so watch them.
   useLayoutEffect(() => {
     const root = navRef.current;
-    const el = root?.querySelector<HTMLElement>('[data-sidebar="menu-button"][data-active="true"]');
-    if (!root || !el) { setPill((p) => ({ ...p, height: 0 })); return; }
-    const r = root.getBoundingClientRect();
-    const e = el.getBoundingClientRect();
-    setPill({ top: e.top - r.top + root.scrollTop, height: e.height });
-  }, [pathname]);
+    if (!root) return;
+    const measure = () => {
+      const el = root.querySelector<HTMLElement>('[data-sidebar="menu-button"][data-active="true"]');
+      if (!el) { setPill((p) => ({ ...p, height: 0 })); return; }
+      const r = root.getBoundingClientRect();
+      const e = el.getBoundingClientRect();
+      const top = e.top - r.top + root.scrollTop;
+      setPill((p) => (p.top === top && p.height === e.height ? p : { top, height: e.height }));
+    };
+    measure();
+    const rows = new ResizeObserver(measure);
+    // The lists, not the buttons: folding the sidebar replaces the buttons.
+    root.querySelectorAll('[data-sidebar="menu"]').forEach((el) => rows.observe(el));
+    return () => rows.disconnect();
+  }, [pathname, lang, mode]);
   const auth = useAuth();
   const user = auth.user?.profile;
   const name = (user?.name ?? user?.preferred_username ?? "").toString();
@@ -119,7 +129,7 @@ export function AppSidebar() {
           type="button"
           onClick={() => setTheme(dark ? "light" : "dark")}
           title={dark ? t("shell.light") : t("shell.dark")}
-          className="mx-auto hidden size-8 place-items-center rounded-full text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-foreground group-data-[collapsible=icon]:grid"
+          className="hidden size-8 shrink-0 self-center place-items-center rounded-full text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-foreground group-data-[collapsible=icon]:grid"
         >
           {dark ? <Sun className="size-4" strokeWidth={1.8} /> : <Moon className="size-4" strokeWidth={1.8} />}
         </button>

@@ -70,7 +70,7 @@ describe("CartPanel: line", () => {
     renderCart();
 
     expect(within(line()).getByText("Shell Helix Bulk")).toBeInTheDocument();
-    expect(within(line()).getByText("4 L")).toBeInTheDocument();
+    expect(within(line()).getByText("4 L can · 4 L")).toBeInTheDocument();
     expect(within(line()).getByText("$48.00")).toBeInTheDocument();
   });
 
@@ -82,49 +82,34 @@ describe("CartPanel: line", () => {
 });
 
 describe("CartPanel: Each and Off boxes", () => {
-  it("show formatted money at rest", () => {
+  const box = (name: string) => screen.getByRole("textbox", { name });
+
+  it("show dollars and cents at rest", () => {
     addLine({ id: "a", unit: bottle, price: 214850, discount: 0, quantity: 1000 });
     renderCart();
-
-    expect(screen.getByRole("button", { name: "Price each" })).toHaveTextContent("$2,148.50");
-    expect(screen.getByRole("button", { name: "Off each" })).toHaveTextContent("$0.00");
-    expect(screen.queryByRole("textbox", { name: "Price each" })).not.toBeInTheDocument();
+    expect(box("Price each")).toHaveValue("2148.50");
+    expect(box("Off each")).toHaveValue("0.00");
   });
 
   it("show each = price * toBaseUnit / 1000 for variable products", () => {
     addLine({ id: "a", unit: can4L, price: 600, discount: 25, quantity: 4000 });
     renderCart();
-
-    expect(screen.getByRole("button", { name: "Price each" })).toHaveTextContent("$24.00");
-    expect(screen.getByRole("button", { name: "Off each" })).toHaveTextContent("$1.00");
+    expect(box("Price each")).toHaveValue("24.00");
+    expect(box("Off each")).toHaveValue("1.00");
   });
 
-  it("clicking Each turns it into an input; typing sets the price", async () => {
+  it("typing the price sets it, and it reads as money again after", async () => {
     const user = userEvent.setup();
     addLine({ id: "a", unit: bottle, price: 214850, quantity: 1000 });
     renderCart();
 
-    await user.click(screen.getByRole("button", { name: "Price each" }));
-    const input = screen.getByRole("textbox", { name: "Price each" });
-    expect(input).toHaveFocus();
-
-    await user.clear(input);
-    await user.type(input, "2000.25");
-
-    expect(item().price).toBe(200025);
-    expect(within(line()).getByText("$2,000.25")).toBeInTheDocument();
-  });
-
-  it("goes back to money after blur", async () => {
-    const user = userEvent.setup();
-    addLine({ id: "a", unit: bottle, price: 214850, quantity: 1000 });
-    renderCart();
-
-    await user.click(screen.getByRole("button", { name: "Price each" }));
-    expect(screen.getByRole("textbox", { name: "Price each" })).toBeInTheDocument();
+    await user.clear(box("Price each"));
+    expect(box("Price each")).toHaveValue("");
+    await user.type(box("Price each"), "2000.5");
+    expect(item().price).toBe(200050);
+    expect(box("Price each")).toHaveValue("2000.5");
     await user.tab();
-
-    expect(screen.queryByRole("textbox", { name: "Price each" })).not.toBeInTheDocument();
+    expect(box("Price each")).toHaveValue("2000.50");
   });
 
   it("typing Each on a variable product stores the price per base unit (each / factor)", async () => {
@@ -132,7 +117,6 @@ describe("CartPanel: Each and Off boxes", () => {
     addLine({ id: "a", unit: can4L, price: 600, quantity: 4000 });
     renderCart();
 
-    await user.click(screen.getByRole("button", { name: "Price each" }));
     const input = screen.getByRole("textbox", { name: "Price each" });
     await user.clear(input);
     await user.type(input, "25.50");
@@ -147,7 +131,6 @@ describe("CartPanel: Each and Off boxes", () => {
     addLine({ id: "a", unit: jug3L, price: 500, quantity: 3000 });
     renderCart();
 
-    await user.click(screen.getByRole("button", { name: "Price each" }));
     const input = screen.getByRole("textbox", { name: "Price each" });
     await user.clear(input);
     await user.type(input, "10");
@@ -161,7 +144,6 @@ describe("CartPanel: Each and Off boxes", () => {
     addLine({ id: "a", unit: can4L, price: 600, quantity: 4000 });
     renderCart();
 
-    await user.click(screen.getByRole("button", { name: "Off each" }));
     const input = screen.getByRole("textbox", { name: "Off each" });
     await user.clear(input);
     await user.type(input, "4");
@@ -175,7 +157,6 @@ describe("CartPanel: Each and Off boxes", () => {
     addLine({ id: "a", unit: makeUnit({ id: "u", price: 1250 }), price: 1250, quantity: 1000 });
     renderCart();
 
-    await user.click(screen.getByRole("button", { name: "Off each" }));
     const input = screen.getByRole("textbox", { name: "Off each" });
     await user.clear(input);
     await user.type(input, "20");
@@ -184,11 +165,9 @@ describe("CartPanel: Each and Off boxes", () => {
   });
 
   it("lowering Each below Off pulls Off down with it", async () => {
-    const user = userEvent.setup();
     addLine({ id: "a", unit: makeUnit({ id: "u", price: 1250 }), price: 1250, discount: 1000, quantity: 1000 });
     renderCart();
 
-    await user.click(screen.getByRole("button", { name: "Price each" }));
     // one change straight to $5 (a clear first would pass through $0 and zero the Off)
     fireEvent.change(screen.getByRole("textbox", { name: "Price each" }), { target: { value: "5" } });
 
@@ -368,5 +347,59 @@ describe("CartPanel: sale discount", () => {
     act(() => store().setDiscount(300));
     renderCart();
     expect(screen.getByText("−$2.00")).toBeInTheDocument();
+  });
+});
+
+describe("CartPanel: sell the size or a litre", () => {
+  const box = (name: string) => screen.getByRole("textbox", { name });
+  const litre = () => screen.getByRole("button", { name: /^1 L/ });
+
+  it("a tapped product opens on its size, with the cursor on the quantity", () => {
+    act(() => store().addOneUnit(can4L));
+    renderCart();
+    expect(screen.getByRole("button", { name: /^4 L can/ })).toHaveAttribute("aria-pressed", "true");
+    expect(litre()).toHaveTextContent("$6.00");
+    expect(box("Quantity")).toHaveFocus();
+  });
+
+  it("1 L, quantity, Enter, price, Enter: typed without leaving the keyboard", async () => {
+    const user = userEvent.setup();
+    act(() => store().addOneUnit(can4L));
+    renderCart();
+
+    await user.click(litre());
+    expect(store().items[0].quantity).toBe(1000);
+    await user.keyboard("3{Enter}7.5{Enter}");
+
+    expect(store().items[0]).toMatchObject({ quantity: 3000, price: 750 });
+    expect(within(line()).getByText("$22.50")).toBeInTheDocument();
+    expect(screen.queryByRole("textbox", { name: "Quantity" })).not.toBeInTheDocument();
+  });
+
+  it("products of one piece or one litre have nothing to choose", () => {
+    act(() => store().addOneUnit(bottle));
+    renderCart();
+    expect(screen.queryByRole("group", { name: "Sell by" })).not.toBeInTheDocument();
+  });
+
+  it("only one line is open; tapping another opens that one", async () => {
+    const user = userEvent.setup();
+    act(() => { store().addOneUnit(bottle); store().addOneUnit(can4L); });
+    renderCart();
+    expect(screen.getAllByRole("textbox", { name: "Quantity" })).toHaveLength(1);
+    await user.click(screen.getByRole("button", { name: /^Castrol/ }));
+    expect(store().openItem).toBe(store().items[0].id);
+    expect(screen.getAllByRole("textbox", { name: "Quantity" })).toHaveLength(1);
+  });
+
+  it("an emptied quantity keeps the line", async () => {
+    const user = userEvent.setup();
+    act(() => store().addOneUnit(can4L));
+    renderCart();
+    await user.clear(box("Quantity"));
+    expect(box("Quantity")).toHaveValue("");
+    await user.tab();
+    expect(box("Quantity")).toHaveValue("1");
+    expect(store().items[0].quantity).toBe(4000);
   });
 });

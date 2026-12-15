@@ -12,6 +12,7 @@ import { MaintenanceService } from '@/features/maintenance/types/maintenance-ser
 import { VehicleType } from '@/features/vehicle/types/vehicle';
 import { Unit } from '@/features/unit/types/unit';
 import { Service as AutoService } from '@/features/service/types/service';
+import { countOf, withCount } from '@/features/pos/utils/sell-by';
 import { convertDiscreteQuantityToVariableQuantity } from '@/features/unit/util/convert';
 
 /** Quantity (internal units) of exactly one of this unit: one bottle, one pack. */
@@ -19,9 +20,16 @@ export function oneUnitQty(unit: Unit): number {
   return convertDiscreteQuantityToVariableQuantity(1, unit.toBaseUnit || 1000);
 }
 
-/** How many of this unit a line holds (what the stepper shows). */
-export function itemCount(item: Item): number {
-  return Math.round((item.quantity / oneUnitQty(item.unit)) * 1000) / 1000;
+/** The number on the line: bottles, or litres when it is sold by the litre. */
+export const itemCount = countOf;
+
+function moveTo<T>(list: T[], idOf: (t: T) => string, id: string, overId: string): T[] {
+  const from = list.findIndex((t) => idOf(t) === id);
+  const to = list.findIndex((t) => idOf(t) === overId);
+  if (from < 0 || to < 0 || from === to) return list;
+  const next = [...list];
+  next.splice(to, 0, ...next.splice(from, 1));
+  return next;
 }
 
 const defaultVehicle: VehicleDto = {
@@ -72,6 +80,7 @@ function getDefaultPosState(): PosState {
     paidAmount: 0,
     issuedAt: null,
     requestId: newRequestId(),
+    openItem: null,
     isInit: false
   };
 }
@@ -92,6 +101,8 @@ export interface PosState {
   issuedAt: Date | null;
   /** one id per sale being rung up: a retried submit can't make a second sale */
   requestId: string;
+  /** The one cart line being edited. */
+  openItem: string | null;
   isInit: boolean;
 }
 
@@ -103,8 +114,12 @@ export interface PosStateWithFunctions extends PosState {
   addItem: (i: Item) => void;
   /** Tile tap: +1 of this unit (merges with an existing line of the same unit). */
   addOneUnit: (unit: Unit) => void;
-  /** Set a line's count of units; 0 removes it. */
+  setOpenItem: (itemId: string | null) => void;
+  /** Set the number on a line; 0 removes it. */
   setItemCount: (itemId: string, count: number) => void;
+  /** Drag a cart line to where another one sits. The order is what the sale saves. */
+  moveItem: (itemId: string, overId: string) => void;
+  moveService: (serviceId: string, overId: string) => void;
   /** Services tab tap: add or remove an auto-service line. */
   toggleService: (service: AutoService) => void;
   updateItem: (itemId: string, i: Item) => void
@@ -183,14 +198,24 @@ export const usePosStore = create<PosStateWithFunctions>((set) => ({
     // every tap is its own line: the same unit can be sold twice at different counts or prices
     const step = oneUnitQty(unit);
     const line: Item = { id: crypto.randomUUID(), unit, price: unit.price, discount: 0, quantity: step };
-    return { items: [...state.items, line] };
+    return { items: [...state.items, line], openItem: line.id };
   }),
+  setOpenItem: (openItem: string | null) => set({ openItem }),
   setItemCount: (itemId: string, count: number) => set((state) => {
     if (!(count > 0)) return { items: state.items.filter((i) => i.id !== itemId) };
     return {
-      items: state.items.map((i) => (i.id === itemId ? { ...i, quantity: Math.round(count * oneUnitQty(i.unit)) } : i))
+      items: state.items.map((i) => (i.id === itemId ? withCount(i, count) : i))
     };
   }),
+  moveItem: (itemId: string, overId: string) => set((state) => ({
+    items: moveTo(state.items, (i) => i.id, itemId, overId)
+  })),
+  moveService: (serviceId: string, overId: string) => set((state) => ({
+    maintenance: {
+      ...state.maintenance,
+      services: moveTo(state.maintenance.services, (m) => m.service.id, serviceId, overId)
+    }
+  })),
   toggleService: (service: AutoService) => set((state) => {
     const has = state.maintenance.services.some((m) => m.service.id === service.id);
     const services = has
@@ -203,7 +228,7 @@ export const usePosStore = create<PosStateWithFunctions>((set) => ({
       )
     };
   }),
-  addItem: (i: Item) => set((state) => ({ ...state, items: [...state.items, i] })),
+  addItem: (i: Item) => set((state) => ({ ...state, items: [...state.items, i], openItem: i.id })),
   updateItem: (itemId: string, i: Item) => set((state) => {
     const newState = { ...state };
     newState.items = newState.items.map((item) => {

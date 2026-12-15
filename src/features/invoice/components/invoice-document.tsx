@@ -8,8 +8,13 @@ import { SaleResponseDto } from "@/features/sale/types/sale.dto";
 import { PaymentType, StatusEnum } from "@/features/sale/types/sale";
 import { convertSaleResponseDtoToSale, calculateTotalCost, calculateUnitItemTotalCost, getSubtotal } from "@/features/sale/utils/sale";
 import { collateUnitItem } from "../utils/collate";
-import { getQuantityFromItem } from "@/features/unit/util/convert";
+import { countOf, offOf, priceOf, sellByOf } from "@/features/pos/utils/sell-by";
+import { baseLabel, toBase } from "@/features/restock/utils/amount";
+import { Item } from "@/features/sale/types/item";
 import { formatMoney } from "@/features/currency/utils/currency";
+
+/** Oil reads in litres on paper however it was rung up; so does part of any other pack. */
+const perLitre = (i: Item) => i.unit.product.variable || sellByOf(i) === "base";
 
 const shown = (s?: string | null) => (s && s.trim() && s.trim() !== "-" ? s : null);
 const when = (d?: string) => (d ? format(new Date(d), "d MMM yyyy, h:mm a") : "—");
@@ -164,15 +169,14 @@ export const InvoiceDocument = forwardRef<HTMLDivElement, { sale: SaleResponseDt
                 </div>
               </td>
               <td className="whitespace-nowrap py-2 pr-2 text-right tabular-nums">
-                {getQuantityFromItem(i)}
-                {i.unit.product.variable ? ` ${i.unit.product.baseUnit || "L"}` : ""}
+                {perLitre(i) ? `${toBase(i.quantity)} ${baseLabel(i.unit)}` : countOf(i)}
               </td>
               <td className="whitespace-nowrap py-2 pr-2 text-right tabular-nums">
-                {formatMoney(Math.round(i.price))}
-                {i.unit.product.variable && <span className="text-neutral-500"> /{i.unit.product.baseUnit || "L"}</span>}
+                {formatMoney(Math.round(i.unit.product.variable ? i.price : priceOf(i)))}
+                {perLitre(i) && <span className="text-neutral-500"> /{baseLabel(i.unit)}</span>}
               </td>
               {lineDiscounts > 0 && (
-                <td className="whitespace-nowrap py-2 pr-2 text-right tabular-nums text-neutral-600">{i.discount > 0 ? `−${formatMoney(Math.round(i.discount))}` : "—"}</td>
+                <td className="whitespace-nowrap py-2 pr-2 text-right tabular-nums text-neutral-600">{i.discount > 0 ? `−${formatMoney(Math.round(i.unit.product.variable ? i.discount : offOf(i)))}` : "—"}</td>
               )}
               <td className="whitespace-nowrap py-2 text-right font-semibold tabular-nums">{formatMoney(calculateUnitItemTotalCost(i.price, i.discount, i))}</td>
             </tr>
