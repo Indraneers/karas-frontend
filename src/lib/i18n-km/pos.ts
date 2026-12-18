@@ -107,6 +107,15 @@ const pos: Record<string, string> = {
   Time: "ម៉ោង",
   "Use now": "ប្រើពេលឥឡូវ",
 
+  // walk-in, held list, catalog menu
+  "No name, no vehicle": "គ្មានឈ្មោះ គ្មានយានយន្ត",
+  "With vehicle": "មានយានយន្ត",
+  "Held sales": "វិក្កយបត្រជំពាក់",
+  "Held sales · {n}": "វិក្កយបត្រជំពាក់ · {n}",
+  "Edit category": "កែប្រភេទ",
+  "Edit subcategory": "កែប្រភេទរង",
+  "Coming soon.": "នឹងមានឆាប់ៗ។",
+
   // vehicle sheet
   "Details for the vehicle attached to this order.": "ព័ត៌មានយានយន្តក្នុងវិក្កយបត្រនេះ។",
   Details: "ព័ត៌មាន",

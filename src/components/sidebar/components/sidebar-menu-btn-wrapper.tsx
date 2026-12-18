@@ -10,10 +10,11 @@ interface SidebarMenuBtnWrapperProps {
   url: string;
   childRoutes?: RegExp[];
   hint?: string;
+  onNavigate?: () => void;
 }
 
 /** Linear-style nav row: dim by default, a faint ink wash when active. */
-export function SidebarMenuBtnWrapper({ Icon, children, url, childRoutes, hint }: SidebarMenuBtnWrapperProps) {
+export function SidebarMenuBtnWrapper({ Icon, children, url, childRoutes, hint, onNavigate }: SidebarMenuBtnWrapperProps) {
   const { isExternalLink, isActive } = useSidebarContent({ url, childRoutes });
   const label = typeof children === "string" ? children : undefined;
 
@@ -22,7 +23,8 @@ export function SidebarMenuBtnWrapper({ Icon, children, url, childRoutes, hint }
       <Icon strokeWidth={1.8} className={cn("size-4 shrink-0", isActive ? "text-foreground" : "text-sidebar-foreground/70")} />
       <span className="truncate group-data-[collapsible=icon]:hidden">{children}</span>
       {hint && (
-        <span className="ml-auto text-xs text-sidebar-foreground/45 group-data-[collapsible=icon]:hidden">
+        // Keyboard hint: meaningless on a touch screen.
+        <span className="ml-auto text-xs text-sidebar-foreground/45 group-data-[collapsible=icon]:hidden pointer-coarse:hidden">
           {hint}
         </span>
       )}
@@ -38,15 +40,15 @@ export function SidebarMenuBtnWrapper({ Icon, children, url, childRoutes, hint }
       tooltip={label}
       isActive={isActive}
       className={cn(
-        "h-[34px] gap-2.5 rounded-lg px-2.5 text-sm font-medium text-sidebar-foreground transition-colors",
+        "h-[34px] pointer-coarse:h-11 gap-2.5 rounded-lg px-2.5 text-sm font-medium text-sidebar-foreground transition-colors",
         "hover:bg-sidebar-accent hover:text-foreground",
         "relative z-[1] data-[active=true]:bg-transparent data-[active=true]:text-foreground"
       )}
     >
       {isExternalLink ? (
-        <a href={url} target="_blank" rel="noreferrer">{inner}</a>
+        <a href={url} target="_blank" rel="noreferrer" onClick={onNavigate}>{inner}</a>
       ) : (
-        <Link to={url}>{inner}</Link>
+        <Link to={url} onClick={onNavigate}>{inner}</Link>
       )}
     </SidebarMenuButton>
   );

@@ -9,7 +9,8 @@ import { getCustomerById } from "@/features/customer/api/customer";
 import { getVehiclesByCustomerId } from "@/features/vehicle/api/vehicle";
 import { getVehicleIcon } from "@/features/vehicle/utils/vehicle";
 import { SaleHistory } from "@/features/sale/components/sale-rows";
-import { Facts } from "@/features/sale/components/sale-detail";
+import { PhoneLink } from "@/features/customer/components/phone-link";
+import { formatMoney } from "@/features/currency/utils/currency";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ChevronRight, Pencil, Plus } from "lucide-react";
@@ -38,33 +39,35 @@ function CustomerDetailPage() {
         <TypographyH1 className="truncate">{c?.name ?? tr("Customer")}</TypographyH1>
       </SectionHeader>
       <SectionContent className="space-y-10 pt-2">
-        <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_360px]">
-          <section className="flex flex-wrap items-center gap-5">
-            {c ? (
-              <span className="grid size-16 place-items-center rounded-full bg-foreground text-xl font-semibold text-background">{initials || "?"}</span>
-            ) : (
-              <Skeleton className="size-16 rounded-full" />
-            )}
-            <div className="min-w-0 flex-1">
-              {c ? <div className="truncate text-[34px] font-semibold leading-tight tracking-tight">{c.name}</div> : <Skeleton className="h-9 w-56" />}
-              <div className="mt-1 text-sm text-muted-foreground">
-                {c ? shown(c.contact) ?? tr("No phone") : <Skeleton className="h-4 w-40" />}
-              </div>
+        <section className="flex flex-wrap items-center gap-5">
+          {c ? (
+            <span className="grid size-16 place-items-center rounded-full bg-foreground text-xl font-semibold text-background">{initials || "?"}</span>
+          ) : (
+            <Skeleton className="size-16 rounded-full" />
+          )}
+          <div className="min-w-0 flex-1">
+            {c ? <div className="truncate text-[34px] font-semibold leading-tight tracking-tight">{c.name}</div> : <Skeleton className="h-9 w-56" />}
+            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px] text-muted-foreground">
+              {c ? (
+                <>
+                  <PhoneLink phone={c.contact} icon className="font-medium text-foreground" fallback={tr("No phone")} />
+                  {shown(c.address) && <span className="truncate">· {c.address}</span>}
+                </>
+              ) : (
+                <Skeleton className="h-4 w-40" />
+              )}
             </div>
-            <Button variant="outline" className="h-10 rounded-full px-4" onClick={() => openEditSheet({ kind: "customer", id: customerId })}>
-              <Pencil className="size-4" /> {tr("Edit")}
-            </Button>
-          </section>
-          <aside className="rounded-[20px] border bg-card p-5">
-            <Facts
-              rows={[
-                [tr("Phone"), shown(c?.contact) ?? "—"],
-                [tr("Address"), shown(c?.address) ?? "—"],
-                [tr("Vehicles"), vehicles.data ? String(vehicles.data.length) : "…"],
-              ]}
-            />
-          </aside>
-        </div>
+          </div>
+          {!!c?.owed && c.owed > 0 && (
+            <div className="rounded-[14px] bg-danger-soft px-4 py-2.5 text-right">
+              <div className="text-xs font-medium text-destructive">{tr("Owes")}</div>
+              <div className="text-2xl font-semibold tabular-nums tracking-tight text-destructive">{formatMoney(c.owed)}</div>
+            </div>
+          )}
+          <Button variant="outline" className="h-10 rounded-full px-4" onClick={() => openEditSheet({ kind: "customer", id: customerId })}>
+            <Pencil className="size-4" /> {tr("Edit")}
+          </Button>
+        </section>
 
         <section>
           <div className="mb-3 flex items-center justify-between">

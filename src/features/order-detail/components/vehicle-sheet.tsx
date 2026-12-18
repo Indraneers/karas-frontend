@@ -15,6 +15,7 @@ import { Edit, X } from "lucide-react";
 import { openEditSheet } from "@/features/edit-sheet/store";
 import { vehicleTypeList } from "@/features/vehicle/utils/vehicle";
 import { SalesHistory } from "@/features/sale/components/sales-history";
+import { PhoneLink } from "@/features/customer/components/phone-link";
 import { T, useTr } from "@/lib/i18n";
 
 interface VehicleSheetProps {
@@ -58,28 +59,28 @@ export function VehicleSheet({ vehicle, open, onOpenChange }: VehicleSheetProps)
 
           <SheetBody className="space-y-5">
             <section className="space-y-3">
-              <h3 className="font-display text-sm font-medium text-foreground"><T>Details</T></h3>
+              <h3 className="text-sm font-semibold text-foreground"><T>Details</T></h3>
               <div className="grid grid-cols-2 gap-3">
                 <InfoField label={tr("Plate")}>{shown(vehicle.plateNumber) ?? "—"}</InfoField>
                 <InfoField label={tr("Type")}>{tr(vehicleTypeList.find((t) => t.value === vehicle.vehicleType)?.content ?? "Other")}</InfoField>
                 <InfoField label={tr("Make / Model")}>{shown(vehicle.makeAndModel) ?? "—"}</InfoField>
                 <InfoField label={tr("Mileage")}>
-                  {vehicle.mileage?.toLocaleString() || 0} km
+                  {vehicle.mileage ? `${vehicle.mileage.toLocaleString()} km` : "—"}
                 </InfoField>
-                <InfoField label={tr("VIN N.O")}>{shown(vehicle.vinNo) ?? "—"}</InfoField>
-                <InfoField label={tr("Engine N.O")}>{shown(vehicle.engineNo) ?? "—"}</InfoField>
+                <InfoField label={tr("VIN")}>{shown(vehicle.vinNo) ?? "—"}</InfoField>
+                <InfoField label={tr("Engine no.")}>{shown(vehicle.engineNo) ?? "—"}</InfoField>
               </div>
               {shown(vehicle.note) && <InfoField label={tr("Note")}>{vehicle.note}</InfoField>}
               {vehicle.customer?.name && (
                 <InfoField label={tr("Owner")}>
                   {vehicle.customer.name}
-                  {vehicle.customer.contact && ` · ${vehicle.customer.contact}`}
+                  {shown(vehicle.customer.contact) && <> · <PhoneLink phone={vehicle.customer.contact} /></>}
                 </InfoField>
               )}
             </section>
 
             <section className="space-y-3">
-              <h3 className="text-sm font-semibold text-foreground"><T>{"Visits & mileage"}</T></h3>
+              <h3 className="text-sm font-semibold text-foreground"><T>Past visits</T></h3>
               {vehicle.id && <SalesHistory vehicleId={vehicle.id} />}
             </section>
           </SheetBody>

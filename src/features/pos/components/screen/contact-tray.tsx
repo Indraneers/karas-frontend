@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronRight, Ellipsis, Plus, Search, X } from "lucide-react";
+import { ChevronRight, Ellipsis, Plus, Search, User, X } from "lucide-react";
 import { GlassTray } from "@/components/glass-tray";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,6 +18,7 @@ import TuktukIcon from "@/features/vehicle/assets/tuktuk.svg?react";
 import CarIcon from "@/features/vehicle/assets/car.svg?react";
 import TruckIcon from "@/features/vehicle/assets/truck.svg?react";
 import { toastError } from "@/lib/toast";
+import { findOrCreateWalkIn, findOrCreateWalkInCustomer, isSharedWalkInVehicle } from "@/features/pos/utils/walk-in";
 import { cn } from "@/lib/utils";
 import { T, trNow, useTr } from "@/lib/i18n";
 
@@ -31,16 +32,11 @@ const TYPES: { value: VehicleType; label: string; icon: React.ComponentType<{ cl
   { value: VehicleType.OTHER, label: "Other", icon: Ellipsis },
 ];
 
-const WALK_IN = "Walk-in";
 const shown = (s?: string) => (s && s.trim() && s !== "-" ? s : null);
-
-/** Customer names are unique in the DB, so walk-ins share one record. */
-async function findOrCreateWalkIn(): Promise<CustomerDto> {
-  const page = await getCustomers({ q: WALK_IN, page: 0 });
-  const hit = page.content.find((c) => c.name?.trim().toLowerCase() === WALK_IN.toLowerCase());
-  if (hit) return hit;
-  return createCustomer({ id: "", name: WALK_IN, note: "", address: "", contact: "" });
-}
+/** "2a 1234" and "2A-1234" are the same plate. */
+const samePlate = (a: string | undefined, b: string) =>
+  !!a && a.replace(/[^0-9A-Z]/gi, "").toUpperCase() === b.replace(/[^0-9A-Z]/gi, "").toUpperCase();
+const walkInApi = { getCustomers, createCustomer, getVehiclesByCustomerId, createVehicle };
 
 /**
  * Doop "Trays · customer → vehicle": one glass tray, four steps. A sale is
@@ -51,10 +47,13 @@ export function ContactTray({
   open,
   onOpenChange,
   initialStep = "who",
+  onAttached,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
   initialStep?: ContactStep;
+  /** Someone was attached (before the tray closes). */
+  onAttached?: () => void;
 }) {
   const { setVehicleAndCustomer, setMileage } = usePosStore();
   const [step, setStep] = useState<ContactStep>(initialStep);
@@ -86,8 +85,19 @@ export function ContactTray({
   function attach(v: VehicleDto, km?: number) {
     setVehicleAndCustomer(v);
     if (km) setMileage(km);
+    onAttached?.();
     onOpenChange(false);
   }
+
+  const qc = useQueryClient();
+  const walkIn = useMutation({
+    mutationFn: () => findOrCreateWalkIn(walkInApi),
+    onSuccess: (v) => {
+      qc.invalidateQueries({ queryKey: ["customers"] });
+      attach(v);
+    },
+    onError: (e: Error) => toastError(e.message),
+  });
 
   const titles: Record<ContactStep, string> = {
     who: tr("Who's this for?"),
@@ -109,6 +119,8 @@ export function ContactTray({
     >
       {step === "who" && (
         <WhoStep
+          onWalkIn={() => !walkIn.isPending && walkIn.mutate()}
+          walkInPending={walkIn.isPending}
           onVehicle={(v) => attach(v)}
           onCustomer={(c) => {
             setOwner(c);
@@ -140,11 +152,15 @@ export function ContactTray({
 /* ── Step 1: search ─────────────────────────────────────────────── */
 
 function WhoStep({
+  onWalkIn,
+  walkInPending,
   onVehicle,
   onCustomer,
   onNewCustomer,
   onNewVehicle,
 }: {
+  onWalkIn: () => void;
+  walkInPending: boolean;
   onVehicle: (v: VehicleDto) => void;
   onCustomer: (c: CustomerDto) => void;
   onNewCustomer: () => void;
@@ -201,7 +217,7 @@ function WhoStep({
               key={"v" + v.id}
               onClick={() => onVehicle(v)}
               icon={<span className="[&_svg]:size-5">{getVehicleIcon(v.vehicleType)}</span>}
-              title={<span className="font-mono">{shown(v.plateNumber) ?? tr("No plate")}</span>}
+              title={isSharedWalkInVehicle(v) ? tr("Walk-in") : <span className="font-mono">{shown(v.plateNumber) ?? tr("No plate")}</span>}
               meta={[shown(v.makeAndModel), v.customer?.name].filter(Boolean).join(" · ")}
             />
           ))}
@@ -221,9 +237,35 @@ function WhoStep({
         <p className="-mt-1 text-center text-sm text-muted-foreground">{tr("Nothing matches “{q}”.", { q: text.trim() })}</p>
       )}
 
-      <div className="flex flex-col">
-        <AddRow onClick={onNewCustomer} title={tr("New customer")} meta={tr("Name and phone, then their vehicle")} />
-        <AddRow onClick={onNewVehicle} title={tr("Walk-in vehicle")} meta={tr("No name needed. Type, plate, km")} />
+      <div className="flex flex-col gap-1">
+        {/* walk-in: one tap for a counter sale, or straight to their vehicle to track it */}
+        <div className="grid grid-cols-[1fr_auto] gap-2">
+          <button
+            type="button"
+            onClick={onWalkIn}
+            disabled={walkInPending}
+            className="flex h-16 min-w-0 items-center gap-3 rounded-2xl bg-foreground px-3 text-left text-background transition active:scale-[0.99] disabled:opacity-60"
+          >
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-background/15">
+              <User className="size-[18px]" strokeWidth={1.8} />
+            </span>
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="text-[15px] font-semibold leading-tight"><T>Walk-in</T></span>
+              <span className="truncate text-[13px] opacity-70"><T>No name, no vehicle</T></span>
+            </span>
+            <ChevronRight className="size-4 shrink-0 opacity-70" />
+          </button>
+          <button
+            type="button"
+            onClick={onNewVehicle}
+            className="flex h-16 items-center gap-2 rounded-2xl bg-card/85 px-4 text-sm font-semibold ring-1 ring-border transition hover:bg-card active:scale-[0.98]"
+          >
+            <Plus className="size-4" /> <T>With vehicle</T>
+          </button>
+        </div>
+        <div className="mt-2 flex flex-col">
+          <AddRow onClick={onNewCustomer} title={tr("New customer")} meta={tr("Name and phone, then their vehicle")} />
+        </div>
       </div>
     </>
   );
@@ -247,7 +289,7 @@ function VehiclesStep({ owner, onPick, onAdd }: { owner: CustomerDto; onPick: (v
               key={v.id}
               onClick={() => onPick(v)}
               icon={<span className="[&_svg]:size-5">{getVehicleIcon(v.vehicleType)}</span>}
-              title={<span className="font-mono">{shown(v.plateNumber) ?? tr("No plate")}</span>}
+              title={isSharedWalkInVehicle(v) ? tr("Walk-in") : <span className="font-mono">{shown(v.plateNumber) ?? tr("No plate")}</span>}
               meta={[shown(v.makeAndModel), v.mileage ? `${v.mileage.toLocaleString()} km` : null].filter(Boolean).join(" · ") || "—"}
             />
           ))}
@@ -316,27 +358,39 @@ function NewVehicleStep({ owner, onSaved }: { owner: CustomerDto | null; onSaved
       setCreatedOwner(c);
       return c;
     }
-    return findOrCreateWalkIn();
+    return findOrCreateWalkInCustomer(walkInApi);
   }
 
+  const plateText = plate.trim().toUpperCase();
   const save = useMutation({
-    mutationFn: async () =>
-      createVehicle({
+    mutationFn: async (): Promise<VehicleDto> => {
+      // a plate seen before is that vehicle again: attach it, don't make a twin
+      if (plateText) {
+        const found = await getVehicles({ q: plateText, page: 0 });
+        const same = found.content.find((v) => samePlate(v.plateNumber, plateText));
+        if (same) return same;
+      }
+      // nothing typed and nobody named: a plain walk-in, never an empty "No plate" vehicle
+      if (!plateText && !model.trim() && !(addOwner && ownerName.trim()) && !owner) {
+        return findOrCreateWalkIn(walkInApi);
+      }
+      return createVehicle({
         id: "",
         customer: await resolveOwner(),
-        plateNumber: plate.trim().toUpperCase(),
+        plateNumber: plateText,
         makeAndModel: model.trim() || "-",
         vehicleType: type,
         mileage: kmNum,
         vinNo: "",
         engineNo: "",
         note: "",
-      }),
+      });
+    },
     onSuccess: (v) => {
       qc.invalidateQueries({ queryKey: ["vehicles"] });
       qc.invalidateQueries({ queryKey: ["customers"] });
       qc.invalidateQueries({ queryKey: ["customer-vehicles"] });
-      onSaved(v, kmNum || undefined);
+      onSaved(v, isSharedWalkInVehicle(v) ? undefined : kmNum || undefined);
     },
     onError: (e: Error) =>
       toastError(

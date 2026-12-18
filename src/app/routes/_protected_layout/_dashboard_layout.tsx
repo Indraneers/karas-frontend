@@ -9,6 +9,7 @@ import {
 import { AppSidebar } from "@/components/sidebar/components/app-sidebar";
 import { Header } from "@/components/header";
 import { EditSheets } from "@/features/edit-sheet/edit-sheets";
+import { useTabletRail } from "@/components/sidebar/hooks/use-rail";
 export const Route = createFileRoute("/_protected_layout/_dashboard_layout")({
   component: () => <DashboardLayout />,
 });
@@ -16,7 +17,9 @@ export const Route = createFileRoute("/_protected_layout/_dashboard_layout")({
 function DashboardLayout() {
   const { pathname } = useLocation();
   const onPos = isPosPath(pathname);
-  // The POS and Restock get the room: the sidebar folds to icons there and comes back as it was elsewhere.
+  // Tablets: the labelled icon rail on every page (no jump between pages).
+  const tablet = useTabletRail();
+  // Desktop: the POS and Restock get the room: the sidebar folds to the rail there and comes back as it was elsewhere.
   const [open, setOpen] = useState(() => !onPos && readSidebarCookie());
   const before = useRef(readSidebarCookie());
   const wasPos = useRef(onPos);
@@ -31,7 +34,11 @@ function DashboardLayout() {
   }, [onPos]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <SidebarProvider open={open} onOpenChange={setOpen}>
+    <SidebarProvider
+      open={tablet ? false : open}
+      onOpenChange={tablet ? noop : setOpen}
+      style={{ "--sidebar-width-icon": "5.25rem" } as React.CSSProperties}
+    >
       <AppSidebar />
       {/* One flat surface: no framed panel, the sidebar is set apart by a hairline only. */}
       <SidebarInset className="flex h-svh flex-col overflow-hidden bg-card">
@@ -59,6 +66,8 @@ function PageTransition() {
     </div>
   );
 }
+
+function noop() {}
 
 function readSidebarCookie() {
   const m = document.cookie.match(/(?:^|; )sidebar:state=(true|false)/);

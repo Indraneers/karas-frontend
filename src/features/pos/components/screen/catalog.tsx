@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Box, Search, Wrench, X } from "lucide-react";
+import { Search, Wrench, X } from "lucide-react";
 import { getCategories } from "@/features/category/api/category";
 import { getSubcategories } from "@/features/subcategory/api/subcategory";
 import { getUnits, searchUnits } from "@/features/unit/api/unit";
@@ -114,7 +114,7 @@ export function Catalog({ className }: { className?: string }) {
               <X className="size-4" />
             </button>
           ) : (
-            <kbd className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 rounded-md bg-secondary px-1.5 py-0.5 font-sans text-[11px] text-muted-foreground">
+            <kbd className="pointer-events-none absolute right-4 pointer-coarse:hidden top-1/2 -translate-y-1/2 rounded-md bg-secondary px-1.5 py-0.5 font-sans text-[11px] text-muted-foreground">
               ⌘K
             </kbd>
           )}
@@ -124,9 +124,12 @@ export function Catalog({ className }: { className?: string }) {
 
       {!q && (
         <div className="mt-3 flex flex-col gap-2">
-          <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
+          <ChipRow>
             <Chip active={scope.kind === "all"} onClick={() => setScope({ kind: "all" })}>
               <T>All</T>
+            </Chip>
+            <Chip active={scope.kind === "services"} onClick={() => setScope({ kind: "services" })}>
+              <Wrench className="size-4" strokeWidth={1.8} /> <T>Services</T>
             </Chip>
             {categories.isLoading &&
               [0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-10 w-28 shrink-0 rounded-full" />)}
@@ -139,12 +142,9 @@ export function Catalog({ className }: { className?: string }) {
                 {displayName(c.name)}
               </Chip>
             ))}
-            <Chip active={scope.kind === "services"} onClick={() => setScope({ kind: "services" })}>
-              <Wrench className="size-4" strokeWidth={1.8} /> <T>Services</T>
-            </Chip>
-          </div>
+          </ChipRow>
           {scope.kind === "category" && (subcategories.data?.length ?? 0) > 1 && (
-            <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none] animate-in fade-in slide-in-from-top-1 duration-200">
+            <ChipRow className="gap-1.5 animate-in fade-in slide-in-from-top-1 duration-200">
               <SubChip
                 active={!scope.subcategoryId}
                 onClick={() => setScope({ kind: "category", categoryId: scope.categoryId })}
@@ -160,7 +160,7 @@ export function Catalog({ className }: { className?: string }) {
                   {displayName(s.name)}
                 </SubChip>
               ))}
-            </div>
+            </ChipRow>
           )}
         </div>
       )}
@@ -177,6 +177,46 @@ export function Catalog({ className }: { className?: string }) {
           />
         )}
       </div>
+    </div>
+  );
+}
+
+/**
+ * A sideways-scrolling row of chips. The edge that has more chips past it
+ * fades out, so it reads as "there is more this way".
+ */
+function ChipRow({ className, children }: { className?: string; children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [more, setMore] = useState({ left: false, right: false });
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = () => {
+      const left = el.scrollLeft > 2;
+      const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 2;
+      setMore((m) => (m.left === left && m.right === right ? m : { left, right }));
+    };
+    measure();
+    el.addEventListener("scroll", measure, { passive: true });
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    for (const c of Array.from(el.children)) ro.observe(c);
+    const mo = new MutationObserver(measure);
+    mo.observe(el, { childList: true });
+    return () => {
+      el.removeEventListener("scroll", measure);
+      ro.disconnect();
+      mo.disconnect();
+    };
+  }, []);
+  const mask = `linear-gradient(to right, ${more.left ? "transparent" : "#000"}, #000 40px, #000 calc(100% - 56px), ${more.right ? "transparent" : "#000"})`;
+  return (
+    <div
+      ref={ref}
+      style={{ maskImage: mask, WebkitMaskImage: mask }}
+      className={cn("-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]", className)}
+    >
+      {children}
     </div>
   );
 }
@@ -221,9 +261,8 @@ function GridSkeleton() {
   return (
     <div className={GRID}>
       {Array.from({ length: 12 }).map((_, i) => (
-        <div key={i} className="rounded-[18px] border bg-card p-1.5">
-          <Skeleton className="aspect-[16/10] w-full rounded-[13px]" />
-          <div className="space-y-2 p-2.5">
+        <div key={i} className="rounded-[18px] border bg-card p-1">
+          <div className="space-y-2 p-2">
             <Skeleton className="h-4 w-3/4" />
             <Skeleton className="h-3 w-1/3" />
             <Skeleton className="mt-3 h-5 w-1/2" />
@@ -303,13 +342,18 @@ function inCart(items: Item[], unit: Unit) {
   return [packs && String(packs), base && `${ base } ${ baseLabel(unit) }`].filter(Boolean).join(" + ");
 }
 
-/** Direction B tile: image well, name, size, big price, stock. Tap = +1. */
+/**
+ * Direction B tile: name, size, big price, stock. Tap = +1. A unit with a
+ * picture gets the image well on top; without one (or if it fails to load) the
+ * tile stays compact so many more fit on an iPad.
+ */
 function UnitTile({ unit }: { unit: Unit }) {
   const addOneUnit = usePosStore((s) => s.addOneUnit);
   // select a number, not a fresh array (a new array each render loops zustand v5)
   const count = usePosStore((s) => inCart(s.items, unit));
   const [editOpen, setEditOpen] = useState(false);
   const [bump, setBump] = useState(0);
+  const [broken, setBroken] = useState(false);
   const tr = useTr();
   const [leftBefore, leftAfter] = tr("{n} left").split("{n}");
 
@@ -318,6 +362,16 @@ function UnitTile({ unit }: { unit: Unit }) {
   const size = sizeLabel(unit);
   const stock = convertVariableQuantityToDiscreteQuantity(unit.quantity, unit.toBaseUnit || 1000);
   const stockTone = stock <= 0 ? "text-destructive" : stock <= 5 ? "text-warning" : "text-muted-foreground";
+  const picture = !!unit.img && !broken;
+
+  const badge = count && (
+    <span
+      key={bump}
+      className="absolute right-2 top-2 grid min-w-7 h-7 place-items-center rounded-full bg-brand px-1.5 text-[13px] font-bold tabular-nums text-[#121211] shadow-[0_0_0_3px_var(--card)] animate-in zoom-in-50 duration-200"
+    >
+      {count}
+    </span>
+  );
 
   return (
     <>
@@ -329,31 +383,35 @@ function UnitTile({ unit }: { unit: Unit }) {
             setBump((b) => b + 1);
           }}
           className={cn(
-            "group relative flex w-full flex-col rounded-[18px] border bg-card p-1.5 text-left transition-[transform,border-color,box-shadow] duration-150 active:scale-[0.98] hover:border-foreground/25",
+            "group relative flex w-full flex-col rounded-[18px] border bg-card p-1 text-left transition-[transform,border-color,box-shadow] duration-150 active:scale-[0.98] hover:border-foreground/25",
             count && "border-brand ring-2 ring-brand"
           )}
         >
-          <div className="relative grid grid-rows-1 aspect-[16/10] w-full place-items-center overflow-hidden rounded-[13px] bg-secondary">
-            {unit.img ? (
-              <img src={unit.img} alt="" loading="lazy" className="h-full w-full object-contain p-3 mix-blend-multiply dark:mix-blend-normal" />
-            ) : (
-              <Box className="size-9 text-muted-foreground/40" strokeWidth={1.2} />
-            )}
-            {count && (
-              <span
-                key={bump}
-                className="absolute right-2 top-2 grid min-w-7 h-7 place-items-center rounded-full bg-brand px-1.5 text-[13px] font-bold tabular-nums text-[#121211] shadow-[0_0_0_3px_var(--card)] animate-in zoom-in-50 duration-200"
-              >
-                {count}
+          {badge}
+          <div className="flex items-start gap-3 px-2 pt-2">
+            {picture && (
+              <span className="grid size-[60px] shrink-0 place-items-center overflow-hidden rounded-xl bg-secondary">
+                <img
+                  src={unit.img}
+                  alt=""
+                  loading="lazy"
+                  draggable={false}
+                  onError={() => setBroken(true)}
+                  className="h-full w-full object-contain p-1 mix-blend-multiply dark:mix-blend-normal"
+                />
               </span>
             )}
-          </div>
-          <div className="flex flex-1 flex-col px-2 pb-1.5 pt-2.5">
-            <span className="line-clamp-3 min-h-[2.75em] text-[15px] font-semibold leading-snug text-foreground" title={unit.product.name}>{unit.product.name}</span>
-            <span className="mt-0.5 truncate text-[13px] text-muted-foreground">
-              {[size, unit.product.identifier].filter(Boolean).join(" · ")}
+            <span className={cn("flex min-w-0 flex-1 flex-col", count && "pr-8")}>
+              <span className="line-clamp-2 text-[15px] font-semibold leading-snug text-foreground" title={unit.product.name}>
+                {unit.product.name}
+              </span>
+              <span className="mt-0.5 truncate text-[13px] text-muted-foreground">
+                {[size, unit.product.identifier].filter(Boolean).join(" · ")}
+              </span>
             </span>
-            <span className="mt-auto flex items-end justify-between gap-2 pt-3">
+          </div>
+          <div className="flex flex-1 flex-col px-2 pb-1.5">
+            <span className="mt-auto flex items-end justify-between gap-2 pt-2">
               <span className="text-xl font-bold tabular-nums tracking-tight text-foreground">{money(packPrice)}</span>
               <span className={cn("text-[13px] tabular-nums", stockTone)}>
                 {leftBefore}<span className="font-semibold">{Math.round(stock * 10) / 10}</span>{leftAfter}

@@ -13,6 +13,7 @@ import { T } from "@/lib/i18n";
 
 interface CustomerParams {
   page?: number;
+  q?: string;
 }
 
 export const Route = createFileRoute(
@@ -22,6 +23,7 @@ export const Route = createFileRoute(
   validateSearch: (search: Record<string, unknown>): CustomerParams => {
     return {
       page: (search.page as number) || 0,
+      q: (search.q as string) || undefined,
     };
   },
 });

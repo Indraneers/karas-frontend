@@ -1,7 +1,8 @@
 import { AppColumnDef } from "@/lib/table";
 import { dateKm, T, useLang, useTr } from "@/lib/i18n";
 import { Sale } from "../../types/sale";
-import { format } from 'date-fns';
+import { format, isBefore, startOfDay } from 'date-fns';
+import { cn } from "@/lib/utils";
 import { Checkbox } from "@/components/ui/checkbox";
 import { getTotal } from "../../utils/sale";
 import { StatusEnum } from "../../types/sale";
@@ -90,7 +91,12 @@ export const columns: AppColumnDef<Sale>[] = [
       const owes = s.status === StatusEnum.HOLD && s.paidAmount != null
         ? Math.max(0, total - (s.paidAmount ?? 0))
         : 0;
-      return <StatusBadge status={s.status} owes={owes > 0 ? '$' + convertRawCurrencyToDisplayCurrency(owes) : undefined} />;
+      return (
+        <div className="flex items-center gap-2 whitespace-nowrap">
+          <StatusBadge status={s.status} owes={owes > 0 ? '$' + convertRawCurrencyToDisplayCurrency(owes) : undefined} />
+          {s.status === StatusEnum.HOLD && s.dueAt && <DueDate value={s.dueAt} />}
+        </div>
+      );
     }
   },
   {
@@ -152,6 +158,20 @@ export function ItemsCell({ names }: { names: string[] }) {
         </span>
       )}
     </div>
+  );
+}
+
+/** "due 25 Dec", red once the day has passed. */
+function DueDate({ value }: { value: string }) {
+  const lang = useLang((s) => s.lang);
+  const tr = useTr();
+  const due = new Date(value);
+  const late = isBefore(startOfDay(due), startOfDay(new Date()));
+  const date = format(due, 'd MMM', lang === 'km' ? { locale: dateKm } : undefined);
+  return (
+    <span className={cn("text-xs tabular-nums", late ? "font-medium text-destructive" : "text-muted-foreground")}>
+      {late ? tr("late · {date}", { date }) : tr("due {date}", { date })}
+    </span>
   );
 }
 

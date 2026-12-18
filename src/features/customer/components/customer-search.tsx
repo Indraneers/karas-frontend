@@ -22,7 +22,7 @@ export function CustomerSearch({ value, className, onChange = console.log } : Cu
       className={className}
       icon={Search} 
       iconProps={{ behavior: 'prepend' }}  
-      placeholder={tr("Search name or phone")} 
+      placeholder={tr("Search name, phone or plate")} 
     />
   );
 }

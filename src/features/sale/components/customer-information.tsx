@@ -1,3 +1,4 @@
+import { PhoneLink } from "@/features/customer/components/phone-link";
 import { CustomerDto } from "@/features/customer/types/customer.dto";
 import { useTr } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -18,7 +19,7 @@ export function CustomerInformation({ customer, className } : { customer: Custom
           <span className="font-medium">{customer.name}</span>
         </InfoField>
         <InfoField className="mt-2 xl:mt-0" label={tr("Phone Number")}>
-          {customer.contact}
+          <PhoneLink phone={customer.contact} />
         </InfoField>
       </div>
       <InfoField className="mt-2" label={tr("Address")}>

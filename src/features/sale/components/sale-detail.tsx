@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { format } from "date-fns";
-import { Box, ChevronRight, Pencil, Phone, Printer, Wrench } from "lucide-react";
+import { Box, ChevronRight, Pencil, Printer, Wrench } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -15,6 +15,7 @@ import { convertRawCurrencyToDisplayCurrency } from "@/features/currency/utils/c
 import { Button } from "@/components/ui/button";
 import { openInNewTab } from "@/lib/link";
 import { cn } from "@/lib/utils";
+import { PhoneLink } from "@/features/customer/components/phone-link";
 import { dateKm, T, trNow, useLang, useTr } from "@/lib/i18n";
 
 export const money = (c: number) => (c < 0 ? "−$" : "$") + convertRawCurrencyToDisplayCurrency(Math.abs(Math.round(c)));
@@ -226,23 +227,20 @@ function CustomerCard({ sale }: { sale: Sale }) {
   const tr = useTr();
   if (!c?.id) return null;
   const initials = c.name.split(/\s+/).map((p) => p[0]).filter(Boolean).slice(0, 2).join("").toUpperCase();
+  // the whole card opens the customer; the phone stays its own tap target (tel:)
   return (
-    <Link to="/customers/$customerId" params={{ customerId: c.id }} className="flex items-center gap-3 rounded-[20px] border bg-card p-4 transition-colors hover:bg-secondary/40">
+    <div className="relative flex items-center gap-3 rounded-[20px] border bg-card p-4 transition-colors hover:bg-secondary/40">
       <span className="grid size-12 shrink-0 place-items-center rounded-full bg-foreground text-sm font-semibold text-background">{initials || "?"}</span>
       <div className="min-w-0 flex-1">
-        <div className="truncate text-[17px] font-semibold">{c.name}</div>
-        <div className="flex items-center gap-1 truncate text-[13px] text-muted-foreground">
-          {shown(c.contact) ? (
-            <>
-              <Phone className="size-3" /> {c.contact}
-            </>
-          ) : (
-            tr("No phone")
-          )}
+        <Link to="/customers/$customerId" params={{ customerId: c.id }} className="block truncate text-[17px] font-semibold after:absolute after:inset-0 after:rounded-[20px]">
+          {c.name}
+        </Link>
+        <div className="truncate text-[13px] text-muted-foreground">
+          <PhoneLink phone={c.contact} icon className="relative z-10" fallback={tr("No phone")} />
         </div>
       </div>
       <ChevronRight className="size-4 text-muted-foreground" />
-    </Link>
+    </div>
   );
 }
 

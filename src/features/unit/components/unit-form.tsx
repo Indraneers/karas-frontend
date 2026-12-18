@@ -16,6 +16,9 @@ import { ProductDetailedSearch } from "@/features/product/components/product-det
 import { ACCEPTED_IMAGE_TYPES } from "@/lib/file";
 import { ImageCropperFormField } from "@/components/ui/img-cropper";
 
+/** The sheet puts its Save button in a footer outside the form; it submits by this id. */
+export const UNIT_FORM_ID = "unit-form";
+
 export interface UnitForm {
   id: string;
   name: string;
@@ -33,8 +36,8 @@ const formSchema = z.object({
   quantity: z.number(),
   toBaseUnit: z.number(),
   file: z.any()
-    .refine(file => ACCEPTED_IMAGE_TYPES.includes(file.type), {
-      error: () => trNow("Only SVG and PNG files are allowed")
+    .refine(file => !file || ACCEPTED_IMAGE_TYPES.includes(file.type), {
+      error: () => trNow("Use a PNG, JPG, WebP or SVG picture")
     })
     .optional()
 });
@@ -107,7 +110,7 @@ export function UnitForm({
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-10 pb-6">
+      <form id={UNIT_FORM_ID} onSubmit={form.handleSubmit(onSubmit)} className={isSheet ? "space-y-8" : "space-y-10 pb-6"}>
         <FormGroup title={tr("Details")}>
           <div className={isSheet ? 'grid grid-cols-1' : 'gap-8 grid grid-cols-3'}>
             <FormField
@@ -147,9 +150,10 @@ export function UnitForm({
             label={tr("Set POS Icon")}
             className="mt-6"
             initialPreviewUrl={existingImg}
+            compact={isSheet}
           />
         </FormGroup>
-        <FormGroup title={tr("Stock Information (Quantity and Price)")}>
+        <FormGroup title={tr("Price and size")}>
           <div className={isSheet ? 'items-center gap-4 grid grid-cols-2' : 'items-center gap-8 grid grid-cols-3'}>
             <FormField
               control={form.control}
@@ -168,7 +172,7 @@ export function UnitForm({
                   </FormLabel>
                   <FormControl>
                     <PrefixedCurrencyInput
-                      className="w-24 h-9"
+                      className="w-full h-10"
                       defaultValue={field.value}
                       disableGroupSeparators
                       onValueChange={(value) => {
@@ -203,13 +207,11 @@ export function UnitForm({
             />
           </div>
         </FormGroup>
-        <Button
-          type="submit"
-          disabled={isSubmitting}
-          className={isSheet ? 'w-full' : undefined}
-        >
-          {tr(isSubmitting ? 'Saving…' : 'Save')}
-        </Button>
+        {!isSheet && (
+          <Button type="submit" disabled={isSubmitting}>
+            {tr(isSubmitting ? 'Saving…' : 'Save')}
+          </Button>
+        )}
       </form>
     </Form>
   );

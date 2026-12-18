@@ -12,9 +12,22 @@ export async function loadUnits(): Promise<Unit[]> {
   for (let page = 0; ; page++) {
     const p = await getUnits({ page, size: 500, sort: "popular" });
     all.push(...(p.content as unknown as Unit[]));
-    if (p.last || p.content.length === 0) return all;
+    if (p.last || p.content.length === 0) return all.filter(holdsStock);
   }
 }
+
+/**
+ * Categories that are charges sold through the POS, not things on a shelf:
+ * they never come in, so their "stock" only goes down. The catalogue has no
+ * flag for this (no column, colour or unit that tells them apart), so it is
+ * this list of names. Add a name here if a new charge shows up in Restock.
+ */
+export const NOT_STOCKED_CATEGORIES = ["Delivery", "Other Charge", "Service Charge"];
+
+const notStocked = new Set(NOT_STOCKED_CATEGORIES.map((n) => n.toLowerCase()));
+
+/** False for delivery fees, service charges and the like. */
+export const holdsStock = (u: Pick<Unit, "category">) => !notStocked.has((u.category ?? "").trim().toLowerCase());
 
 export interface ProductRow {
   id: string;

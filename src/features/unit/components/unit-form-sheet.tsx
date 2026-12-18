@@ -3,6 +3,7 @@ import {
   Sheet, SheetBody,
   SheetContent,
   SheetDescription,
+  SheetFooter,
   SheetHeader,
   SheetTitle
 } from "@/components/ui/sheet";
@@ -10,7 +11,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { createUnit, getUnitById, updateUnit } from "../api/unit";
-import { UnitForm } from "./unit-form";
+import { Button } from "@/components/ui/button";
+import { UNIT_FORM_ID, UnitForm } from "./unit-form";
 import { UnitRequestDto, UnitResponseDto } from "../types/unit.dto";
 import { convertUnitDtoToUnitForm } from "../util/convert";
 
@@ -99,6 +101,12 @@ export function UnitFormSheet({
             />
           )}
         </SheetBody>
+
+        <SheetFooter>
+          <Button type="submit" form={UNIT_FORM_ID} disabled={loadingData || mutation.isPending} className="h-11 w-full">
+            {tr(mutation.isPending ? "Saving…" : "Save")}
+          </Button>
+        </SheetFooter>
       </SheetContent>
     </Sheet>
   );

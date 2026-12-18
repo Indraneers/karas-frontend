@@ -338,10 +338,10 @@ export function VehicleInformation({
       <InfoField className="mt-2" label="Mileage">
         {vehicle.mileage} km
       </InfoField>
-      <InfoField className="mt-2" label="VIN N.O">
+      <InfoField className="mt-2" label="VIN">
         {vehicle.vinNo}
       </InfoField>
-      <InfoField className="mt-2" label="Engine N.O">
+      <InfoField className="mt-2" label="Engine no.">
         {vehicle.engineNo}
       </InfoField>
       <InfoField className="mt-2" label="Vehicle Note">

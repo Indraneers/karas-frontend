@@ -2,15 +2,7 @@ import { DataTablePagination } from "@/components/data-table-pagination";
 import { Section } from "@/components/section";
 import { SectionContent } from "@/components/section-content";
 import { SectionHeader } from "@/components/section-header";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectLabel,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TypographyH1 } from "@/components/ui/typography/h1";
 import { getAuditsHOF } from "@/features/audit/api/audit";
 import { columns } from "@/features/audit/components/audit-table/columns";
@@ -19,7 +11,7 @@ import { useSearchPagination } from "@/hooks/use-search-pagination";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { RowSelectionState } from "@tanstack/react-table";
-import { T, useTr } from "@/lib/i18n";
+import { T } from "@/lib/i18n";
 
 export const Route = createFileRoute(
   "/_protected_layout/_dashboard_layout/audit/",
@@ -60,7 +52,6 @@ const auditServices = [
 
 export function AuditPage() {
   const navigate = useNavigate();
-  const tr = useTr();
   const [auditService, setAuditService] = useState<AuditServiceEnum>(
     AuditServiceEnum.SALE,
   );
@@ -83,32 +74,18 @@ export function AuditPage() {
         <TypographyH1><T>Activity</T></TypographyH1>
       </SectionHeader>
       <SectionContent>
-        <div>
-          <Select
-            value={auditService}
-            onValueChange={(service: AuditServiceEnum) =>
-              setAuditService(service)
-            }
-          >
-            <SelectTrigger className="w-[180px]">
-              <SelectValue placeholder={tr("What changed")} />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectGroup>
-                <SelectLabel><T>Show</T></SelectLabel>
-                {auditServices.map((aS) => (
-                  <SelectItem
-                    className="cursor-pointer"
-                    key={aS.value}
-                    value={aS.value}
-                  >
-                    <T>{aS.content}</T>
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            </SelectContent>
-          </Select>
-        </div>
+        {/* All seven areas in view: one tap, no dropdown to open first. */}
+        <Tabs value={auditService} onValueChange={(v) => setAuditService(v as AuditServiceEnum)}>
+          <div className="-mx-1 overflow-x-auto px-1 pb-1">
+            <TabsList>
+              {auditServices.map((aS) => (
+                <TabsTrigger key={aS.value} value={aS.value} className="pointer-coarse:min-h-10">
+                  <T>{aS.content}</T>
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </div>
+        </Tabs>
         <div className="mt-4 -mx-1">
             <DataTablePagination
               columns={columns}

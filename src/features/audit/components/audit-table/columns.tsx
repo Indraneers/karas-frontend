@@ -1,12 +1,16 @@
 import { AppColumnDef } from "@/lib/table";
 import { AuditDTO } from "../../types/AuditDTO";
-import { format } from "date-fns";
 import { AuditAction } from "../../utils/action";
-import { dateKm, T, useLang } from "@/lib/i18n";
+import { T } from "@/lib/i18n";
+import { auditRef } from "../../utils/summary";
+import { useStamp, useWho } from "../../utils/who";
 
 function When({ at }: { at: AuditDTO["timestamp"] }) {
-  const lang = useLang((s) => s.lang);
-  return <>{format(at, 'd MMM yyyy, h:mm a', lang === 'km' ? { locale: dateKm } : undefined)}</>;
+  return <>{useStamp()(at)}</>;
+}
+
+function Who({ username }: { username?: string }) {
+  return <>{useWho()(username)}</>;
 }
 
 export const columns: AppColumnDef<AuditDTO>[] = [
@@ -23,15 +27,13 @@ export const columns: AppColumnDef<AuditDTO>[] = [
   {
     accessorKey: 'requestUrl',
     header: () => <T>Record</T>,
-    cell: ({ row }) => {
-      const id = row.original.requestUrl?.split('/').filter(Boolean)[1];
-      return <span className="font-mono text-xs text-muted-foreground">{id ?? <T>new</T>}</span>;
-    }
+    // Invoice number for sales (also for new ones, read from the saved sale); UUIDs say nothing, so they stay hidden.
+    cell: ({ row }) => <span className="font-mono text-xs text-muted-foreground">{auditRef(row.original) ?? '—'}</span>
   },
   {
     accessorKey: 'user',
     header: () => <T>By</T>,
-    cell: ({ row }) => <span className="text-sm">{row.original.user.username}</span>
+    cell: ({ row }) => <span className="text-sm"><Who username={row.original.user?.username} /></span>
   },
   {
     accessorKey: 'timestamp',

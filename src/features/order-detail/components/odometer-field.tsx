@@ -3,6 +3,7 @@ import { Gauge } from "lucide-react";
 import { usePosStore } from "@/features/pos/store/pos";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { isTouch } from "@/features/restock/components/amount-box";
 
 /**
  * Odometer at the counter. Appears once a vehicle is attached; the reading is
@@ -54,7 +55,10 @@ export function OdometerField({ className, bare }: { className?: string; bare?: 
         )}
       >
         <input
-          inputMode="numeric"
+          // touch: the cart panel's keypad types here, not the iPad keyboard
+          data-amount="km"
+          inputMode={isTouch() ? "none" : "numeric"}
+          autoComplete="off"
           aria-label={t("mileage.now")}
           className="min-w-0 flex-1 bg-transparent text-right text-[15px] font-semibold text-foreground tabular-nums outline-none placeholder:font-normal placeholder:text-muted-foreground/60"
           placeholder={last ? last.toLocaleString() : "0"}

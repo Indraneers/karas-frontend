@@ -209,8 +209,9 @@ export function VehicleForm({
                     <FormControl>
                       <Input
                         type="number"
-                        placeholder={tr("Ex: 60000 miles")}
+                        placeholder={tr("Ex: {v}", { v: "45,000 km" })}
                         {...field}
+                        value={field.value || ""}
                       />
                     </FormControl>
                     <FormMessage />
@@ -241,7 +242,7 @@ export function VehicleForm({
                   <FormItem>
                     <FormLabel><T>Engine no.</T></FormLabel>
                     <FormControl>
-                      <Input placeholder={tr("Ex: {v}", { v: "2HGFG21588H705472" })} {...field} />
+                      <Input placeholder={tr("Ex: {v}", { v: "JF50E-1234567" })} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -377,8 +378,9 @@ export function VehicleForm({
                     <Input
                       type="number"
                       className="w-[200px]"
-                      placeholder={tr("Ex: 60000 miles")}
+                      placeholder={tr("Ex: {v}", { v: "45,000 km" })}
                       {...field}
+                      value={field.value || ""}
                     />
                   </FormControl>
                   <FormMessage />
@@ -415,7 +417,7 @@ export function VehicleForm({
                   <FormControl>
                     <Input
                       className="w-[300px]"
-                      placeholder={tr("Ex: {v}", { v: "2HGFG21588H705472" })}
+                      placeholder={tr("Ex: {v}", { v: "JF50E-1234567" })}
                       {...field}
                     />
                   </FormControl>

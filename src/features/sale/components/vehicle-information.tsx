@@ -23,10 +23,10 @@ export function VehicleInformation({ vehicle, className } : { vehicle: VehicleDt
         <InfoField className="ml-4" label={tr("Mileage")}>
           {vehicle.mileage}
         </InfoField>
-        <InfoField className="col-span-2" label={tr("VIN N.O")}>
+        <InfoField className="col-span-2" label={tr("VIN")}>
           {vehicle.vinNo}
         </InfoField>
-        <InfoField label={tr("Engine N.O")}>
+        <InfoField label={tr("Engine no.")}>
           {vehicle.engineNo}
         </InfoField>
       </div>

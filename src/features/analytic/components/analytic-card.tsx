@@ -268,6 +268,32 @@ export function TotalMonthlVehiclesCard() {
   );
 }
 
+/** Home's one summary strip: the past 30 days, three flat numbers. */
+export function MonthStrip() {
+  const sales = useMonthlySales();
+  const customers = useMonthlyCustomers();
+  const vehicles = useMonthlyVehicles();
+  const tiles: [string, AnalyticQuery, (n: number) => string][] = [
+    ["Sales", sales, formatCurrency],
+    ["New customers", customers, String],
+    ["New vehicles", vehicles, String],
+  ];
+  return (
+    <div className="-mx-4 grid grid-cols-3 border-y lg:-mx-6">
+      {tiles.map(([label, q, fmt], i) => (
+        <div key={label} className={"flex flex-col gap-1 px-4 py-5 lg:px-6" + (i < 2 ? " border-r" : "")}>
+          <span className="text-[13px] font-medium text-muted-foreground"><T>{label}</T></span>
+          {q.isLoading ? (
+            <Skeleton className="h-9 w-24 rounded-lg" />
+          ) : (
+            <span className="truncate text-[28px] font-semibold leading-tight tracking-tight tabular-nums lg:text-[34px]">{fmt(sumValues(q.data))}</span>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /* ------------------------------------------------------------------ */
 /* Chart cards                                                         */
 /* ------------------------------------------------------------------ */

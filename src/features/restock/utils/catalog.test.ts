@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { makeProduct, makeUnit } from "@/test/fixtures";
-import { groupByProduct, searchUnits } from "./catalog";
+import { groupByProduct, holdsStock, searchUnits } from "./catalog";
 
 const oil = makeProduct({ id: "a", name: "Protech R-1 5W-30", identifier: "" });
 const filter = makeProduct({ id: "f", name: "Oil Filter C-110", identifier: "90915" });
@@ -25,5 +25,12 @@ describe("restock catalog", () => {
     expect(ids("90915")).toEqual(["filter"]);
     expect(ids("")).toHaveLength(3);
     expect(ids("brake")).toEqual([]);
+  });
+
+  it("leaves out charges that never sit on a shelf", () => {
+    expect(holdsStock({ category: "Passenger Lubricant" })).toBe(true);
+    expect(holdsStock({ category: "Delivery" })).toBe(false);
+    expect(holdsStock({ category: "SERVICE CHARGE" })).toBe(false);
+    expect(holdsStock({ category: " other charge " })).toBe(false);
   });
 });

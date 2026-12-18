@@ -21,7 +21,7 @@ import { ServiceDto } from "@/features/service/types/service.dto";
 import { CustomerDto } from "@/features/customer/types/customer.dto";
 import { VehicleDto } from "@/features/vehicle/types/vehicle.dto";
 import { VehicleType } from "@/features/vehicle/types/vehicle";
-import { vehicleTypeList } from "@/features/vehicle/utils/vehicle";
+import { vehiclePickerTypes } from "@/features/vehicle/utils/vehicle";
 import { T, trNow, useTr } from "@/lib/i18n";
 
 /** Mounted once in the dashboard layout. */
@@ -274,7 +274,7 @@ function VehicleBody({ id, customer, onSaved }: { id?: string; customer?: Custom
     note: "",
     plateNumber: "",
     makeAndModel: "",
-    vehicleType: VehicleType.PASSENGER_CAR,
+    vehicleType: VehicleType.MOTORBIKE,
   });
   useEffect(() => {
     if (data) setV({ ...data, vinNo: typed(data.vinNo), engineNo: typed(data.engineNo), note: typed(data.note), plateNumber: typed(data.plateNumber), makeAndModel: typed(data.makeAndModel) });
@@ -302,7 +302,7 @@ function VehicleBody({ id, customer, onSaved }: { id?: string; customer?: Custom
       <div>
         <span className="mb-1.5 block text-sm font-medium"><T>Type</T></span>
         <div className="grid grid-cols-5 gap-1.5">
-          {vehicleTypeList.map((t) => {
+          {vehiclePickerTypes.map((t) => {
             const on = v.vehicleType === t.value;
             const Icon = t.icon;
             return (
@@ -311,11 +311,11 @@ function VehicleBody({ id, customer, onSaved }: { id?: string; customer?: Custom
                 type="button"
                 onClick={() => set("vehicleType", t.value)}
                 className={cn(
-                  "flex h-16 flex-col items-center justify-center gap-1 rounded-xl border text-xs font-medium transition-colors",
+                  "flex h-[76px] flex-col items-center justify-center gap-1.5 rounded-xl border text-xs font-medium transition-colors active:scale-[0.97]",
                   on ? "border-foreground bg-foreground text-background" : "bg-card text-muted-foreground hover:border-foreground/30 hover:text-foreground"
                 )}
               >
-                <Icon className="size-5" />
+                <Icon className="size-6" />
                 <T>{t.content}</T>
               </button>
             );
@@ -346,16 +346,16 @@ function VehicleBody({ id, customer, onSaved }: { id?: string; customer?: Custom
           className={cn(inputCls, "tabular-nums")}
           inputMode="numeric"
           value={v.mileage ? v.mileage.toLocaleString() : ""}
-          placeholder="0"
+          placeholder="45,000"
           onChange={(e) => set("mileage", Number(e.target.value.replace(/[^\d]/g, "").slice(0, 8)) || 0)}
         />
       </Field>
       <div className="grid grid-cols-2 gap-3">
         <Field label="VIN" hint="Optional">
-          <Input className={cn(inputCls, "font-mono")} value={v.vinNo} onChange={(e) => set("vinNo", e.target.value)} />
+          <Input className={cn(inputCls, "font-mono uppercase")} placeholder="MH1JF5011KK123456" value={v.vinNo} onChange={(e) => set("vinNo", e.target.value)} />
         </Field>
         <Field label="Engine no." hint="Optional">
-          <Input className={cn(inputCls, "font-mono")} value={v.engineNo} onChange={(e) => set("engineNo", e.target.value)} />
+          <Input className={cn(inputCls, "font-mono uppercase")} placeholder="JF50E-1234567" value={v.engineNo} onChange={(e) => set("engineNo", e.target.value)} />
         </Field>
       </div>
       <Field label="Note" hint="Optional">

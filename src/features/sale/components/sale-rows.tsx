@@ -17,7 +17,7 @@ const money = (c: number) => (c < 0 ? "−$" : "$") + convertRawCurrencyToDispla
 const shown = (s?: string | null) => (s && s.trim() && s !== "-" ? s : null);
 
 /** One sale as a row: when · vehicle · items · status · total. Same everywhere. */
-export function SaleRow({ sale: s, showVehicle = true }: { sale: SaleResponseDto; showVehicle?: boolean }) {
+export function SaleRow({ sale: s, showVehicle = true, showCustomer = true }: { sale: SaleResponseDto; showVehicle?: boolean; showCustomer?: boolean }) {
   const plate = shown(s.vehicle?.plateNumber);
   const model = shown(s.vehicle?.makeAndModel);
   const items = [
@@ -50,7 +50,7 @@ export function SaleRow({ sale: s, showVehicle = true }: { sale: SaleResponseDto
           <span className="grid size-10 place-items-center rounded-xl bg-secondary [&_svg]:size-5">{getVehicleIcon(s.vehicle?.vehicleType)}</span>
           <span className="flex min-w-0 flex-col">
             <span className={cn("truncate text-[15px] font-semibold", plate && "font-mono")}>{plate ?? model ?? walkIn}</span>
-            <span className="truncate text-[13px] text-muted-foreground">{[s.customer?.name && s.customer.name !== (plate ?? model ?? "Walk-in") ? s.customer.name : null, plate ? model : null].filter(Boolean).join(" · ") || tr("No plate")}</span>
+            <span className="truncate text-[13px] text-muted-foreground">{[showCustomer && s.customer?.name && s.customer.name !== (plate ?? model ?? "Walk-in") ? s.customer.name : null, plate ? model : null].filter(Boolean).join(" · ") || (plate ? "" : tr("No plate"))}</span>
           </span>
         </>
       )}
@@ -75,6 +75,8 @@ export function SaleHistory({
   showVehicle?: boolean;
   title?: string;
 }) {
+  // on a customer's own page their name on every row is noise
+  const showCustomer = !filter.customerId;
   const q = useInfiniteQuery({
     queryKey: ["sales", "history", filter],
     queryFn: ({ pageParam }) => getSales({ page: pageParam, size: 20, ...filter }),
@@ -102,7 +104,7 @@ export function SaleHistory({
           ))}
         {!q.isLoading && rows.length === 0 && <div className="px-6 py-12 text-center text-sm text-muted-foreground">{t("history.none")}</div>}
         {rows.map((s) => (
-          <SaleRow key={s.id} sale={s} showVehicle={showVehicle} />
+          <SaleRow key={s.id} sale={s} showVehicle={showVehicle} showCustomer={showCustomer} />
         ))}
       </div>
       {q.hasNextPage && (

@@ -1,3 +1,4 @@
+import { PhoneLink } from "@/features/customer/components/phone-link";
 import { openEditSheet } from "@/features/edit-sheet/store";
 import { Section } from "@/components/section";
 import { SectionContent } from "@/components/section-content";
@@ -64,20 +65,20 @@ function VehicleDetailPage() {
           </section>
           <aside className="space-y-4">
             {c?.id && (
-              <Link
-                to="/customers/$customerId"
-                params={{ customerId: c.id }}
-                className="flex items-center gap-3 rounded-[20px] border bg-card p-4 transition-colors hover:bg-secondary/40"
-              >
+              <div className="relative flex items-center gap-3 rounded-[20px] border bg-card p-4 transition-colors hover:bg-secondary/40">
                 <span className="grid size-12 shrink-0 place-items-center rounded-full bg-foreground text-sm font-semibold text-background">
                   {c.name.split(/\s+/).map((p) => p[0]).filter(Boolean).slice(0, 2).join("").toUpperCase()}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <div className="truncate text-[17px] font-semibold">{c.name}</div>
-                  <div className="truncate text-[13px] text-muted-foreground">{shown(c.contact) ?? tr("No phone")}</div>
+                  <Link to="/customers/$customerId" params={{ customerId: c.id }} className="block truncate text-[17px] font-semibold after:absolute after:inset-0 after:rounded-[20px]">
+                    {c.name}
+                  </Link>
+                  <div className="truncate text-[13px] text-muted-foreground">
+                    <PhoneLink phone={c.contact} icon className="relative z-10" fallback={tr("No phone")} />
+                  </div>
                 </div>
                 <ChevronRight className="size-4 text-muted-foreground" />
-              </Link>
+              </div>
             )}
             <div className="rounded-[20px] border bg-card p-5">
               <Facts

@@ -8,6 +8,8 @@ import ReactCrop, {
   type PixelCrop,
 } from "react-image-crop";
 import { CropIcon, TrashIcon, ImageIcon } from "lucide-react";
+import { T, useTr } from "@/lib/i18n";
+import { ACCEPTED_IMAGE_TYPES } from "@/lib/file";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -21,6 +23,7 @@ import {
   FormField,
   FormItem,
   FormLabel,
+  FormMessage,
 } from "@/components/ui/form";
 import { TypographyH3 } from "./typography/h3";
 import "react-image-crop/dist/ReactCrop.css";
@@ -32,7 +35,12 @@ interface ImageCropperFormFieldProps {
   className?: string;
   /** Existing image URL to show as the initial preview (e.g. when editing). */
   initialPreviewUrl?: string;
+  /** A small thumbnail and a button instead of the big drop zone. */
+  compact?: boolean;
 }
+
+/** Matches ACCEPTED_IMAGE_TYPES and the server's 10 MB limit. */
+const ACCEPTED_HINT = "PNG, JPG, WebP or SVG, up to 10 MB";
 
 export function ImageCropperFormField({
   form,
@@ -40,7 +48,9 @@ export function ImageCropperFormField({
   label = "Upload Image",
   className = "",
   initialPreviewUrl = "",
+  compact = false,
 }: ImageCropperFormFieldProps) {
+  const tr = useTr();
   const aspect = 1;
 
   const imgRef = React.useRef<HTMLImageElement | null>(null);
@@ -135,11 +145,12 @@ export function ImageCropperFormField({
     const file = event.target.files?.[0];
     if (file) {
       const url = URL.createObjectURL(file);
-      console.log(url);
       setOriginalImageUrl(url);
       setPreviewUrl(url);
       setCroppedImageUrl(""); // Reset cropped image when new file is selected
       onChange(file);
+      // The big drop zone opened the crop dialog on click; the compact one opens it once there is a picture.
+      if (compact) setDialogOpen(true);
     }
     // Reset the input value to allow selecting the same file again
     event.target.value = "";
@@ -161,17 +172,39 @@ export function ImageCropperFormField({
         <FormItem className={className}>
           <FormLabel>{label}</FormLabel>
           <FormControl>
-            <>
+            <div>
               <input
                 {...fieldProps}
                 ref={fileInputRef}
                 type="file"
-                accept="image/*"
+                accept={ACCEPTED_IMAGE_TYPES.join(",")}
                 onChange={(e) => handleFileSelect(e, onChange)}
                 className="hidden"
               />
 
               <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+                {compact ? (
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      aria-label={tr(previewUrl ? "Change picture" : "Add picture")}
+                      onClick={() => handleImageClick(value)}
+                      className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-xl border bg-muted/40 hover:bg-muted/70"
+                    >
+                      {previewUrl ? (
+                        <img src={previewUrl} alt="" className="size-full object-cover" />
+                      ) : (
+                        <ImageIcon strokeWidth={1.5} className="size-6 text-muted-foreground" />
+                      )}
+                    </button>
+                    <div className="flex min-w-0 flex-col items-start gap-1">
+                      <Button type="button" variant="outline" size="sm" onClick={() => fileInputRef.current?.click()}>
+                        <T>{previewUrl ? "Change picture" : "Add picture"}</T>
+                      </Button>
+                      <span className="text-xs text-muted-foreground"><T>{ACCEPTED_HINT}</T></span>
+                    </div>
+                  </div>
+                ) : (
                 <DialogTrigger asChild>
                   <div
                     onClick={() => handleImageClick(value)}
@@ -187,10 +220,10 @@ export function ImageCropperFormField({
                       <div className="flex flex-col justify-center items-center h-full text-muted-foreground">
                         <ImageIcon strokeWidth={1.5} className="mb-2 w-8 h-8" />
                         <span className="font-medium text-sm">
-                          Click to upload POS icon
+                          <T>Click to upload POS icon</T>
                         </span>
                         <span className="text-muted-foreground/70 text-xs">
-                          PNG, JPG up to 10MB
+                          <T>{ACCEPTED_HINT}</T>
                         </span>
                       </div>
                     )}
@@ -205,10 +238,11 @@ export function ImageCropperFormField({
                     )}
                   </div>
                 </DialogTrigger>
+                )}
 
                 <DialogContent className="gap-0 p-0 max-w-2xl">
                   <div className="p-6 size-full">
-                    <TypographyH3>Upload and Crop Image</TypographyH3>
+                    <TypographyH3><T>Crop picture</T></TypographyH3>
                     {originalImageUrl && (
                       <div className="mt-2 p-2 bg-border rounded-sm">
                         <ReactCrop
@@ -247,7 +281,7 @@ export function ImageCropperFormField({
                         }}
                       >
                         <TrashIcon className="mr-1.5 size-4" />
-                        Remove
+                        <T>Remove</T>
                       </Button>
                     </DialogClose>
                     <Button
@@ -257,13 +291,14 @@ export function ImageCropperFormField({
                       onClick={() => onCrop(onChange)}
                     >
                       <CropIcon className="mr-1.5 size-4" />
-                      Crop & Save
+                      <T>Crop</T>
                     </Button>
                   </DialogFooter>
                 </DialogContent>
               </Dialog>
-            </>
+            </div>
           </FormControl>
+          <FormMessage />
         </FormItem>
       )}
     />

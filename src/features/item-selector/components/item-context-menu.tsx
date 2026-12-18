@@ -6,6 +6,15 @@ import {
 } from "@/components/ui/context-menu";
 import { Pencil } from "lucide-react";
 import { toast } from "sonner";
+import { useTr } from "@/lib/i18n";
+
+type Label = "unit" | "product" | "category" | "subcategory";
+const EDIT: Record<Label, string> = {
+  unit: "Edit unit",
+  product: "Edit product",
+  category: "Edit category",
+  subcategory: "Edit subcategory",
+};
 
 /**
  * Wraps a selection card so right-clicking it opens an "Edit" action.
@@ -18,11 +27,13 @@ export function ItemContextMenu({
   onEdit,
   children,
 }: {
-  label: string;
+  label: Label;
   name?: string;
   onEdit?: () => void;
   children: React.ReactNode;
 }) {
+  const tr = useTr();
+  const edit = tr(EDIT[label]);
   return (
     <ContextMenu>
       <ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
@@ -31,13 +42,11 @@ export function ItemContextMenu({
           onSelect={() =>
             onEdit
               ? onEdit()
-              : toast(`Edit ${label}${name ? ` "${name}"` : ""}`, {
-                  description: "Editing isn't wired up yet — coming soon.",
-                })
+              : toast(name ? `${edit} · ${name}` : edit, { description: tr("Coming soon.") })
           }
         >
           <Pencil className="size-3.5" />
-          Edit {label}
+          {edit}
         </ContextMenuItem>
       </ContextMenuContent>
     </ContextMenu>

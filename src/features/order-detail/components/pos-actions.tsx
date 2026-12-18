@@ -15,12 +15,15 @@ import { toastError } from "@/lib/toast";
 import { getTotal } from "@/features/sale/utils/sale";
 import { GlassTray } from "@/components/glass-tray";
 import { Input } from "@/components/ui/input";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAuth } from "react-oidc-context";
 import { addDays, format, startOfDay } from "date-fns";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { formatMoney } from "@/features/currency/utils/currency";
+import { Keypad } from "@/features/restock/components/keypad";
+import { isTouch } from "@/features/restock/components/amount-box";
+import { isWalkInCustomer } from "@/features/pos/utils/walk-in";
 import { T, dateKm, trNow, useLang, useTr } from "@/lib/i18n";
 
 interface PosActionsProps {
@@ -30,6 +33,11 @@ interface PosActionsProps {
 }
 
 type Step = "pay" | "hold";
+
+/** Pay or Hold was pressed before anyone was attached: where to go once someone is. */
+export interface PickCustomerDetail {
+  then?: Step;
+}
 
 const money = formatMoney;
 
@@ -66,10 +74,13 @@ export function POSActions({ saleId, className, handlePayment }: PosActionsProps
     onError: (error) => toastError(error.message),
   });
 
-  function validate(): boolean {
-    if (!pos.customer.id || !pos.vehicle.id) {
-      // straight into "Who's this for?" rather than an error
-      window.dispatchEvent(new Event("karas:pick-customer"));
+  function validate(then: Step): boolean {
+    // read fresh: this also runs right after a customer is attached
+    const { customer, vehicle } = usePosStore.getState();
+    if (!customer.id || !vehicle.id) {
+      // straight into "Who's this for?" rather than an error; once someone is
+      // attached the tray comes back here (karas:continue-pay)
+      window.dispatchEvent(new CustomEvent<PickCustomerDetail>("karas:pick-customer", { detail: { then } }));
       return false;
     }
     if (items.length === 0 && maintenance.services.length === 0) {
@@ -87,6 +98,9 @@ export function POSActions({ saleId, className, handlePayment }: PosActionsProps
     return true;
   }
 
+  const openTrayRef = useRef(openTray);
+  openTrayRef.current = openTray;
+
   /** Hold always gets a future "pay by" date (default a week out). */
   function goHold() {
     setStep("hold");
@@ -96,7 +110,7 @@ export function POSActions({ saleId, className, handlePayment }: PosActionsProps
   }
 
   function openTray(initial: Step) {
-    if (!validate()) return;
+    if (!validate(initial)) return;
     setStep(initial);
     if (initial === "hold" && startOfDay(dueAt) <= startOfDay(new Date())) {
       setDueAt(addDays(startOfDay(new Date()), 7));
@@ -138,6 +152,12 @@ export function POSActions({ saleId, className, handlePayment }: PosActionsProps
 
   const pending = saleMutation.isPending;
 
+  useEffect(() => {
+    const go = (e: Event) => openTrayRef.current((e as CustomEvent<PickCustomerDetail>).detail?.then ?? "pay");
+    window.addEventListener("karas:continue-pay", go);
+    return () => window.removeEventListener("karas:continue-pay", go);
+  }, []);
+
   return (
     <div className={cn("flex items-center gap-2", className)}>
       <Button
@@ -159,10 +179,11 @@ export function POSActions({ saleId, className, handlePayment }: PosActionsProps
       <GlassTray
         open={open}
         onOpenChange={(o) => !pending && setOpen(o)}
-        kicker={[pos.customer.name, pos.vehicle.plateNumber !== "-" ? pos.vehicle.plateNumber : null].filter(Boolean).join(" · ")}
+        kicker={[isWalkInCustomer(pos.customer) ? tr("Walk-in") : pos.customer.name, pos.vehicle.plateNumber !== "-" ? pos.vehicle.plateNumber : null].filter(Boolean).join(" · ")}
         title={tr(step === "pay" ? "Pay" : "Hold")}
         onBack={step === "hold" ? () => setStep("pay") : undefined}
         stepKey={step}
+        className={step === "hold" ? "pointer-coarse:sm:max-w-[760px]!" : undefined}
       >
             {step === "pay" ? (
               <>
@@ -195,7 +216,9 @@ export function POSActions({ saleId, className, handlePayment }: PosActionsProps
                 </div>
               </>
             ) : (
-              <>
+              // touch: the number keys sit beside the amounts (the tray widens) so it all fits
+              <div className="flex gap-6">
+              <div className="flex min-w-0 flex-1 flex-col gap-5">
                 <div className="flex flex-col gap-2">
                   <label htmlFor="paid-now" className="text-xs text-muted-foreground">
                     <T>They paid now</T>
@@ -277,11 +300,26 @@ export function POSActions({ saleId, className, handlePayment }: PosActionsProps
                   size="lg"
                   disabled={pending}
                   onClick={() => submit(StatusEnum.HOLD)}
-                  className="h-14 rounded-full bg-foreground text-base font-semibold text-background hover:bg-foreground/90"
+                  className="h-14 rounded-full bg-foreground text-base font-semibold text-background hover:bg-foreground/90 pointer-coarse:hidden"
                 >
                   {tr("Hold · owes {amount}", { amount: money(owes) })}
                 </Button>
-              </>
+              </div>
+                {/* touch: number keys instead of the iPad keyboard; its black key is Hold */}
+                <div
+                  className="hidden w-[300px] shrink-0 pointer-coarse:block [&>div]:border-0 [&>div]:p-0"
+                  onPointerDownCapture={focusDeposit}
+                >
+                  <Keypad
+                    open
+                    action={{
+                      label: tr("Hold · owes {amount}", { amount: money(owes) }),
+                      onPress: () => submit(StatusEnum.HOLD),
+                      disabled: pending,
+                    }}
+                  />
+                </div>
+              </div>
             )}
       </GlassTray>
     </div>
@@ -339,6 +377,14 @@ function IssuedDate() {
 }
 
 
+/** A key on the tray keypad types into the deposit even after the date was picked. */
+function focusDeposit() {
+  const box = document.getElementById("paid-now");
+  if (!(box instanceof HTMLInputElement) || document.activeElement === box) return;
+  box.focus();
+  box.setSelectionRange(box.value.length, box.value.length);
+}
+
 /** Typed text is kept as-is so "12." and "12.5" can be typed; the store gets cents. */
 function DepositInput({ cents, onChange }: { cents: number; onChange: (c: number) => void }) {
   const [text, setText] = useState(cents ? String(cents / 100) : "");
@@ -348,7 +394,8 @@ function DepositInput({ cents, onChange }: { cents: number; onChange: (c: number
   return (
     <input
       id="paid-now"
-      inputMode="decimal"
+      inputMode={isTouch() ? "none" : "decimal"}
+      autoComplete="off"
       autoFocus
       value={text}
       placeholder="0"

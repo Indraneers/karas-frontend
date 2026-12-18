@@ -7,7 +7,8 @@ export function convertCustomerDtoToCustomer(customerDto: CustomerDto): Customer
     name: customerDto.name,
     address: customerDto.address,
     contact: customerDto.contact,
-    note: customerDto.note
+    note: customerDto.note,
+    owed: customerDto.owed
   };
 }
 

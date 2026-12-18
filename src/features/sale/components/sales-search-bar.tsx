@@ -27,7 +27,7 @@ export function SalesSearchBar({ className, value, onChange }: SalesSearchBarPro
         strokeWidth={1.8}
       />
       <Input
-        className="pl-9 pr-9 h-9"
+        className="pl-9 pr-9 h-10"
         value={value ?? ""}
         onInput={handleInput}
         placeholder={tr("Search sales by customer, vehicle, or invoice…")}

@@ -61,6 +61,9 @@ const shell: Record<string, string> = {
   "See all": "មើលទាំងអស់",
   "No sales yet today.": "ថ្ងៃនេះមិនទាន់មានការលក់",
   "Start a sale": "ចាប់ផ្ដើមលក់",
+  "Show less": "បង្ហាញតិចវិញ",
+  "New customers": "អតិថិជនថ្មី",
+  "New vehicles": "យានយន្តថ្មី",
 
   // Home cards
   "Sales this week": "លក់សប្ដាហ៍នេះ",
@@ -126,6 +129,17 @@ const shell: Record<string, string> = {
   "{what} copied": "បានចម្លង{what}",
   "Copy before": "ចម្លងចាស់",
   "Copy after": "ចម្លងថ្មី",
+  Summary: "សង្ខេប",
+  "No visible changes.": "គ្មានការប្ដូរ",
+  "Open {what}": "បើក{what}",
+  "Amount paid": "បានបង់",
+  "Sold by volume": "លក់តាមចំណុះ",
+  Photo: "រូបភាព",
+  Changed: "បានប្ដូរ",
+  "Item added": "បន្ថែមទំនិញ",
+  "Item removed": "ដកទំនិញ",
+  Yes: "បាន",
+  No: "មិនបាន",
 
   // Settings
   "Invoice settings": "ការកំណត់វិក្កយបត្រ",

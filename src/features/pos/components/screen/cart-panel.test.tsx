@@ -5,6 +5,7 @@ import { makeItem, makeProduct, makeService, makeUnit } from "@/test/fixtures";
 import { Item } from "@/features/sale/types/item";
 import { usePosStore } from "@/features/pos/store/pos";
 import { CartPanel } from "./cart-panel";
+import { VehicleType } from "@/features/vehicle/types/vehicle";
 
 // These pull in the router, react-query and the API; the cart itself does not need them.
 vi.mock("@/features/order-detail/components/pos-actions", () => ({ POSActions: () => null }));
@@ -329,7 +330,7 @@ describe("CartPanel: sale discount", () => {
   it("shows the store's discount", () => {
     act(() => store().setDiscount(1234));
     renderCart();
-    expect(screen.getByRole("textbox", { name: "Discount on the whole sale" })).toHaveValue("$12.34");
+    expect(screen.getByRole("textbox", { name: "Discount on the whole sale" })).toHaveValue("12.34");
   });
 
   it("clearing the input sets the discount to 0", async () => {
@@ -401,5 +402,53 @@ describe("CartPanel: sell the size or a litre", () => {
     await user.tab();
     expect(box("Quantity")).toHaveValue("1");
     expect(store().items[0].quantity).toBe(4000);
+  });
+});
+
+describe("CartPanel: keypad for the discount and km", () => {
+  it("the discount gets the panel keypad, and the total stays in view", async () => {
+    const user = userEvent.setup();
+    addLine({ id: "a", unit: makeUnit({ id: "u", price: 2500 }), price: 2500, quantity: 1000 });
+    const { container } = renderCart();
+    const input = screen.getByRole("textbox", { name: "Discount on the whole sale" });
+    await user.click(input);
+
+    expect(screen.getByRole("button", { name: "Done" })).toBeInTheDocument();
+    expect(container.querySelector("footer")!.className).not.toContain("pointer-coarse:hidden");
+
+    await user.click(screen.getByRole("button", { name: "5" }));
+    expect(store().discount).toBe(500);
+    expect(screen.getByText("$20.00")).toBeInTheDocument();
+  });
+
+  it("a cart line's amount still makes room by hiding the footer", async () => {
+    const user = userEvent.setup();
+    addLine({ id: "a", unit: bottle, price: bottle.price, quantity: 1000 });
+    act(() => store().setOpenItem("a"));
+    const { container } = renderCart();
+    await user.click(screen.getByRole("textbox", { name: "Quantity" }));
+    expect(container.querySelector("footer")!.className).toContain("pointer-coarse:hidden");
+  });
+});
+
+describe("CartPanel: walk-in", () => {
+  it("shows Walk-in, without an odometer, for the shared walk-in vehicle", () => {
+    act(() =>
+      store().setVehicleAndCustomer({
+        id: "v-walk",
+        customer: { id: "c-walk", name: "Walk-in", note: "", address: "", contact: "" },
+        plateNumber: "",
+        makeAndModel: "-",
+        vehicleType: VehicleType.OTHER,
+        mileage: 0,
+        vinNo: "",
+        engineNo: "",
+        note: "",
+      })
+    );
+    renderCart();
+    expect(screen.getByText("Walk-in")).toBeInTheDocument();
+    expect(screen.queryByText("No plate")).not.toBeInTheDocument();
+    expect(document.querySelector('[data-amount="km"]')).toBeNull();
   });
 });

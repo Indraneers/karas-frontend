@@ -1,316 +1,174 @@
-import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import {
-  Banknote,
-  Building2,
-  Check,
-  Clock4,
-  Filter,
-  LucideIcon,
-  Trash,
-} from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { SlidersHorizontal } from "lucide-react";
 import { DatePickerInput } from "@/components/ui/datepicker-input";
 import { cn } from "@/lib/utils";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectLabel,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { PaymentType, StatusEnum } from "../types/sale";
-import { isEqual } from "date-fns";
+import { PaymentType } from "../types/sale";
+import { endOfDay, isSameDay, startOfDay, subDays } from "date-fns";
 import { useQuery } from "@tanstack/react-query";
-import { getUserById, getUsers } from "@/features/user/api/user";
-import { UserDto } from "@/features/user/types/user.dto";
+import { getUsers } from "@/features/user/api/user";
 import { Route } from "@/app/routes/_protected_layout/_dashboard_layout/sales";
 import { SaleFilter } from "../types/sale-filter";
 import { useNavigate } from "@tanstack/react-router";
 import { T, useTr } from "@/lib/i18n";
+import { Segmented } from "./segmented";
 
 function FieldLabel({ children }: { children: React.ReactNode }) {
+  return <p className="mb-2 text-[13px] font-medium text-foreground/70">{children}</p>;
+}
+
+/** Chip that reads clearly as on or off on the glass. */
+function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
-    <p className="text-[13px] font-medium text-muted-foreground mb-1.5">
+    <button
+      type="button"
+      aria-pressed={on}
+      onClick={onClick}
+      className={cn(
+        "h-8 rounded-full px-3.5 text-[13px] font-medium transition-[background-color,color,transform] active:scale-95",
+        on ? "bg-foreground text-background" : "bg-foreground/[0.07] text-foreground/75 hover:bg-foreground/[0.12] hover:text-foreground"
+      )}
+    >
       {children}
-    </p>
+    </button>
   );
 }
 
-interface SegmentOption<T extends string> {
-  label: string;
-  icon?: LucideIcon;
-  value: T;
+type Range = "today" | "7d" | "30d";
+
+function rangeOf(r: Range): [Date, Date] {
+  const today = new Date();
+  const from = r === "today" ? today : subDays(today, r === "7d" ? 6 : 29);
+  return [startOfDay(from), endOfDay(today)];
 }
 
-function Segmented<T extends string>({
-  options,
-  value,
-  onChange,
-}: {
-  options: readonly SegmentOption<T>[];
-  value: T | undefined;
-  onChange: (next: T | undefined) => void;
-}) {
-  return (
-    <div className="inline-flex p-0.5 w-full bg-muted/40 rounded-md border border-border/60 gap-0.5">
-      {options.map((opt) => {
-        const Icon = opt.icon;
-        const selected = value === opt.value;
-        return (
-          <button
-            key={opt.value}
-            type="button"
-            onClick={() => onChange(selected ? undefined : opt.value)}
-            className={cn(
-              "flex-1 inline-flex items-center justify-center gap-1.5 h-7 px-3 text-xs rounded-md transition-colors",
-              selected
-                ? "bg-foreground text-background shadow-sm"
-                : "text-muted-foreground hover:bg-card/60 hover:text-foreground"
-            )}
-          >
-            {Icon && (
-              <Icon
-                strokeWidth={1.8}
-                className={cn(
-                  "size-3.5",
-                  selected ? "text-background" : "text-muted-foreground"
-                )}
-              />
-            )}
-            {opt.label}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
+/** Date, payment and staff filters. Paid / owes lives in the tabs above the table. */
 export function SalesPopupFilter() {
-  const searchFilter: SaleFilter = Route.useSearch();
-  const navigate = useNavigate({
-    from: "/sales",
-  });
-
-  const [isOpen, setIsOpen] = useState(false);
+  const search: SaleFilter = Route.useSearch();
+  const navigate = useNavigate({ from: "/sales" });
   const tr = useTr();
-  const [user, setUser] = useState<UserDto>();
-  const [paymentType, setPaymentType] = useState<PaymentType>(
-    searchFilter.paymentType
-      ? (searchFilter.paymentType.toUpperCase() as PaymentType)
-      : PaymentType.NONE,
-  );
-  const [status, setStatus] = useState<StatusEnum>(
-    searchFilter.status
-      ? (searchFilter.status.toUpperCase() as StatusEnum)
-      : StatusEnum.NONE,
-  );
-  const [createdAtFrom, setCreatedAtFrom] = useState<Date | undefined>(
-    searchFilter.createdAtFrom,
-  );
-  const [createdAtTo, setCreatedAtTo] = useState<Date | undefined>(
-    searchFilter.createdAtTo,
-  );
+  const users = useQuery({ queryKey: ["users"], queryFn: () => getUsers() });
 
-  const usersQuery = useQuery({
-    queryKey: ["users"],
-    queryFn: () => getUsers(),
+  const set = (patch: Partial<SaleFilter>) => navigate({ search: { ...search, ...patch, page: 0 } });
+  const from = search.createdAtFrom;
+  const to = search.createdAtTo;
+  const count = [from || to, search.paymentType, search.userId].filter(Boolean).length;
+  const preset = (["today", "7d", "30d"] as Range[]).find((r) => {
+    const [a, b] = rangeOf(r);
+    return from && to && isSameDay(from, a) && isSameDay(to, b);
   });
 
-  const userQuery = useQuery({
-    queryKey: ["user", searchFilter.userId],
-    queryFn: () => getUserById(searchFilter.userId || ""),
-    enabled: !!searchFilter.userId,
-  });
-
-  const handleClearFilters = () => {
-    setStatus(StatusEnum.NONE);
-    setPaymentType(PaymentType.NONE);
-    setCreatedAtFrom(undefined);
-    setCreatedAtTo(undefined);
-    navigate({ search: {} });
-  };
-
-  const paymentTypeOptions = [
-    { id: "bank", label: tr("Bank"), icon: Building2, value: PaymentType.BANK },
-    { id: "cash", label: tr("Cash"), icon: Banknote, value: PaymentType.CASH },
-  ];
-
-  const statusOptions = [
-    { id: "paid", label: tr("Paid"), icon: Check, value: StatusEnum.PAID },
-    { id: "hold", label: tr("Hold"), icon: Clock4, value: StatusEnum.HOLD },
-  ];
-
-  useEffect(() => {
-    if (searchFilter.userId && userQuery.data) {
-      setUser(userQuery.data);
-    } else {
-      setUser(undefined);
-    }
-  }, [searchFilter.userId, user, userQuery.data]);
+  const dateCls =
+    "h-10 w-full rounded-[10px] border-transparent bg-foreground/[0.07] px-3 text-[13px] shadow-none hover:bg-foreground/[0.11] dark:bg-foreground/[0.07] dark:hover:bg-foreground/[0.11]";
 
   return (
-    <Popover open={isOpen} onOpenChange={setIsOpen}>
+    <Popover>
       <PopoverTrigger asChild>
-        <Button variant="outline" size="sm" className="h-8 gap-1.5">
-          <Filter className="size-3.5" strokeWidth={1.8} />
+        <Button variant="outline" className={cn("h-10 gap-1.5 rounded-[10px] px-3.5", count > 0 && "border-foreground/40")}>
+          <SlidersHorizontal className="size-4" strokeWidth={1.8} />
           <T>Filter</T>
+          {count > 0 && (
+            <span className="grid h-[18px] min-w-[18px] place-items-center rounded-[5px] bg-foreground px-1 text-[11px] font-semibold tabular-nums text-background">
+              {count}
+            </span>
+          )}
         </Button>
       </PopoverTrigger>
       <PopoverContent
-        className="bg-transparent w-[440px] p-0 border-none shadow-none"
-        align="start"
+        align="end"
         sideOffset={8}
         collisionPadding={16}
-        style={{ backgroundColor: "transparent" }}
+        className={cn(
+          "w-[380px] overflow-hidden rounded-[22px] border-0 p-0 text-foreground",
+          // same glass as the trays: tinted, blurred, hairline edge, soft long shadow
+          "bg-card/75 ring-1 ring-black/[0.06] backdrop-blur-2xl backdrop-saturate-[1.8] dark:bg-card/70 dark:ring-white/10",
+          "shadow-[0_24px_70px_-20px_rgba(18,18,17,.35),inset_0_1px_0_rgba(255,255,255,.6)] dark:shadow-[0_24px_70px_-16px_rgba(0,0,0,.85),inset_0_1px_0_rgba(255,255,255,.06)]",
+          "data-[state=open]:duration-300 data-[state=open]:ease-[cubic-bezier(.2,1.2,.4,1)] data-[state=open]:zoom-in-90"
+        )}
       >
-       <div
-         className="rounded-xl border border-white/40 shadow-2xl overflow-hidden ring-1 ring-black/5"
-         style={{
-           backgroundColor: "rgba(245, 248, 255, 0.6)",
-           backgroundImage:
-             "linear-gradient(135deg, rgba(255,255,255,0.55) 0%, rgba(220,230,245,0.35) 100%)",
-           backdropFilter: "saturate(180%) blur(24px)",
-           WebkitBackdropFilter: "saturate(180%) blur(24px)",
-         }}
-       >
-        <div className="flex items-center justify-between px-4 py-2.5 border-b border-border/60">
-          <p className="text-[13px] font-medium text-muted-foreground">
-            <T>Filters</T>
-          </p>
-        </div>
-        <div className="space-y-5 px-4 pt-4 pb-3">
-          <div>
-            <FieldLabel><T>Date range</T></FieldLabel>
-            <div className="grid grid-cols-2 gap-2">
-              <DatePickerInput
-                placeholder={tr("From")}
-                value={createdAtFrom}
-                onChange={(v) => {
-                  setCreatedAtFrom(v);
-                  navigate({ search: { ...searchFilter, createdAtFrom: v } });
-                }}
-                onDayClick={(date) => {
-                  if (isEqual(date, createdAtFrom || Date.now())) {
-                    setCreatedAtFrom(undefined);
-                    navigate({
-                      search: { ...searchFilter, createdAtFrom: undefined },
-                    });
-                  }
-                }}
-              />
-              <DatePickerInput
-                placeholder={tr("To")}
-                value={createdAtTo}
-                onChange={(v) => {
-                  setCreatedAtTo(v);
-                  navigate({ search: { ...searchFilter, createdAtTo: v } });
-                }}
-                onDayClick={(date: Date) => {
-                  if (isEqual(date, createdAtTo || Date.now())) {
-                    setCreatedAtTo(undefined);
-                    navigate({
-                      search: { ...searchFilter, createdAtTo: undefined },
-                    });
-                  }
-                }}
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <FieldLabel><T>Payment type</T></FieldLabel>
-              <Segmented
-                options={paymentTypeOptions.map((o) => ({
-                  label: o.label,
-                  icon: o.icon,
-                  value: o.value,
-                }))}
-                value={paymentType === PaymentType.NONE ? undefined : paymentType}
-                onChange={(next) => {
-                  const nextValue = next ?? PaymentType.NONE;
-                  setPaymentType(nextValue);
-                  navigate({
-                    search: { ...searchFilter, paymentType: next },
-                  });
-                }}
-              />
-            </div>
-            <div>
-              <FieldLabel><T>Status</T></FieldLabel>
-              <Segmented
-                options={statusOptions.map((o) => ({
-                  label: o.label,
-                  icon: o.icon,
-                  value: o.value,
-                }))}
-                value={status === StatusEnum.NONE ? undefined : status}
-                onChange={(next) => {
-                  const nextValue = next ?? StatusEnum.NONE;
-                  setStatus(nextValue);
-                  navigate({ search: { ...searchFilter, status: next } });
-                }}
-              />
-            </div>
-          </div>
-
-          <div>
-            <FieldLabel><T>By staff</T></FieldLabel>
-            <Select
-              value={user ? user.id : ""}
-              onValueChange={(v) => {
-                if (v === "CLEAR") {
-                  navigate({ search: { ...searchFilter, userId: undefined } });
-                  setUser(undefined);
-                } else {
-                  navigate({ search: { ...searchFilter, userId: v } });
-                }
-              }}
-            >
-              <SelectTrigger className="w-full h-8 px-3 text-xs">
-                <SelectValue placeholder={tr("Select staff")} />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  <SelectLabel><T>Select a staff</T></SelectLabel>
-                  <SelectItem className="group cursor-pointer" value={"CLEAR"}>
-                    <span className="inline-flex items-center text-muted-foreground">
-                      <Trash className="mr-1 size-3" /> <T>Clear selection</T>
-                    </span>
-                  </SelectItem>
-                  {usersQuery.data &&
-                    usersQuery.data.map((u) => (
-                      <SelectItem
-                        key={u.id}
-                        value={u.id}
-                        className="cursor-pointer"
-                      >
-                        {u.username}
-                      </SelectItem>
-                    ))}
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-
-        <div className="flex justify-end px-4 py-2.5 border-t border-border/60">
+        <div className="flex items-center justify-between px-5 pb-1 pt-4">
+          <p className="text-[15px] font-semibold"><T>Filters</T></p>
           <button
             type="button"
-            onClick={handleClearFilters}
-            className="text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
+            disabled={count === 0}
+            onClick={() => set({ createdAtFrom: undefined, createdAtTo: undefined, paymentType: undefined, userId: undefined })}
+            className="rounded-full px-2.5 py-1 text-[13px] font-medium text-foreground hover:bg-foreground/[0.07] disabled:pointer-events-none disabled:text-foreground/35"
           >
             <T>Clear all</T>
           </button>
         </div>
-       </div>
+
+        <div className="space-y-5 px-5 pb-5 pt-3">
+          <div>
+            <FieldLabel><T>Date</T></FieldLabel>
+            <div className="mb-2 flex flex-wrap gap-1.5">
+              {(
+                [
+                  ["today", "Today"],
+                  ["7d", "Last 7 days"],
+                  ["30d", "Last 30 days"],
+                ] as [Range, string][]
+              ).map(([r, label]) => (
+                <Chip
+                  key={r}
+                  on={preset === r}
+                  onClick={() => {
+                    if (preset === r) return set({ createdAtFrom: undefined, createdAtTo: undefined });
+                    const [a, b] = rangeOf(r);
+                    set({ createdAtFrom: a, createdAtTo: b });
+                  }}
+                >
+                  {tr(label)}
+                </Chip>
+              ))}
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <DatePickerInput
+                className={dateCls}
+                formatString="d MMM yyyy"
+                placeholder={tr("From")}
+                value={from}
+                onChange={(v) => set({ createdAtFrom: v ? startOfDay(v) : undefined })}
+              />
+              <DatePickerInput
+                className={dateCls}
+                formatString="d MMM yyyy"
+                placeholder={tr("To")}
+                value={to}
+                // "to 17 Dec" includes the 17th
+                onChange={(v) => set({ createdAtTo: v ? endOfDay(v) : undefined })}
+              />
+            </div>
+          </div>
+
+          <div>
+            <FieldLabel><T>Payment type</T></FieldLabel>
+            <Segmented
+              size="sm"
+              value={search.paymentType ?? PaymentType.NONE}
+              onChange={(v) => set({ paymentType: v || undefined })}
+              options={[
+                { value: PaymentType.NONE, label: <T>Any</T> },
+                { value: PaymentType.CASH, label: <T>Cash</T> },
+                { value: PaymentType.BANK, label: <T>Bank</T> },
+              ]}
+            />
+          </div>
+
+          <div>
+            <FieldLabel><T>By staff</T></FieldLabel>
+            <div className="flex flex-wrap gap-1.5">
+              <Chip on={!search.userId} onClick={() => set({ userId: undefined })}>
+                <T>Anyone</T>
+              </Chip>
+              {users.data?.map((u) => (
+                <Chip key={u.id} on={search.userId === u.id} onClick={() => set({ userId: search.userId === u.id ? undefined : u.id })}>
+                  {u.username}
+                </Chip>
+              ))}
+            </div>
+          </div>
+        </div>
       </PopoverContent>
     </Popover>
   );

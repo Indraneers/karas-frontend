@@ -5,6 +5,7 @@ import MotorbikeIcon from '../assets/motorbike.svg?react';
 import TuktukIcon from '../assets/tuktuk.svg?react';
 import CarIcon from '../assets/car.svg?react';
 import TruckIcon from '../assets/truck.svg?react';
+import PickupIcon from '../assets/pickup.svg?react';
 import { Ellipsis } from "lucide-react";
 
 export function convertVehicleDtoToVehicle(vehicleDto: VehicleDto): Vehicle {
@@ -41,6 +42,8 @@ export function getVehicleIcon(vehicleType: VehicleType): React.ReactNode {
     return <MotorbikeIcon />;
   case VehicleType.PASSENGER_CAR:
     return <CarIcon />;
+  case VehicleType.PICKUP:
+    return <PickupIcon />;
   case VehicleType.COMMERCIAL_VEHICLE:
     return <TruckIcon />;
   case VehicleType.TUK_TUK:
@@ -50,30 +53,15 @@ export function getVehicleIcon(vehicleType: VehicleType): React.ReactNode {
   }
 }
 
+/** The order staff pick from: smallest to biggest. */
 export const vehicleTypeList = [
-  {
-    value: VehicleType.PASSENGER_CAR,
-    content: "Car",
-    icon: CarIcon
-  },
-  {
-    value: VehicleType.MOTORBIKE,
-    content: "Motorcycle",
-    icon: MotorbikeIcon
-  },
-  {
-    value: VehicleType.TUK_TUK,
-    content: "Tuk-tuk",
-    icon: TuktukIcon
-  },
-  {
-    value: VehicleType.COMMERCIAL_VEHICLE,
-    content: "Truck",
-    icon: TruckIcon
-  },
-  {
-    value: VehicleType.OTHER,
-    content: "Other",
-    icon: Ellipsis
-  }
+  { value: VehicleType.MOTORBIKE, content: "Motorcycle", icon: MotorbikeIcon },
+  { value: VehicleType.TUK_TUK, content: "Tuk-tuk", icon: TuktukIcon },
+  { value: VehicleType.PASSENGER_CAR, content: "Car", icon: CarIcon },
+  { value: VehicleType.PICKUP, content: "Pickup", icon: PickupIcon },
+  { value: VehicleType.COMMERCIAL_VEHICLE, content: "Truck", icon: TruckIcon },
+  { value: VehicleType.OTHER, content: "Other", icon: Ellipsis },
 ];
+
+/** Big type buttons show these five; "Other" stays only for old records. */
+export const vehiclePickerTypes = vehicleTypeList.filter((t) => t.value !== VehicleType.OTHER);

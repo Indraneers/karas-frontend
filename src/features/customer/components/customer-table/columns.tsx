@@ -4,6 +4,8 @@ import { Customer } from "../../types/customer";
 import { Checkbox } from "@/components/ui/checkbox";
 import { CustomerActions } from "../customer-actions";
 import { deleteCustomer } from "../../api/customer";
+import { PhoneLink } from "../phone-link";
+import { OwedBadge } from "../owed-badge";
 
 export const columns: AppColumnDef<Customer>[] = [
   {
@@ -45,7 +47,12 @@ export const columns: AppColumnDef<Customer>[] = [
   {
     accessorKey: 'contact',
     header: () => <T>Phone</T>,
-    cell: ({ row }) => <span className="text-sm tabular-nums">{row.original.contact || '—'}</span>
+    cell: ({ row }) => <PhoneLink phone={row.original.contact} className="text-sm" />
+  },
+  {
+    id: 'owed',
+    header: () => <T>Owes</T>,
+    cell: ({ row }) => <OwedBadge cents={row.original.owed} />
   },
   {
     accessorKey: 'address',

@@ -1,4 +1,4 @@
-import { CarFront, ClipboardList, Cog, History, House, LucideIcon, Package, ReceiptText, ShieldUser, Users, Wrench } from "lucide-react";
+import { CarFront, ClipboardList, Cog, History, House, LucideIcon, Package, PackagePlus, ReceiptText, ShieldUser, Users, Wrench } from "lucide-react";
 import { AppMode } from "@/features/app-config/utils/app-mode";
 import type { TKey } from "@/lib/i18n";
 
@@ -32,7 +32,9 @@ export const sidebarGroups: SideBarNavDataItem[][] = [
     },
   ],
   [
-    { icon: Package, title: "nav.products", url: "/inventory/units", childRoutes: [/^\/inventory\/.*/] },
+    // Restock is the daily delivery job, so it gets its own row; Inventory owns every other /inventory page.
+    { icon: PackagePlus, title: "nav.restock", url: "/inventory/restock", childRoutes: [/^\/inventory\/restock(\/|$)/] },
+    { icon: Package, title: "nav.inventory", url: "/inventory/units", childRoutes: [/^\/inventory(\/(?!restock(\/|$)).*)?$/] },
     { icon: Wrench, title: "nav.services", url: "/services", childRoutes: [/^\/services\/.*/] },
   ],
   [

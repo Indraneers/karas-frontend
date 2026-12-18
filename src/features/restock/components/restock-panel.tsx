@@ -30,10 +30,11 @@ const REASONS: { reason: OutReason; label: string }[] = [
   { reason: StockUpdate.LOST, label: "Lost or broken" }
 ];
 
-const SAVE: Record<Mode, [one: string, many: string]> = {
-  in: ["Add {n} item", "Add {n} items"],
-  out: ["Take out {n} item", "Take out {n} items"],
-  count: ["Save {n} count", "Save {n} counts"]
+/** What the black button does. No count: lines are not items (3 bottles is one line). */
+const SAVE: Record<Mode, string> = {
+  in: "Add to stock",
+  out: "Take out of stock",
+  count: "Save count"
 };
 
 /** Right side: what is happening, the list, and one button. */
@@ -45,18 +46,20 @@ export function RestockPanel({ units, className }: { units?: Unit[]; className?:
   const ready = lines.filter((l) => !isBlank(l, mode));
   const listRef = useRef<HTMLUListElement>(null);
   const [typing, setTyping] = useState(false);
+  // Every line has an amount: the keypad's button can save straight away.
+  const complete = lines.length > 0 && ready.length === lines.length;
 
   const save = useMutation({
     mutationFn: async () => {
       await createRestock({ note: note.trim(), requestId: requestIds[mode], items: toItems(ready, mode, reason) });
-      return { saved: ready.length, mode };
+      return { mode };
     },
-    onSuccess: ({ saved, mode }) => {
+    onSuccess: ({ mode }) => {
       setLines(mode, []);
       renewRequestId(mode);
       setNote("");
       setTyping(false);
-      toast.success(tr(saved === 1 ? "Saved {n} item" : "Saved {n} items", { n: saved }), { position: "top-center" });
+      toast.success(tr("Stock updated"), { position: "top-center" });
       for (const key of ["restock-units", "restocks", "units", "pos-units", "pos-unit-search"]) {
         queryClient.invalidateQueries({ queryKey: [key] });
       }
@@ -167,7 +170,10 @@ export function RestockPanel({ units, className }: { units?: Unit[]; className?:
         )}
       </div>
 
-      <Keypad open={typing && lines.length > 0} />
+      <Keypad
+        open={typing && lines.length > 0}
+        action={complete ? { label: save.isPending ? <T>Saving…</T> : <T>{SAVE[mode]}</T>, onPress: submit, disabled: save.isPending } : undefined}
+      />
 
       <footer className={cn("shrink-0 border-t px-6 pb-6 pt-4", typing && "pointer-coarse:hidden")}>
         <input
@@ -183,13 +189,7 @@ export function RestockPanel({ units, className }: { units?: Unit[]; className?:
           disabled={lines.length === 0 || save.isPending}
           className="mt-3 h-14 w-full rounded-full bg-foreground text-base font-semibold text-background transition-transform active:scale-[0.98] disabled:opacity-40"
         >
-          {save.isPending ? (
-            <T>Saving…</T>
-          ) : lines.length === 0 ? (
-            <T>Save</T>
-          ) : (
-            <T vars={{ n: lines.length }}>{SAVE[mode][lines.length === 1 ? 0 : 1]}</T>
-          )}
+          {save.isPending ? <T>Saving…</T> : <T>{SAVE[mode]}</T>}
         </button>
       </footer>
     </aside>
