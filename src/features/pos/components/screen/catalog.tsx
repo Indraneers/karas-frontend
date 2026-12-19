@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Search, Wrench, X } from "lucide-react";
+import { Minus, Search, Trash2, Wrench, X } from "lucide-react";
 import { getCategories } from "@/features/category/api/category";
 import { getSubcategories } from "@/features/subcategory/api/subcategory";
 import { getUnits, searchUnits } from "@/features/unit/api/unit";
@@ -255,17 +255,18 @@ function SubChip({ active, onClick, children }: { active: boolean; onClick: () =
   );
 }
 
-const GRID = "grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(212px,1fr))]";
+const GRID = "grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(200px,1fr))]";
 
 function GridSkeleton() {
   return (
     <div className={GRID}>
       {Array.from({ length: 12 }).map((_, i) => (
-        <div key={i} className="rounded-[18px] border bg-card p-1">
-          <div className="space-y-2 p-2">
+        <div key={i} className="rounded-[20px] border bg-card p-2">
+          <Skeleton className="aspect-[16/10] w-full rounded-[14px]" />
+          <div className="space-y-2 p-2 pt-3">
             <Skeleton className="h-4 w-3/4" />
-            <Skeleton className="h-3 w-1/3" />
-            <Skeleton className="mt-3 h-5 w-1/2" />
+            <Skeleton className="h-3.5 w-1/2" />
+            <Skeleton className="mt-3 h-6 w-1/3" />
           </div>
         </div>
       ))}
@@ -334,6 +335,13 @@ function SearchGrid({ q }: { q: string }) {
   );
 }
 
+/** One less of this unit: comes off its newest line, and a line at zero goes. */
+function takeOne(unit: Unit) {
+  const { items, setItemCount } = usePosStore.getState();
+  const line = items.filter((i) => i.unit.id === unit.id).at(-1);
+  if (line) setItemCount(line.id, countOf(line) - 1);
+}
+
 /** "2", "3 L" or "2 + 3 L" for the badge; empty when none is on the sale. */
 function inCart(items: Item[], unit: Unit) {
   const lines = items.filter((i) => i.unit.id === unit.id);
@@ -343,14 +351,15 @@ function inCart(items: Item[], unit: Unit) {
 }
 
 /**
- * Direction B tile: name, size, big price, stock. Tap = +1. A unit with a
- * picture gets the image well on top; without one (or if it fails to load) the
- * tile stays compact so many more fit on an iPad.
+ * Product tile: a big picture well on top, then the name, what size it is and
+ * the price. Tap = +1. A size without a picture (or one that fails to load)
+ * shows its size in the well instead, so every tile keeps the same shape.
  */
 function UnitTile({ unit }: { unit: Unit }) {
   const addOneUnit = usePosStore((s) => s.addOneUnit);
-  // select a number, not a fresh array (a new array each render loops zustand v5)
+  // select a string, not a fresh array (a new array each render loops zustand v5)
   const count = usePosStore((s) => inCart(s.items, unit));
+  const lastOne = usePosStore((s) => s.items.filter((i) => i.unit.id === unit.id).length === 1 && countOf(s.items.find((i) => i.unit.id === unit.id)!) <= 1);
   const [editOpen, setEditOpen] = useState(false);
   const [bump, setBump] = useState(0);
   const [broken, setBroken] = useState(false);
@@ -364,18 +373,10 @@ function UnitTile({ unit }: { unit: Unit }) {
   const stockTone = stock <= 0 ? "text-destructive" : stock <= 5 ? "text-warning" : "text-muted-foreground";
   const picture = !!unit.img && !broken;
 
-  const badge = count && (
-    <span
-      key={bump}
-      className="absolute right-2 top-2 grid min-w-7 h-7 place-items-center rounded-full bg-brand px-1.5 text-[13px] font-bold tabular-nums text-[#121211] shadow-[0_0_0_3px_var(--card)] animate-in zoom-in-50 duration-200"
-    >
-      {count}
-    </span>
-  );
-
   return (
     <>
       <ItemContextMenu label="unit" name={unit.product.name} onEdit={() => setEditOpen(true)}>
+        <div className="relative">
         <button
           type="button"
           onClick={() => {
@@ -383,42 +384,61 @@ function UnitTile({ unit }: { unit: Unit }) {
             setBump((b) => b + 1);
           }}
           className={cn(
-            "group relative flex w-full flex-col rounded-[18px] border bg-card p-1 text-left transition-[transform,border-color,box-shadow] duration-150 active:scale-[0.98] hover:border-foreground/25",
+            "group relative flex w-full flex-col rounded-[20px] border bg-card p-2 text-left transition-[transform,border-color,box-shadow] duration-150 active:scale-[0.98] hover:border-foreground/25",
             count && "border-brand ring-2 ring-brand"
           )}
         >
-          {badge}
-          <div className="flex items-start gap-3 px-2 pt-2">
-            {picture && (
-              <span className="grid size-[60px] shrink-0 place-items-center overflow-hidden rounded-xl bg-secondary">
-                <img
-                  src={unit.img}
-                  alt=""
-                  loading="lazy"
-                  draggable={false}
-                  onError={() => setBroken(true)}
-                  className="h-full w-full object-contain p-1 mix-blend-multiply dark:mix-blend-normal"
-                />
+          <span className="relative grid aspect-[16/10] w-full place-items-center overflow-hidden rounded-[14px] bg-secondary">
+            {picture ? (
+              <img
+                src={unit.img}
+                alt=""
+                loading="lazy"
+                draggable={false}
+                onError={() => setBroken(true)}
+                className="absolute inset-0 h-full w-full object-contain p-2.5 transition-transform duration-200 group-hover:scale-[1.04]"
+              />
+            ) : (
+              <span className="px-4 text-center text-2xl font-bold tracking-tight text-foreground/40">{size || unit.name}</span>
+            )}
+            {count && (
+              <span
+                key={bump}
+                className="absolute right-2 top-2 grid h-8 min-w-8 place-items-center rounded-full bg-brand px-2 text-sm font-bold tabular-nums text-[#121211] shadow-[0_0_0_3px_var(--secondary)] animate-in zoom-in-50 duration-200"
+              >
+                {count}
               </span>
             )}
-            <span className={cn("flex min-w-0 flex-1 flex-col", count && "pr-8")}>
-              <span className="line-clamp-2 text-[15px] font-semibold leading-snug text-foreground" title={unit.product.name}>
-                {unit.product.name}
-              </span>
-              <span className="mt-0.5 truncate text-[13px] text-muted-foreground">
-                {[size, unit.product.identifier].filter(Boolean).join(" · ")}
-              </span>
+          </span>
+          <span className="flex flex-1 flex-col px-1.5 pb-1 pt-2.5">
+            <span className="line-clamp-2 text-[15px] font-semibold leading-snug text-foreground" title={unit.product.name}>
+              {unit.product.name}
             </span>
-          </div>
-          <div className="flex flex-1 flex-col px-2 pb-1.5">
-            <span className="mt-auto flex items-end justify-between gap-2 pt-2">
+            <span className="mt-1.5 flex min-w-0 items-center gap-2 text-sm">
+              {size && <span className="shrink-0 rounded-md bg-secondary px-2 py-0.5 font-medium text-foreground">{size}</span>}
+              {unit.product.identifier && (
+                <span className="truncate text-foreground/70" title={unit.product.identifier}>{unit.product.identifier}</span>
+              )}
+            </span>
+            <span className="mt-auto flex items-end justify-between gap-2 pt-2.5">
               <span className="text-xl font-bold tabular-nums tracking-tight text-foreground">{money(packPrice)}</span>
-              <span className={cn("text-[13px] tabular-nums", stockTone)}>
+              <span className={cn("pb-0.5 text-sm tabular-nums", stockTone)}>
                 {leftBefore}<span className="font-semibold">{Math.round(stock * 10) / 10}</span>{leftAfter}
               </span>
             </span>
-          </div>
+          </span>
         </button>
+        {count && (
+          <button
+            type="button"
+            aria-label={lastOne ? tr("Remove {name}", { name: unit.product.name }) : tr("One less {name}", { name: unit.product.name })}
+            onClick={() => takeOne(unit)}
+            className="absolute left-4 top-4 grid size-9 place-items-center rounded-full bg-card/90 text-foreground shadow-sm ring-1 ring-border backdrop-blur transition hover:bg-card active:scale-90 animate-in zoom-in-50 duration-200"
+          >
+            {lastOne ? <Trash2 className="size-4 text-destructive" strokeWidth={2} /> : <Minus className="size-4" strokeWidth={2.4} />}
+          </button>
+        )}
+        </div>
       </ItemContextMenu>
       {editOpen && (
         <UnitFormSheet open={editOpen} onOpenChange={setEditOpen} unitId={unit.id} existingImg={unit.img} />

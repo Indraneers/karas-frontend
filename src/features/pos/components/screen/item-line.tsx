@@ -25,6 +25,8 @@ export function ItemLine({ item }: { item: Item }) {
   const setOpenItem = usePosStore((s) => s.setOpenItem);
   const unit = item.unit;
   const off = offOf(item);
+  // a saved sale can hold a picture link that has since expired
+  const [broken, setBroken] = useState(false);
 
   return (
     <SortableLine id={item.id} name={unit.product.name}>
@@ -33,11 +35,11 @@ export function ItemLine({ item }: { item: Item }) {
         data-drag
         aria-expanded={open}
         onClick={() => setOpenItem(open ? null : item.id)}
-        className="flex w-full items-start gap-3 rounded-lg text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+        className="-mx-6 -my-3 flex w-[calc(100%+3rem)] cursor-pointer items-start gap-3 px-6 py-3 text-left outline-none transition-colors hover:bg-secondary/60 focus-visible:bg-secondary/60"
       >
         <span className="grid grid-rows-1 size-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-secondary">
-          {unit.img ? (
-            <img src={unit.img} alt="" draggable={false} className="h-full w-full object-contain p-1 mix-blend-multiply dark:mix-blend-normal" />
+          {unit.img && !broken ? (
+            <img src={unit.img} alt="" draggable={false} onError={() => setBroken(true)} className="h-full w-full object-contain p-1 mix-blend-multiply dark:mix-blend-normal" />
           ) : (
             <Box className="size-4 text-muted-foreground/60" strokeWidth={1.5} />
           )}

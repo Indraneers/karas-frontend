@@ -110,6 +110,12 @@ const pos: Record<string, string> = {
   // walk-in, held list, catalog menu
   "No name, no vehicle": "គ្មានឈ្មោះ គ្មានយានយន្ត",
   "With vehicle": "មានយានយន្ត",
+  "Walk-in with vehicle": "Walk-in មានយានយន្ត",
+  "Remove {name}": "ដក {name} ចេញ",
+  "One less {name}": "បន្ថយ {name} មួយ",
+  "No name, just the plate": "គ្មានឈ្មោះ មានតែស្លាកលេខ",
+  "Walk-in, no vehicle": "Walk-in គ្មានយានយន្ត",
+  "Counter sale, no name": "លក់នៅតុ គ្មានឈ្មោះ",
   "Held sales": "វិក្កយបត្រជំពាក់",
   "Held sales · {n}": "វិក្កយបត្រជំពាក់ · {n}",
   "Edit category": "កែប្រភេទ",

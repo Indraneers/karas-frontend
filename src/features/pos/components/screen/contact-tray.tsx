@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronRight, Ellipsis, Plus, Search, User, X } from "lucide-react";
+import { Car, ChevronRight, Ellipsis, Plus, Search, User, UserPlus, X } from "lucide-react";
 import { GlassTray } from "@/components/glass-tray";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -237,37 +237,52 @@ function WhoStep({
         <p className="-mt-1 text-center text-sm text-muted-foreground">{tr("Nothing matches “{q}”.", { q: text.trim() })}</p>
       )}
 
-      <div className="flex flex-col gap-1">
-        {/* walk-in: one tap for a counter sale, or straight to their vehicle to track it */}
-        <div className="grid grid-cols-[1fr_auto] gap-2">
-          <button
-            type="button"
-            onClick={onWalkIn}
-            disabled={walkInPending}
-            className="flex h-16 min-w-0 items-center gap-3 rounded-2xl bg-foreground px-3 text-left text-background transition active:scale-[0.99] disabled:opacity-60"
-          >
-            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-background/15">
-              <User className="size-[18px]" strokeWidth={1.8} />
-            </span>
-            <span className="flex min-w-0 flex-1 flex-col">
-              <span className="text-[15px] font-semibold leading-tight"><T>Walk-in</T></span>
-              <span className="truncate text-[13px] opacity-70"><T>No name, no vehicle</T></span>
-            </span>
-            <ChevronRight className="size-4 shrink-0 opacity-70" />
-          </button>
-          <button
-            type="button"
-            onClick={onNewVehicle}
-            className="flex h-16 items-center gap-2 rounded-2xl bg-card/85 px-4 text-sm font-semibold ring-1 ring-border transition hover:bg-card active:scale-[0.98]"
-          >
-            <Plus className="size-4" /> <T>With vehicle</T>
-          </button>
-        </div>
-        <div className="mt-2 flex flex-col">
-          <AddRow onClick={onNewCustomer} title={tr("New customer")} meta={tr("Name and phone, then their vehicle")} />
-        </div>
+      {/* three ways in, same shape, each its own colour so staff learn them by sight */}
+      <div className="flex flex-col gap-2">
+        <Choice
+          tone="bg-amber-400/15 text-amber-950 ring-amber-500/30 hover:bg-amber-400/25 dark:text-amber-50 [&_[data-icon]]:bg-amber-400 [&_[data-icon]]:text-[#121211]"
+          icon={<UserPlus className="size-[18px]" strokeWidth={1.8} />}
+          title={tr("New customer")}
+          meta={tr("Name and phone, then their vehicle")}
+          onClick={onNewCustomer}
+        />
+        <Choice
+          tone="bg-sky-400/15 text-sky-950 ring-sky-500/30 hover:bg-sky-400/25 dark:text-sky-50 [&_[data-icon]]:bg-sky-400 [&_[data-icon]]:text-[#0b1a24]"
+          icon={<Car className="size-[18px]" strokeWidth={1.8} />}
+          title={tr("Walk-in with vehicle")}
+          meta={tr("No name, just the plate")}
+          onClick={onNewVehicle}
+        />
+        <Choice
+          tone="bg-emerald-400/15 text-emerald-950 ring-emerald-500/30 hover:bg-emerald-400/25 dark:text-emerald-50 [&_[data-icon]]:bg-emerald-400 [&_[data-icon]]:text-[#0b1f17]"
+          icon={<User className="size-[18px]" strokeWidth={1.8} />}
+          title={tr("Walk-in, no vehicle")}
+          meta={tr("Counter sale, no name")}
+          onClick={onWalkIn}
+          disabled={walkInPending}
+        />
       </div>
     </>
+  );
+}
+
+function Choice({ tone, icon, title, meta, onClick, disabled }: {
+  tone: string; icon: React.ReactNode; title: string; meta: string; onClick: () => void; disabled?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      className={cn("flex h-16 min-w-0 items-center gap-3 rounded-2xl px-3 text-left ring-1 transition active:scale-[0.99] disabled:opacity-60", tone)}
+    >
+      <span data-icon className="grid size-10 shrink-0 place-items-center rounded-xl">{icon}</span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="text-[15px] font-semibold leading-tight">{title}</span>
+        <span className="truncate text-[13px] opacity-75">{meta}</span>
+      </span>
+      <ChevronRight className="size-4 shrink-0 opacity-60" />
+    </button>
   );
 }
 
