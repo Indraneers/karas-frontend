@@ -173,7 +173,7 @@ export function POSActions({ saleId, className, handlePayment }: PosActionsProps
         onClick={() => openTray("pay")}
         className="h-14 flex-1 rounded-full text-lg font-semibold tabular-nums"
       >
-        {isEmpty ? tr("Add items") : tr("Pay {amount}", { amount: money(total) })}
+        {isEmpty ? tr("Pay") : tr("Pay {amount}", { amount: money(total) })}
       </Button>
 
       <GlassTray
