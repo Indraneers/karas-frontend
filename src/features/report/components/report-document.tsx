@@ -18,10 +18,12 @@ export interface DocumentMeta {
 
 /** A4 page rules for the print, injected by react-to-print. */
 export const REPORT_PAGE_STYLE = `
-  @page { size: A4 portrait; margin: 14mm 12mm 16mm 12mm;
-    @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 8pt system-ui, sans-serif; color: #555; } }
-  html, body { background: #fff !important; color: #000 !important; }
+  @page { size: A4 portrait; margin: 12mm 0 14mm 0;
+    @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 8pt system-ui, sans-serif; color: #555; margin-right: 12mm; } }
+  html, body { background: #fff !important; color: #000 !important; margin: 0 !important; }
   body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  tbody > tr { opacity: 1 !important; transform: none !important; }
 `;
 
 const th = "border-b border-black py-1.5 px-2 text-left text-[8pt] font-semibold uppercase tracking-wide";
@@ -40,7 +42,7 @@ export const ReportDocument = forwardRef<HTMLDivElement, { report: Report; meta:
   const c = meta.config;
 
   return (
-    <div ref={ref} className="hidden bg-white font-sans text-[9pt] leading-snug text-black print:block">
+    <div ref={ref} className="hidden box-border w-full bg-white px-[12mm] font-sans text-[9pt] leading-snug text-black print:block">
       {/* Letterhead */}
       <div className="flex items-start justify-between gap-8 border-b-2 border-black pb-3">
         <div className="min-w-0">
