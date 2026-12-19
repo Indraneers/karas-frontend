@@ -46,7 +46,7 @@ function letterhead(meta: DocumentMeta, tr: (s: string) => string, width: number
 export async function workbook(report: Report, meta: DocumentMeta, tr: (s: string) => string) {
   const { default: writeXlsxFile } = await import("write-excel-file/browser");
   const t = report.totals;
-  const W = 7;
+  const W = 6;
 
   /* Sheet 1: the report */
   const sheet: Cell[][] = letterhead(meta, tr, W);
@@ -58,13 +58,12 @@ export async function workbook(report: Report, meta: DocumentMeta, tr: (s: strin
   if (t.discount > 0) sheet.push(sum(tr("Less: invoice discounts"), money(-t.discount), { bottomBorderStyle: "thin", bottomBorderColor: RULE }));
   sheet.push(sum(tr("Net item sales"), money(t.amount - t.discount), { fontWeight: "bold", bottomBorderStyle: "medium" }));
   sheet.push(sum(tr("Number of sales"), count(t.documents), { bottomBorderStyle: "thin", bottomBorderColor: RULE }));
-  sheet.push(sum(tr("Lines sold"), count(t.lines), { bottomBorderStyle: "thin", bottomBorderColor: RULE }));
   sheet.push(blankRow(W));
 
   sheet.push([{ ...text(tr("Sales by item").toUpperCase(), { fontWeight: "bold" }), columnSpan: W }, ...blankRow(W - 1)]);
   sheet.push([
     headCell(tr("No."), true), headCell(tr("Product")), headCell(tr("Code")), headCell(tr("Size")),
-    headCell(tr("Qty"), true), headCell(tr("Lines"), true), headCell(tr("Amount (USD)"), true)
+    headCell(tr("Qty"), true), headCell(tr("Amount (USD)"), true)
   ]);
   const thin = { bottomBorderStyle: "thin", bottomBorderColor: RULE };
   for (const l of documentLines(report.rows)) {
@@ -74,14 +73,14 @@ export async function workbook(report: Report, meta: DocumentMeta, tr: (s: strin
     else if (l.kind === "item") {
       sheet.push([
         count(l.no, { ...thin, textColor: "#595959" }), text(l.product, thin), text(l.code, { ...thin, textColor: "#404040" }), text(l.size, thin),
-        qty(l.quantity, thin), count(l.lines, thin), money(l.amount, thin)
+        qty(l.quantity, thin), money(l.amount, thin)
       ]);
     }
     else {
       const st = { fontWeight: "bold", topBorderStyle: "thin" };
       sheet.push([
         { ...text(tr("Subtotal · {name}").replace("{name}", l.name), { ...st, align: "right" }), columnSpan: 5 }, ...blankRow(4),
-        count(l.lines, st), money(l.amount, st)
+        money(l.amount, st)
       ]);
       sheet.push(blankRow(W));
     }
@@ -89,41 +88,41 @@ export async function workbook(report: Report, meta: DocumentMeta, tr: (s: strin
   const total = { fontWeight: "bold", topBorderStyle: "medium", bottomBorderStyle: "double" };
   sheet.push([
     { ...text(tr("Total").toUpperCase(), { ...total, align: "right" }), columnSpan: 5 }, ...blankRow(4),
-    count(t.lines, total), money(t.amount, total)
+    money(t.amount, total)
   ]);
   sheet.push(blankRow(W));
   sheet.push([{ ...text(tr("Amounts are item prices less line discounts, in US dollars. Invoice discounts are not split by item. Services are not included. Deleted sales are excluded."), { fontSize: 9, textColor: "#595959", wrap: true }), columnSpan: W }, ...blankRow(W - 1)]);
 
   /* Sheet 2: by period */
-  const P = 4;
+  const P = 3;
   const periods: Cell[][] = letterhead(meta, tr, P);
-  periods.push([headCell(tr("Period")), headCell(tr("Sales"), true), headCell(tr("Lines"), true), headCell(tr("Amount (USD)"), true)]);
+  periods.push([headCell(tr("Period")), headCell(tr("Sales"), true), headCell(tr("Amount (USD)"), true)]);
   for (const p of report.timeline) {
-    periods.push([text(meta.periodLabel(p.start), thin), count(p.documents, thin), count(p.lines, thin), money(p.amount, thin)]);
+    periods.push([text(meta.periodLabel(p.start), thin), count(p.documents, thin), money(p.amount, thin)]);
   }
-  periods.push([text(tr("Total").toUpperCase(), total), count(t.documents, total), count(t.lines, total), money(t.amount, total)]);
+  periods.push([text(tr("Total").toUpperCase(), total), count(t.documents, total), money(t.amount, total)]);
 
   /* Sheet 3: one flat row per size, for filters and pivots */
   const data: Cell[][] = [[
     headCell(tr("Category")), headCell(tr("Subcategory")), headCell(tr("Product")), headCell(tr("Code")), headCell(tr("Size")),
     headCell(tr("Qty"), true), headCell(tr("Unit")), headCell(tr("Total in base unit"), true), headCell(tr("Base unit")),
-    headCell(tr("Lines"), true), headCell(tr("Sales"), true), headCell(tr("Amount (USD)"), true)
+    headCell(tr("Amount (USD)"), true)
   ]];
   for (const g of groupRows(report.rows)) for (const p of g.products) for (const r of p.sizes) {
     const m = sizeMeasure(r);
     data.push([
       text(g.categoryName), text(g.subcategoryName), text(p.productName), text(p.identifier), text(r.unitName),
       qty(m.quantity), text(m.unit), qty(r.quantity / 1000), text(baseLabel(r)),
-      count(r.lines), count(r.documents), money(r.amount)
+      money(r.amount)
     ]);
   }
 
   const name = `${ meta.title } ${ report.from } to ${ report.to }`.replace(/[\\/:*?"<>|]/g, "-");
   const sheetName = (s: string) => s.replace(/[\\/?*[\]:]/g, " ").slice(0, 31);
   const file = writeXlsxFile([
-    { sheet: sheetName(tr("Report")), data: sheet, columns: [7, 40, 18, 16, 10, 8, 15].map((width) => ({ width })), showGridLines: false, orientation: "portrait" },
-    { sheet: sheetName(tr("Sales by {bucket}").replace("{bucket}", meta.bucketLabel)), data: periods, columns: [22, 10, 10, 15].map((width) => ({ width })), showGridLines: false },
-    { sheet: sheetName(tr("Data")), data, columns: [18, 26, 36, 14, 14, 10, 12, 12, 9, 8, 8, 14].map((width) => ({ width })), stickyRowsCount: 1 }
+    { sheet: sheetName(tr("Report")), data: sheet, columns: [7, 44, 20, 18, 10, 15].map((width) => ({ width })), showGridLines: false, orientation: "portrait" },
+    { sheet: sheetName(tr("Sales by {bucket}").replace("{bucket}", meta.bucketLabel)), data: periods, columns: [24, 10, 15].map((width) => ({ width })), showGridLines: false },
+    { sheet: sheetName(tr("Data")), data, columns: [18, 26, 36, 14, 14, 10, 12, 12, 9, 14].map((width) => ({ width })), stickyRowsCount: 1 }
   ] as never, { fontFamily: "Calibri", fontSize: 10 } as never);
   return { name, file };
 }

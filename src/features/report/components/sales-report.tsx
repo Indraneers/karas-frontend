@@ -191,13 +191,11 @@ export function SalesReport({ query, onChange }: { query: ReportQuery; onChange:
           </div>
 
           {/* Totals */}
-          <div className="-mx-4 mt-3 grid grid-cols-2 border-y lg:-mx-6 lg:grid-cols-4 [&>*]:border-border [&>*:nth-child(odd)]:border-r lg:[&>*]:border-r lg:[&>*:last-child]:border-r-0 [&>*:nth-child(-n+2)]:border-b lg:[&>*]:border-b-0">
+          <div className="-mx-4 mt-3 grid grid-cols-1 border-y sm:grid-cols-3 lg:-mx-6 [&>*]:border-border [&>*]:border-b sm:[&>*]:border-b-0 sm:[&>*]:border-r sm:[&>*:last-child]:border-r-0 [&>*:last-child]:border-b-0">
             <Stat label={tr("Total sold")} value={data ? formatMoney(data.totals.amount) : undefined}
               sub={data?.totals.discount ? tr("{money} invoice discounts", { money: formatMoney(-data.totals.discount) }) : tr("Items only, before invoice discounts")} />
             <Stat label={tr("Sales")} value={data?.totals.documents.toLocaleString("en-US")}
               sub={data && data.totals.documents ? tr("{money} per sale", { money: formatMoney(data.totals.amount / data.totals.documents) }) : undefined} />
-            <Stat label={tr("Lines")} value={data?.totals.lines.toLocaleString("en-US")}
-              sub={data ? tr(data.rows.length === 1 ? "{n} size" : "{n} sizes", { n: data.rows.length }) : undefined} />
             <Stat label={litres ? tr("Quantity") : tr("Best seller")}
               value={data ? (litres ?? top?.productName ?? "—") : undefined}
               small={!litres}

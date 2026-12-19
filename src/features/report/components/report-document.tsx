@@ -72,7 +72,6 @@ export const ReportDocument = forwardRef<HTMLDivElement, { report: Report; meta:
           {t.discount > 0 && <tr className="border-b border-neutral-300"><td className={td}>{tr("Less: invoice discounts")}</td><td className={`${ td } ${ num }`}>{formatMoney(-t.discount)}</td></tr>}
           <tr className="border-b-2 border-black font-bold"><td className={td}>{tr("Net item sales")}</td><td className={`${ td } ${ num }`}>{formatMoney(net)}</td></tr>
           <tr className="border-b border-neutral-300"><td className={td}>{tr("Number of sales")}</td><td className={`${ td } ${ num }`}>{t.documents.toLocaleString("en-US")}</td></tr>
-          <tr className="border-b border-neutral-300"><td className={td}>{tr("Lines sold")}</td><td className={`${ td } ${ num }`}>{t.lines.toLocaleString("en-US")}</td></tr>
         </tbody>
       </table>
 
@@ -86,18 +85,17 @@ export const ReportDocument = forwardRef<HTMLDivElement, { report: Report; meta:
             <th className={th}>{tr("Code")}</th>
             <th className={th}>{tr("Size")}</th>
             <th className={`${ th } ${ num }`}>{tr("Qty")}</th>
-            <th className={`${ th } ${ num }`}>{tr("Lines")}</th>
             <th className={`${ th } ${ num }`}>{tr("Amount (USD)")}</th>
           </tr>
         </thead>
         <tbody>
           {lines.length === 0 && (
-            <tr><td colSpan={7} className={`${ td } py-4 text-center text-neutral-600`}>{tr("No sales in this period.")}</td></tr>
+            <tr><td colSpan={6} className={`${ td } py-4 text-center text-neutral-600`}>{tr("No sales in this period.")}</td></tr>
           )}
           {lines.map((l, i) =>
             l.kind === "group" ? (
               <tr key={i} className="break-after-avoid bg-neutral-100">
-                <td colSpan={7} className="px-2 pb-1 pt-2.5 font-bold">
+                <td colSpan={6} className="px-2 pb-1 pt-2.5 font-bold">
                   {l.name} <span className="font-normal text-neutral-600">· {l.category}</span>
                 </td>
               </tr>
@@ -108,13 +106,11 @@ export const ReportDocument = forwardRef<HTMLDivElement, { report: Report; meta:
                 <td className={`${ td } text-neutral-700`}>{l.code ?? ""}</td>
                 <td className={td}>{l.size}</td>
                 <td className={`${ td } ${ num }`}>{formatQty(l.quantity)}</td>
-                <td className={`${ td } ${ num }`}>{l.lines}</td>
                 <td className={`${ td } ${ num }`}>{formatMoney(l.amount)}</td>
               </tr>
             ) : (
               <tr key={i} className="break-inside-avoid border-t border-black font-semibold">
                 <td colSpan={5} className={`${ td } text-right`}>{tr("Subtotal · {name}", { name: l.name })}</td>
-                <td className={`${ td } ${ num }`}>{l.lines}</td>
                 <td className={`${ td } ${ num }`}>{formatMoney(l.amount)}</td>
               </tr>
             )
@@ -124,7 +120,6 @@ export const ReportDocument = forwardRef<HTMLDivElement, { report: Report; meta:
           <tfoot className="table-row-group">
             <tr className="border-t-2 border-black font-bold">
               <td colSpan={5} className={`${ td } pt-2 text-right uppercase`}>{tr("Total")}</td>
-              <td className={`${ td } ${ num } pt-2`}>{t.lines.toLocaleString("en-US")}</td>
               <td className={`${ td } ${ num } pt-2`}>{formatMoney(t.amount)}</td>
             </tr>
           </tfoot>
@@ -138,7 +133,6 @@ export const ReportDocument = forwardRef<HTMLDivElement, { report: Report; meta:
           <tr>
             <th className={th}>{tr("Period")}</th>
             <th className={`${ th } ${ num }`}>{tr("Sales")}</th>
-            <th className={`${ th } ${ num }`}>{tr("Lines")}</th>
             <th className={`${ th } ${ num }`}>{tr("Amount (USD)")}</th>
           </tr>
         </thead>
@@ -147,7 +141,6 @@ export const ReportDocument = forwardRef<HTMLDivElement, { report: Report; meta:
             <tr key={p.start} className="break-inside-avoid border-b border-neutral-200">
               <td className={td}>{meta.periodLabel(p.start)}</td>
               <td className={`${ td } ${ num }`}>{p.documents}</td>
-              <td className={`${ td } ${ num }`}>{p.lines}</td>
               <td className={`${ td } ${ num }`}>{formatMoney(p.amount)}</td>
             </tr>
           ))}
@@ -156,7 +149,6 @@ export const ReportDocument = forwardRef<HTMLDivElement, { report: Report; meta:
           <tr className="border-t-2 border-black font-bold">
             <td className={`${ td } pt-2 uppercase`}>{tr("Total")}</td>
             <td className={`${ td } ${ num } pt-2`}>{t.documents.toLocaleString("en-US")}</td>
-            <td className={`${ td } ${ num } pt-2`}>{t.lines.toLocaleString("en-US")}</td>
             <td className={`${ td } ${ num } pt-2`}>{formatMoney(t.amount)}</td>
           </tr>
         </tfoot>

@@ -24,10 +24,9 @@ export function ReportTable({ groups, total, onScope }: {
 
   return (
     <div className="border-t">
-      <div className="grid grid-cols-[1fr_auto_auto] gap-x-6 border-b px-4 py-2 text-[12px] font-medium text-muted-foreground lg:grid-cols-[1fr_110px_70px_120px] lg:px-6">
+      <div className="grid grid-cols-[1fr_auto] gap-x-6 border-b px-4 py-2 text-[12px] font-medium text-muted-foreground lg:grid-cols-[1fr_110px_120px] lg:px-6">
         <span><T>Item</T></span>
         <span className="hidden text-right lg:block"><T>Quantity</T></span>
-        <span className="text-right"><T>Lines</T></span>
         <span className="text-right"><T>Amount</T></span>
       </div>
       {groups.map((g) => (
@@ -52,7 +51,7 @@ export function ReportTable({ groups, total, onScope }: {
               key={p.productId}
               type="button"
               onClick={() => onScope({ productId: p.productId })}
-              className="group relative grid w-full grid-cols-[1fr_auto_auto] items-start gap-x-6 border-b px-4 py-3 text-left transition-colors hover:bg-secondary/60 lg:grid-cols-[1fr_110px_70px_120px] lg:px-6"
+              className="group relative grid w-full grid-cols-[1fr_auto] items-start gap-x-6 border-b px-4 py-3 text-left transition-colors hover:bg-secondary/60 lg:grid-cols-[1fr_110px_120px] lg:px-6"
             >
               {/* share of the period's total, a quiet bar under the row */}
               <span aria-hidden className="absolute bottom-0 left-0 h-[2px] bg-foreground/15" style={{ width: `${ Math.max(share(p.amount) * 100, 0.5) }%` }} />
@@ -73,7 +72,6 @@ export function ReportTable({ groups, total, onScope }: {
                 </span>
               </span>
               <span className="hidden text-right text-[14px] tabular-nums text-foreground/80 lg:block">{qty(p)}</span>
-              <span className="text-right text-[14px] tabular-nums text-muted-foreground">{p.lines}</span>
               <span className={cn("text-right text-[15px] font-semibold tabular-nums", p.amount === 0 && "text-muted-foreground")}>{formatMoney(p.amount)}</span>
             </button>
           ))}
