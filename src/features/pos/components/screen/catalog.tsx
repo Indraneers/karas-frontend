@@ -376,7 +376,7 @@ function UnitTile({ unit }: { unit: Unit }) {
   return (
     <>
       <ItemContextMenu label="unit" name={unit.product.name} onEdit={() => setEditOpen(true)}>
-        <div className="relative">
+        <div className="relative h-full">
         <button
           type="button"
           onClick={() => {
@@ -384,7 +384,7 @@ function UnitTile({ unit }: { unit: Unit }) {
             setBump((b) => b + 1);
           }}
           className={cn(
-            "group relative flex w-full flex-col rounded-[20px] border bg-card p-2 text-left transition-[transform,border-color,box-shadow] duration-150 active:scale-[0.98] hover:border-foreground/25",
+            "group relative flex h-full w-full flex-col rounded-[20px] border bg-card p-2 text-left transition-[transform,border-color,box-shadow] duration-150 active:scale-[0.98] hover:border-foreground/25",
             count && "border-brand ring-2 ring-brand"
           )}
         >
