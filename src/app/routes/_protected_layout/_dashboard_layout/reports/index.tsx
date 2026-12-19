@@ -24,8 +24,8 @@ export const Route = createFileRoute("/_protected_layout/_dashboard_layout/repor
 function ReportsPage() {
   const search = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
-  // No dates in the link: this month so far.
-  const month = presetRange("month");
-  const query: ReportQuery = { ...search, from: search.from ?? month.from, to: search.to ?? month.to };
+  // No dates in the link: today.
+  const today = presetRange("today");
+  const query: ReportQuery = { ...search, from: search.from ?? today.from, to: search.to ?? today.to };
   return <SalesReport query={query} onChange={(q) => navigate({ search: q, replace: true })} />;
 }

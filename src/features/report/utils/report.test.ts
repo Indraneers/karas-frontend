@@ -42,3 +42,17 @@ describe("report utils", () => {
     expect(presetOf("2026-12-02", "2026-12-18", now)).toBeNull();
   });
 });
+
+describe("documentLines", () => {
+  it("numbers sizes, names a product once and closes each group with a subtotal", async () => {
+    const { documentLines } = await import("./report");
+    const lines = documentLines([
+      row({ amount: 100, quantity: 2500 }),
+      row({ unitId: "u2", unitName: "Pail", toBaseUnit: 30000, quantity: 60000, amount: 900 })
+    ]);
+    expect(lines.map((l) => l.kind)).toEqual(["group", "item", "item", "subtotal"]);
+    expect(lines[1]).toMatchObject({ no: 1, product: "MT-1", size: "Pail", quantity: 2, unit: "Pail" });
+    expect(lines[2]).toMatchObject({ no: 2, product: null, quantity: 2.5, unit: "L" });
+    expect(lines[3]).toMatchObject({ amount: 1000, lines: 2 });
+  });
+});

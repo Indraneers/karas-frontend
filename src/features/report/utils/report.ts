@@ -134,3 +134,44 @@ export function bucketLabel(start: string, bucket: Bucket, locale?: { locale: Lo
   return bucket === "month" ? format(d, "MMM yy", locale) : format(d, "d MMM", locale);
 }
 
+
+/** One printed line of the formal report. */
+export type DocLine =
+  | { kind: "group"; name: string; category: string }
+  | { kind: "item"; no: number; product: string | null; code: string | null; size: string; quantity: number; unit: string; lines: number; amount: number }
+  | { kind: "subtotal"; name: string; lines: number; amount: number };
+
+/** Loose litres count in litres; any other size counts in packs of that size. */
+export function sizeMeasure(row: ReportRow): { quantity: number; unit: string } {
+  const per = row.toBaseUnit || 1000;
+  if (row.variable && per === 1000) return { quantity: row.quantity / 1000, unit: baseLabel(row) };
+  return { quantity: row.quantity / per, unit: row.unitName };
+}
+
+/**
+ * The formal report's body, shared by print and Excel: a heading per subcategory,
+ * one numbered row per size (the product named on its first size only), then a
+ * subtotal.
+ */
+export function documentLines(rows: ReportRow[]): DocLine[] {
+  const out: DocLine[] = [];
+  let no = 0;
+  for (const g of groupRows(rows)) {
+    out.push({ kind: "group", name: g.subcategoryName, category: g.categoryName });
+    for (const p of g.products) {
+      p.sizes.forEach((s, i) => {
+        const m = sizeMeasure(s);
+        out.push({
+          kind: "item", no: ++no,
+          product: i === 0 ? p.productName : null,
+          code: i === 0 ? p.identifier : null,
+          size: s.unitName, quantity: m.quantity, unit: m.unit, lines: s.lines, amount: s.amount
+        });
+      });
+    }
+    out.push({ kind: "subtotal", name: g.subcategoryName, lines: g.lines, amount: g.amount });
+  }
+  return out;
+}
+
+export const formatQty = (n: number) => n.toLocaleString("en-US", { maximumFractionDigits: 2 });

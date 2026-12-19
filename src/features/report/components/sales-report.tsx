@@ -2,6 +2,9 @@ import { useMemo, useRef, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { useReactToPrint } from "react-to-print";
+import { useAuth } from "react-oidc-context";
+import { DatePickerInput } from "@/components/ui/datepicker-input";
+import { getConfig } from "@/features/app-config/api/app-config";
 import { FileSpreadsheet, Printer, Search, X } from "lucide-react";
 import { toast } from "sonner";
 import { Section } from "@/components/section";
@@ -16,9 +19,11 @@ import { cn } from "@/lib/utils";
 import { getReport } from "../api/report";
 import { Bucket, ReportQuery, ReportScope } from "../types/report";
 import { downloadExcel } from "../utils/excel";
+import { iso } from "../utils/report";
 import { filterRows, groupRows, PRESETS, presetOf, presetRange, scopeKey, scopeName } from "../utils/report";
 import { ReportChart } from "./report-chart";
 import { ReportTable } from "./report-table";
+import { DocumentMeta, REPORT_PAGE_STYLE, ReportDocument } from "./report-document";
 
 const BUCKETS: { id: Bucket; label: string }[] = [
   { id: "day", label: "Day" },
@@ -57,7 +62,26 @@ export function SalesReport({ query, onChange }: { query: ReportQuery; onChange:
   const day = (s: string) => format(new Date(s + "T00:00:00"), "d MMM yyyy", lang === "km" ? { locale: dateKm } : undefined);
   const period = query.from === query.to ? day(query.from) : `${ day(query.from) } – ${ day(query.to) }`;
 
-  const print = useReactToPrint({ contentRef: printRef, documentTitle: `${ title } ${ query.from } – ${ query.to }` });
+  const auth = useAuth();
+  const config = useQuery({ queryKey: ["config"], queryFn: getConfig, staleTime: 5 * 60_000 });
+  const loc = lang === "km" ? { locale: dateKm } : undefined;
+  const meta: DocumentMeta = {
+    title,
+    period,
+    scope: scopeLabel ?? tr("All items"),
+    generated: format(new Date(), "d MMM yyyy, HH:mm", loc),
+    by: (auth.user?.profile?.name ?? auth.user?.profile?.preferred_username ?? "").toString(),
+    bucketLabel: tr(bucket),
+    periodLabel: (start) => {
+      const d = new Date(start + "T00:00:00");
+      return bucket === "month" ? format(d, "MMMM yyyy", loc)
+        : bucket === "week" ? tr("Week of {date}", { date: format(d, "d MMM yyyy", loc) })
+          : format(d, "EEE d MMM yyyy", loc);
+    },
+    config: config.data
+  };
+
+  const print = useReactToPrint({ contentRef: printRef, documentTitle: `${ title } ${ query.from } to ${ query.to }`, pageStyle: REPORT_PAGE_STYLE });
   const set = (patch: Partial<ReportQuery>) => onChange({ ...query, ...patch });
   const narrow = (s: ReportScope) => {
     setText(""); onChange({ from: query.from, to: query.to, bucket: query.bucket, ...s }); 
@@ -68,7 +92,7 @@ export function SalesReport({ query, onChange }: { query: ReportQuery; onChange:
     if (!data) return;
     setExporting(true);
     try {
-      await downloadExcel(data, { title, scope: scopeLabel, tr });
+      await downloadExcel(data, meta, tr);
     }
     catch {
       toast.error(tr("Couldn't make the Excel file. Try again."));
@@ -114,17 +138,21 @@ export function SalesReport({ query, onChange }: { query: ReportQuery; onChange:
               </button>
             ))}
           </div>
-          <div className="flex items-center gap-1.5 text-[13px]">
-            <input
-              type="date" aria-label={tr("From")} value={query.from} max={query.to}
-              onChange={(e) => e.target.value && set({ from: e.target.value, bucket: undefined })}
-              className={cn("h-9 rounded-full border bg-card px-3 tabular-nums outline-none focus:border-foreground/40", !preset && "border-foreground/40")}
+          <div className="flex items-center gap-1.5">
+            <DatePickerInput
+              aria-label={tr("From")}
+              formatString="d MMM yyyy"
+              value={new Date(query.from + "T00:00:00")}
+              onChange={(d) => d && set({ from: iso(d), ...(iso(d) > query.to ? { to: iso(d) } : {}), bucket: undefined })}
+              className={cn("h-9 w-[150px] rounded-full text-[13px] tabular-nums", !preset && "border-foreground/40")}
             />
             <span className="text-muted-foreground">–</span>
-            <input
-              type="date" aria-label={tr("To")} value={query.to} min={query.from}
-              onChange={(e) => e.target.value && set({ to: e.target.value, bucket: undefined })}
-              className={cn("h-9 rounded-full border bg-card px-3 tabular-nums outline-none focus:border-foreground/40", !preset && "border-foreground/40")}
+            <DatePickerInput
+              aria-label={tr("To")}
+              formatString="d MMM yyyy"
+              value={new Date(query.to + "T00:00:00")}
+              onChange={(d) => d && set({ to: iso(d), ...(iso(d) < query.from ? { from: iso(d) } : {}), bucket: undefined })}
+              className={cn("h-9 w-[150px] rounded-full text-[13px] tabular-nums", !preset && "border-foreground/40")}
             />
           </div>
           <div role="group" aria-label={tr("Group by")} className="flex rounded-full bg-secondary p-1 lg:ml-auto">
@@ -145,16 +173,9 @@ export function SalesReport({ query, onChange }: { query: ReportQuery; onChange:
           </div>
         </div>
 
-        <div ref={printRef} className={cn("mt-6 transition-opacity print:mt-0 print:p-8", report.isPlaceholderData && "opacity-60")}>
-          {/* Only on paper: what this is and when it was printed */}
-          <div className="hidden print:mb-6 print:block">
-            <div className="text-xl font-semibold">{title}</div>
-            <div className="text-sm">{period}{scopeLabel ? ` · ${ scopeLabel }` : ""}</div>
-            <div className="text-xs text-muted-foreground">{tr("Printed {when}", { when: format(new Date(), "d MMM yyyy, HH:mm") })}</div>
-          </div>
-
+        <div className={cn("mt-6 transition-opacity", report.isPlaceholderData && "opacity-60")}>
           {/* What the report covers */}
-          <div className="flex flex-wrap items-center gap-2 print:hidden">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="text-[13px] text-muted-foreground">{period}</span>
             <span className="text-foreground/25">·</span>
             {scoped ? (
@@ -191,7 +212,7 @@ export function SalesReport({ query, onChange }: { query: ReportQuery; onChange:
           {/* By item */}
           <div className="flex items-center justify-between gap-3 pb-3">
             <h2 className="text-lg font-semibold tracking-tight"><T>By item</T></h2>
-            <div className="relative w-full max-w-xs print:hidden">
+            <div className="relative w-full max-w-xs">
               <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" strokeWidth={1.8} />
               <input
                 value={text}
@@ -216,6 +237,7 @@ export function SalesReport({ query, onChange }: { query: ReportQuery; onChange:
           </div>
           <p className="pt-4 text-[12px] text-muted-foreground"><T>{"Services aren't included."}</T></p>
         </div>
+        {data && <ReportDocument ref={printRef} report={data} meta={meta} />}
       </SectionContent>
     </Section>
   );
