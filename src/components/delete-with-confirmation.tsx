@@ -16,12 +16,15 @@ interface DeleteWithConfirmationProps {
   onConfirm: () => void;
   isLoading?: boolean;
   object: string;
+  /** replaces "This action cannot be undone." when the delete can be undone */
+  description?: string;
 }
 
 export function DeleteWithConfirmation({
   onConfirm,
   isLoading,
   object,
+  description,
 }: DeleteWithConfirmationProps) {
   const [open, setOpen] = useState(false);
   const tr = useTr();
@@ -46,7 +49,7 @@ export function DeleteWithConfirmation({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{tr("Delete this {what}?", { what })}</DialogTitle>
-          <DialogDescription>{tr("This action cannot be undone.")}</DialogDescription>
+          <DialogDescription>{description ?? tr("This action cannot be undone.")}</DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <Button variant="outline" onClick={() => setOpen(false)}>

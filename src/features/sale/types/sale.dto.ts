@@ -39,4 +39,6 @@ export interface SaleResponseDto {
   maintenance?: MaintenanceDto;
   mileage?: number | null;
   paidAmount?: number;
+  /** set only on a deleted sale */
+  deletedAt?: string | null;
 }

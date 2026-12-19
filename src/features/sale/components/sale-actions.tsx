@@ -1,3 +1,4 @@
+import { useDeleteSale } from "../hooks/use-delete-sale";
 import { SaleResponseDto } from "../types/sale.dto";
 import { T, useTr } from "@/lib/i18n";
 import { BadgeDollarSign, SquarePen, Printer } from "lucide-react";
@@ -12,19 +13,17 @@ import { DeleteWithConfirmation } from "@/components/delete-with-confirmation";
 
 interface SaleActionsProps {
   value: Sale;
-  handleDelete: (d: string) => Promise<SaleResponseDto>;
+  /** @deprecated delete goes through useDeleteSale (soft, with undo) */
+  handleDelete?: (d: string) => Promise<SaleResponseDto>;
 }
 
-export function SaleActions({ value, handleDelete }: SaleActionsProps) {
+export function SaleActions({ value }: SaleActionsProps) {
   const queryClient = useQueryClient();
   const payMutation = useMutation({
     mutationFn: async (id: string) => paySale(id),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["sales"] }),
   });
-  const deleteMutation = useMutation({
-    mutationFn: async (id: string) => handleDelete(id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["sales"] }),
-  });
+  const deleteMutation = useDeleteSale();
 
   const navigate = useNavigate();
   const tr = useTr();
@@ -68,6 +67,7 @@ export function SaleActions({ value, handleDelete }: SaleActionsProps) {
       content: (sale) => (
         <DeleteWithConfirmation
           object={tr("sale")}
+          description={tr("Its stock goes back on the shelf. You can restore it from Deleted, under the same number.")}
           onConfirm={() => deleteMutation.mutate(sale.id || "")}
           isLoading={deleteMutation.isPending}
         />

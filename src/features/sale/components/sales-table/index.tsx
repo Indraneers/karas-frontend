@@ -1,7 +1,9 @@
 import { DataTablePagination } from "@/components/data-table-pagination";
 import { T, trNow, useTr } from "@/lib/i18n";
 import { columns } from "./columns";
-import { deleteSale, getSales, paySale } from "../../api/sale";
+import { getSales, paySale } from "../../api/sale";
+import { useDeleteSale } from "../../hooks/use-delete-sale";
+import { DeletedSales } from "../deleted-sales";
 import { convertSaleResponseDtoToSale } from "../../utils/sale";
 import { cn } from "@/lib/utils";
 import { useNavigate } from "@tanstack/react-router";
@@ -26,7 +28,7 @@ export function SalesTable({
   className?: string;
   queryKey: string[];
 }) {
-  const { isLoading, data, paginationDetail } = useSearchPagination({
+  const { isLoading, isUpdating, data, paginationDetail } = useSearchPagination({
     key: queryKey,
     getEntity: getSales,
   });
@@ -43,10 +45,7 @@ export function SalesTable({
     mutationFn: async (id: string) => paySale(id),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["sales"] }),
   });
-  const deleteMutation = useMutation({
-    mutationFn: async (id: string) => deleteSale(id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["sales"] }),
-  });
+  const deleteMutation = useDeleteSale();
 
   const contextOptions: ContextOption<Sale>[] = [
     {
@@ -110,6 +109,7 @@ export function SalesTable({
       content: (sale) => (
         <DeleteWithConfirmation
           object={tr("sale")}
+          description={tr("Its stock goes back on the shelf. You can restore it from Deleted, under the same number.")}
           onConfirm={() => deleteMutation.mutate(sale.id || "")}
           isLoading={deleteMutation.isPending}
         />
@@ -118,7 +118,7 @@ export function SalesTable({
   ];
 
   return (
-    <div className={cn(className)}>
+    <div className={cn("transition-opacity duration-150", isUpdating && "opacity-60", className)}>
       {isLoading && <PageLoading />}
       {!isLoading && (
         <DataTablePagination
@@ -129,6 +129,7 @@ export function SalesTable({
           data={sales}
           paginationDetail={paginationDetail}
           contextOptions={contextOptions}
+          footerExtra={<DeletedSales />}
         />
       )}
     </div>

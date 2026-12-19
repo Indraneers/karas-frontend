@@ -44,5 +44,17 @@ const common: Record<string, string> = {
   "Tap again to delete": "ចុចម្ដងទៀតដើម្បីលុប",
   "This can't be undone.": "មិនអាចត្រឡប់វិញបានទេ។",
   "Delete this {what}?": "លុប{what}នេះ?",
+  // deleted sales (soft delete)
+  "{id} deleted": "បានលុប {id}",
+  "Stock is back on the shelf.": "ស្តុកបានត្រឡប់ទៅធ្នើវិញ។",
+  "{id} restored": "បានស្ដារ {id}",
+  "Couldn't restore. Try again.": "ស្ដារមិនបាន។ សូមសាកម្ដងទៀត។",
+  "Deleted · {n}": "បានលុប · {n}",
+  "Deleted sales": "ការលក់ដែលបានលុប",
+  "Restore puts a sale back with the same number, and takes its stock off the shelf again.": "ស្ដារ នឹងដាក់ការលក់មកវិញ ជាមួយលេខដដែល ហើយដកស្តុកចេញម្ដងទៀត។",
+  "Nothing deleted.": "មិនមានអ្វីត្រូវបានលុបទេ។",
+  "deleted {when}": "លុប {when}",
+  Restore: "ស្ដារ",
+  "Its stock goes back on the shelf. You can restore it from Deleted, under the same number.": "ស្តុកនឹងត្រឡប់ទៅធ្នើវិញ។ អាចស្ដារវិញពី «បានលុប» ជាមួយលេខដដែល។",
 };
 export default common;

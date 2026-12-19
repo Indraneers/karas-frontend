@@ -53,3 +53,16 @@ export const deleteSale = async(id: string): Promise<SaleResponseDto> =>
     url: '/sales/' + id,
     method: 'DELETE'
   });
+/** Deleted sales keep their number and can be brought back. */
+export const getDeletedSales = async (page = 0, size = 30, q?: string): Promise<Page<SaleResponseDto>> =>
+  request({
+    url: '/sales/deleted',
+    method: 'GET',
+    params: { page, size, q: q || undefined }
+  });
+
+export const restoreSale = async (id: string): Promise<SaleResponseDto> =>
+  request({
+    url: '/sales/' + id + '/restore',
+    method: 'POST'
+  });

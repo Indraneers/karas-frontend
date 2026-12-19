@@ -51,7 +51,7 @@ export function resolve<T>(o: ContextOption<T>, row: T): Resolved | null {
   const content = typeof o.content === "function" ? o.content(row) : o.content;
 
   if (isValidElement(content) && content.type === DeleteWithConfirmation) {
-    const p = (content as ReactElement<{ object: string; onConfirm: () => void }>).props;
+    const p = (content as ReactElement<{ object: string; description?: string; onConfirm: () => void }>).props;
     return {
       key: o.key,
       destructive: true,
@@ -62,7 +62,7 @@ export function resolve<T>(o: ContextOption<T>, row: T): Resolved | null {
       ),
       confirm: {
         title: trNow("Delete this {what}?", { what: trNow(p.object) }),
-        description: "This can't be undone.",
+        description: p.description ?? "This can't be undone.",
         action: "Delete",
         run: p.onConfirm,
       },

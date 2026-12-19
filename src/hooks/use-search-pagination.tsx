@@ -1,5 +1,5 @@
 import { SearchPaginatedState } from "@/types/use-search";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useDebounce } from "@uidotdev/usehooks";
 import { useEffect, useState } from "react";
 import { useNavigate, useSearch } from "@tanstack/react-router";
@@ -23,17 +23,20 @@ export function useSearchPagination<T>({
 
   const { page: _p, q: _q, ...queryParams } = search;
 
-  const debouncedQ = useDebounce(routeQ, 500);
+  const debouncedQ = useDebounce(routeQ, 250);
 
   const [rowCount, setRowCount] = useState(1);
   const [pageCount, setPageCount] = useState(1);
 
-  const { isError, isLoading, data } = useQuery({
+  // the last results stay up while the next ones load, so typing never blanks the table
+  const { isError, isLoading, isPlaceholderData, data } = useQuery({
     queryKey: [...key, routePage, debouncedQ, queryParams],
     queryFn: () =>
       getEntity({ page: routePage, q: debouncedQ, ...queryParams }),
     enabled: enabled ?? true,
+    placeholderData: keepPreviousData,
   });
+  const isUpdating = isPlaceholderData || (debouncedQ !== routeQ && !!data);
 
   useEffect(() => {
     if (!data) return;
@@ -91,6 +94,7 @@ export function useSearchPagination<T>({
     },
     isError,
     isLoading,
+    isUpdating,
     data,
     q: routeQ,
     setQ,

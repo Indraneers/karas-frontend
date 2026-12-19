@@ -42,6 +42,8 @@ interface DataTablePaginationProps<TData extends RowData> {
   contextLabel?: string;
   contextOptions?: ContextOption<TData>[];
   showOutlineStyle?: boolean;
+  /** extra quiet controls next to "{n} total" (e.g. the deleted-sales link) */
+  footerExtra?: React.ReactNode;
 }
 
 export function DataTablePagination<TData extends RowData>({
@@ -53,6 +55,7 @@ export function DataTablePagination<TData extends RowData>({
   rowSelection,
   onRowSelectionChange,
   contextOptions,
+  footerExtra,
 }: DataTablePaginationProps<TData>) {
   const tableData = useMemo(
     () => (isLoading ? Array(10).fill({}) : data),
@@ -243,6 +246,7 @@ export function DataTablePagination<TData extends RowData>({
       <div className="flex justify-end items-center pt-4">
         <div className="flex-1 text-muted-foreground text-sm tabular-nums">
           <T vars={{ n: paginationDetail.rowCount.toLocaleString() }}>{"{n} total"}</T>
+          {footerExtra}
         </div>
         <div className="flex items-center space-x-2">
           <span className="mr-4 text-muted-foreground text-sm">
