@@ -22,6 +22,7 @@ import { Route as Protected_layoutDashboard_layoutCustomersCreateRouteImport } f
 import { Route as Protected_layoutDashboard_layoutInventoryIndexRouteImport } from './routes/_protected_layout/_dashboard_layout/inventory/index'
 import { Route as Protected_layoutDashboard_layoutInventoryInventory_layoutRouteImport } from './routes/_protected_layout/_dashboard_layout/inventory/_inventory_layout'
 import { Route as Protected_layoutDashboard_layoutMaintenanceIndexRouteImport } from './routes/_protected_layout/_dashboard_layout/maintenance/index'
+import { Route as Protected_layoutDashboard_layoutReportsIndexRouteImport } from './routes/_protected_layout/_dashboard_layout/reports/index'
 import { Route as Protected_layoutDashboard_layoutSalesIndexRouteImport } from './routes/_protected_layout/_dashboard_layout/sales/index'
 import { Route as Protected_layoutDashboard_layoutSalesSaleIdRouteImport } from './routes/_protected_layout/_dashboard_layout/sales/$saleId'
 import { Route as Protected_layoutDashboard_layoutServicesIndexRouteImport } from './routes/_protected_layout/_dashboard_layout/services/index'
@@ -121,6 +122,12 @@ const Protected_layoutDashboard_layoutMaintenanceIndexRoute =
   Protected_layoutDashboard_layoutMaintenanceIndexRouteImport.update({
     id: '/maintenance/',
     path: '/maintenance/',
+    getParentRoute: () => Protected_layoutDashboard_layoutRoute,
+  } as any)
+const Protected_layoutDashboard_layoutReportsIndexRoute =
+  Protected_layoutDashboard_layoutReportsIndexRouteImport.update({
+    id: '/reports/',
+    path: '/reports/',
     getParentRoute: () => Protected_layoutDashboard_layoutRoute,
   } as any)
 const Protected_layoutDashboard_layoutSalesIndexRoute =
@@ -311,6 +318,7 @@ export interface FileRoutesByFullPath {
   '/customers/': typeof Protected_layoutDashboard_layoutCustomersIndexRoute
   '/inventory/': typeof Protected_layoutDashboard_layoutInventoryIndexRoute
   '/maintenance/': typeof Protected_layoutDashboard_layoutMaintenanceIndexRoute
+  '/reports/': typeof Protected_layoutDashboard_layoutReportsIndexRoute
   '/sales/': typeof Protected_layoutDashboard_layoutSalesIndexRoute
   '/services/': typeof Protected_layoutDashboard_layoutServicesIndexRoute
   '/vehicles/': typeof Protected_layoutDashboard_layoutVehiclesIndexRoute
@@ -348,6 +356,7 @@ export interface FileRoutesByTo {
   '/audit': typeof Protected_layoutDashboard_layoutAuditIndexRoute
   '/customers': typeof Protected_layoutDashboard_layoutCustomersIndexRoute
   '/maintenance': typeof Protected_layoutDashboard_layoutMaintenanceIndexRoute
+  '/reports': typeof Protected_layoutDashboard_layoutReportsIndexRoute
   '/sales': typeof Protected_layoutDashboard_layoutSalesIndexRoute
   '/services': typeof Protected_layoutDashboard_layoutServicesIndexRoute
   '/vehicles': typeof Protected_layoutDashboard_layoutVehiclesIndexRoute
@@ -389,6 +398,7 @@ export interface FileRoutesById {
   '/_protected_layout/_dashboard_layout/customers/': typeof Protected_layoutDashboard_layoutCustomersIndexRoute
   '/_protected_layout/_dashboard_layout/inventory/': typeof Protected_layoutDashboard_layoutInventoryIndexRoute
   '/_protected_layout/_dashboard_layout/maintenance/': typeof Protected_layoutDashboard_layoutMaintenanceIndexRoute
+  '/_protected_layout/_dashboard_layout/reports/': typeof Protected_layoutDashboard_layoutReportsIndexRoute
   '/_protected_layout/_dashboard_layout/sales/': typeof Protected_layoutDashboard_layoutSalesIndexRoute
   '/_protected_layout/_dashboard_layout/services/': typeof Protected_layoutDashboard_layoutServicesIndexRoute
   '/_protected_layout/_dashboard_layout/vehicles/': typeof Protected_layoutDashboard_layoutVehiclesIndexRoute
@@ -429,6 +439,7 @@ export interface FileRouteTypes {
     | '/customers/'
     | '/inventory/'
     | '/maintenance/'
+    | '/reports/'
     | '/sales/'
     | '/services/'
     | '/vehicles/'
@@ -466,6 +477,7 @@ export interface FileRouteTypes {
     | '/audit'
     | '/customers'
     | '/maintenance'
+    | '/reports'
     | '/sales'
     | '/services'
     | '/vehicles'
@@ -506,6 +518,7 @@ export interface FileRouteTypes {
     | '/_protected_layout/_dashboard_layout/customers/'
     | '/_protected_layout/_dashboard_layout/inventory/'
     | '/_protected_layout/_dashboard_layout/maintenance/'
+    | '/_protected_layout/_dashboard_layout/reports/'
     | '/_protected_layout/_dashboard_layout/sales/'
     | '/_protected_layout/_dashboard_layout/services/'
     | '/_protected_layout/_dashboard_layout/vehicles/'
@@ -623,6 +636,13 @@ declare module '@tanstack/react-router' {
       path: '/maintenance'
       fullPath: '/maintenance/'
       preLoaderRoute: typeof Protected_layoutDashboard_layoutMaintenanceIndexRouteImport
+      parentRoute: typeof Protected_layoutDashboard_layoutRoute
+    }
+    '/_protected_layout/_dashboard_layout/reports/': {
+      id: '/_protected_layout/_dashboard_layout/reports/'
+      path: '/reports'
+      fullPath: '/reports/'
+      preLoaderRoute: typeof Protected_layoutDashboard_layoutReportsIndexRouteImport
       parentRoute: typeof Protected_layoutDashboard_layoutRoute
     }
     '/_protected_layout/_dashboard_layout/sales/': {
@@ -843,6 +863,7 @@ interface Protected_layoutDashboard_layoutRouteChildren {
   Protected_layoutDashboard_layoutCustomersIndexRoute: typeof Protected_layoutDashboard_layoutCustomersIndexRoute
   Protected_layoutDashboard_layoutInventoryIndexRoute: typeof Protected_layoutDashboard_layoutInventoryIndexRoute
   Protected_layoutDashboard_layoutMaintenanceIndexRoute: typeof Protected_layoutDashboard_layoutMaintenanceIndexRoute
+  Protected_layoutDashboard_layoutReportsIndexRoute: typeof Protected_layoutDashboard_layoutReportsIndexRoute
   Protected_layoutDashboard_layoutSalesIndexRoute: typeof Protected_layoutDashboard_layoutSalesIndexRoute
   Protected_layoutDashboard_layoutServicesIndexRoute: typeof Protected_layoutDashboard_layoutServicesIndexRoute
   Protected_layoutDashboard_layoutVehiclesIndexRoute: typeof Protected_layoutDashboard_layoutVehiclesIndexRoute
@@ -893,6 +914,8 @@ const Protected_layoutDashboard_layoutRouteChildren: Protected_layoutDashboard_l
       Protected_layoutDashboard_layoutInventoryIndexRoute,
     Protected_layoutDashboard_layoutMaintenanceIndexRoute:
       Protected_layoutDashboard_layoutMaintenanceIndexRoute,
+    Protected_layoutDashboard_layoutReportsIndexRoute:
+      Protected_layoutDashboard_layoutReportsIndexRoute,
     Protected_layoutDashboard_layoutSalesIndexRoute:
       Protected_layoutDashboard_layoutSalesIndexRoute,
     Protected_layoutDashboard_layoutServicesIndexRoute:

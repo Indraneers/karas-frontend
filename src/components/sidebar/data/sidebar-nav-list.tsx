@@ -1,4 +1,4 @@
-import { CarFront, ClipboardList, Cog, History, House, LucideIcon, Package, PackagePlus, ReceiptText, ShieldUser, Users, Wrench } from "lucide-react";
+import { CarFront, ChartColumn, ClipboardList, Cog, History, House, LucideIcon, Package, PackagePlus, ReceiptText, ShieldUser, Users, Wrench } from "lucide-react";
 import { AppMode } from "@/features/app-config/utils/app-mode";
 import type { TKey } from "@/lib/i18n";
 
@@ -20,6 +20,7 @@ export const sidebarGroups: SideBarNavDataItem[][] = [
   [
     { icon: House, title: "nav.home", url: "/" },
     { icon: ReceiptText, title: "nav.sales", url: "/sales", childRoutes: [/^\/sales\/.*/] },
+    { icon: ChartColumn, title: "nav.reports", url: "/reports", childRoutes: [/^\/reports(\/|$)/] },
   ],
   [
     { icon: Users, title: "nav.customers", url: "/customers", childRoutes: [/^\/customers\/.*/] },
