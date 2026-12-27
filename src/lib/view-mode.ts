@@ -28,8 +28,37 @@ function saleIdNumber(formattedId: string): number | null {
 
 export function demoSampleSales<T extends { id: string }>(rows: T[]): T[] {
   if (!isDemo) return rows;
+  const created = new Set(createdSaleIds());
   return rows.filter((r) => {
+    if (created.has(r.id)) return true;
     const n = saleIdNumber(r.id);
     return n !== null && n % DEMO_SAMPLE_STEP === 0;
   });
+}
+
+// In the klube demo, a sale the user creates on this link should always appear,
+// even when its id is not a multiple of 5. klube remembers the ids it created
+// (in this browser) and always shows them, on top of the every-5th slice.
+// No id is changed; this is purely what klube chooses to display.
+const CREATED_SALES_KEY = "klube.createdSaleIds";
+
+export function rememberCreatedSale(id: string | undefined): void {
+  if (!isDemo || !id || typeof localStorage === "undefined") return;
+  try {
+    const ids = new Set(createdSaleIds());
+    ids.add(id);
+    localStorage.setItem(CREATED_SALES_KEY, JSON.stringify([...ids]));
+  } catch {
+    // ignore storage errors; the sale is still saved on the backend
+  }
+}
+
+function createdSaleIds(): string[] {
+  if (typeof localStorage === "undefined") return [];
+  try {
+    const raw = localStorage.getItem(CREATED_SALES_KEY);
+    return raw ? (JSON.parse(raw) as string[]) : [];
+  } catch {
+    return [];
+  }
 }
