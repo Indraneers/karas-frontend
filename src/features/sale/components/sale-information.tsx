@@ -7,6 +7,7 @@ import { InfoField } from "../../../components/info-field";
 import { format } from 'date-fns';
 import { EditButton } from "@/components/edit-button";
 import { PrintButton } from "@/components/print-button";
+import { showIds } from "@/lib/view-mode";
 
 interface SaleInformationProps {
   sale: Sale;
@@ -20,7 +21,7 @@ export function SaleInformation({ sale, className }: SaleInformationProps) {
     ])}>
       <div className="flex justify-between items-center">
         <TypographyH1>
-          Order <span className="text-accen">#{sale.id}</span>
+          Order {showIds && <span className="text-accen">#{sale.id}</span>}
         </TypographyH1>
       </div>
       <div className="flex justify-between items-centers mt-1">

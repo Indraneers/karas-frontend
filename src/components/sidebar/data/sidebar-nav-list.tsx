@@ -1,3 +1,4 @@
+import { showAudit } from "@/lib/view-mode";
 import { BadgeDollarSign, CalendarDays, CarFront, Cog, House, ListTodo, Logs, LucideIcon, NotepadText, ReceiptText, User, Users, Wrench } from "lucide-react";
 
 export interface SideBarNavDataItem {
@@ -64,11 +65,11 @@ export const sidebarUserList: SideBarNavDataItem[] = [
     title: 'Maintenance',
     url: '/maintenance'
   },
-  {
+  ...(showAudit ? [{
     icon: Logs,
     title: 'Audit',
     url: '/audit'
-  }
+  }] : [])
 ];
 
 export const sidebarAdminList: SideBarNavDataItem[] = [

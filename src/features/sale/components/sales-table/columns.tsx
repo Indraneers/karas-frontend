@@ -9,6 +9,7 @@ import { SaleActions } from "../sale-actions";
 import { deleteSale } from "../../api/sale";
 import { Currency } from "@/components/currency";
 import { PaymentTypeBadge } from "../payment-type-badge";
+import { showIds } from "@/lib/view-mode";
 
 export const columns: AppColumnDef<Sale>[] = [
   {
@@ -32,10 +33,10 @@ export const columns: AppColumnDef<Sale>[] = [
     ),
     enableHiding: false
   },
-  {
+  ...(showIds ? [{
     accessorKey: 'id',
     header: 'Invoice ID'
-  },
+  } as AppColumnDef<Sale>] : []),
   {
     accessorKey: 'customer.name',
     header: 'Customer',

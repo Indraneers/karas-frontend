@@ -5,9 +5,10 @@ import { calculateUnitItemTotalCost } from "../../utils/sale";
 import { Item } from "../../types/item";
 import { ProductIdentifier } from "@/features/product/components/product-identifier";
 import { ItemQuantity } from "@/components/item-quantity";
+import { showIds } from "@/lib/view-mode";
 
 export const itemColumns: AppColumnDef<Item>[] = [
-  {
+  ...(showIds ? [{
     accessorKey: 'id',
     header: () => <div className="font-semibold"> Item ID</div>,
     cell: ({ row }) => (
@@ -15,7 +16,7 @@ export const itemColumns: AppColumnDef<Item>[] = [
         # {row.original.id?.slice(0,4)}
       </div>
     )
-  },
+  } as AppColumnDef<Item>] : []),
   {
     accessorKey: 'type',
     header: 'Item Type',

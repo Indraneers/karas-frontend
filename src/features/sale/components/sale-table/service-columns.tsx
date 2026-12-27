@@ -3,9 +3,10 @@ import { Badge } from "@/components/ui/badge";
 import { Currency } from "@/components/currency";
 import { calculateServiceItemTotalCost } from "../../utils/sale";
 import { MaintenanceService } from "@/features/maintenance/types/maintenance-service";
+import { showIds } from "@/lib/view-mode";
 
 export const serviceColumns: AppColumnDef<MaintenanceService>[] = [
-  {
+  ...(showIds ? [{
     accessorKey: 'id',
     header: () => <div className="font-semibold"> Item ID</div>,
     cell: ({ row }) => (
@@ -13,7 +14,7 @@ export const serviceColumns: AppColumnDef<MaintenanceService>[] = [
         # {row.original.id?.slice(0,4)}
       </div>
     )
-  },
+  } as AppColumnDef<MaintenanceService>] : []),
   {
     accessorKey: 'type',
     header: 'Item Type',

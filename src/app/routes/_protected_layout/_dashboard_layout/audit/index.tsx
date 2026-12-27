@@ -20,10 +20,17 @@ import { useSearchPagination } from "@/hooks/use-search-pagination";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { RowSelectionState } from "@tanstack/react-table";
+import { redirect } from "@tanstack/react-router";
+import { showAudit } from "@/lib/view-mode";
 
 export const Route = createFileRoute(
   "/_protected_layout/_dashboard_layout/audit/",
 )({
+  beforeLoad: () => {
+    if (!showAudit) {
+      throw redirect({ to: "/" });
+    }
+  },
   component: () => <AuditPage />,
 });
 

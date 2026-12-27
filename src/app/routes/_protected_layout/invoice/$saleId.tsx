@@ -16,6 +16,7 @@ import { useEffect, useRef, useState } from "react";
 import { useReactToPrint } from "react-to-print";
 import { format } from "date-fns";
 import { getConfig } from "@/features/app-config/api/app-config";
+import { showIds } from "@/lib/view-mode";
 
 interface InvoiceSearch {
   print: boolean;
@@ -92,7 +93,7 @@ export function InvoicePage() {
       <div className="p-8 font-body a4-page" ref={contentRef}>
         <div className="flex justify-between items-center">
           <h1 className="font-bold text-[42px]">INVOICE</h1>
-          <InvoiceNumber id={saleQuery.data.id || ""} />
+          {showIds && <InvoiceNumber id={saleQuery.data.id || ""} />}
         </div>
         <div className="gap-8 grid grid-cols-2 mt-4 py-4">
           <CompanyLogoName config={configQuery.data} />
