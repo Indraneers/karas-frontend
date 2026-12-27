@@ -10,7 +10,6 @@ import { CustomerTable } from "@/features/customer/components/customer-table";
 import { NewCustomerButton } from "@/features/customer/components/new-customer-btn";
 import { useSearchPagination } from "@/hooks/use-search-pagination";
 import { createFileRoute } from "@tanstack/react-router";
-import { demoSample } from "@/lib/view-mode";
 
 interface CustomerParams {
   page?: number;
@@ -47,7 +46,7 @@ export function CustomerPage() {
           <Card className="mt-4">
             <CardContent className="mt-4">
               <CustomerTable
-                data={demoSample(data.content)}
+                data={data.content}
                 paginationDetail={paginationDetail}
                 className="mt-4"
               />

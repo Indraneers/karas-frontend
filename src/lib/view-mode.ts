@@ -13,14 +13,23 @@ export const isKlube = VIEW_MODE === "klube";
 export const showIds = !isKlube;
 export const showAudit = !isKlube;
 
-/** The klube build is a partner demo: it shows only a slice of real customers. */
+/** The klube build is a partner demo: it shows only a slice of the sales. */
 export const isDemo = isKlube;
 
-// Every 5th row, by the order the backend already returns, so the slice is the
-// same on every visit. A demo only; totals and counts will not reconcile with
-// the full books, which is why the demo carries a visible "sample data" label.
+// Show every 5th SALE, keyed off the sale's own id (GR-00000123 -> 123), so the
+// slice is fixed forever and never reshuffles as data changes. A demo only; the
+// shown sales are 1 in 5, which is why klube carries a visible "sample data" label.
 export const DEMO_SAMPLE_STEP = 5;
-export function demoSample<T>(rows: T[]): T[] {
+
+function saleIdNumber(formattedId: string): number | null {
+  const m = /(\d+)\s*$/.exec(formattedId);
+  return m ? parseInt(m[1], 10) : null;
+}
+
+export function demoSampleSales<T extends { id: string }>(rows: T[]): T[] {
   if (!isDemo) return rows;
-  return rows.filter((_, i) => i % DEMO_SAMPLE_STEP === 0);
+  return rows.filter((r) => {
+    const n = saleIdNumber(r.id);
+    return n !== null && n % DEMO_SAMPLE_STEP === 0;
+  });
 }

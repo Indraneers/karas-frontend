@@ -14,6 +14,7 @@ import { BadgeDollarSign, Printer, SquarePen } from "lucide-react";
 import { useSearchPagination } from "@/hooks/use-search-pagination";
 import { DeleteWithConfirmation } from "@/components/delete-with-confirmation";
 import { RowSelectionState } from "@tanstack/react-table";
+import { demoSampleSales } from "@/lib/view-mode";
 
 export function SalesTable({
   className,
@@ -29,7 +30,7 @@ export function SalesTable({
   const navigate = useNavigate();
 
   const sales = data
-    ? data.content.map((s) => convertSaleResponseDtoToSale(s))
+    ? demoSampleSales(data.content).map((s) => convertSaleResponseDtoToSale(s))
     : [];
 
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
