@@ -1,6 +1,7 @@
 import { DataTablePagination } from "@/components/data-table-pagination";
 import { columns } from "./columns";
 import { deleteSale, getSales, paySale } from "../../api/sale";
+import { getDemoSales } from "../../api/demo-sale";
 import { convertSaleResponseDtoToSale } from "../../utils/sale";
 import { cn } from "@/lib/utils";
 import { useNavigate } from "@tanstack/react-router";
@@ -14,7 +15,7 @@ import { BadgeDollarSign, Printer, SquarePen } from "lucide-react";
 import { useSearchPagination } from "@/hooks/use-search-pagination";
 import { DeleteWithConfirmation } from "@/components/delete-with-confirmation";
 import { RowSelectionState } from "@tanstack/react-table";
-import { demoSampleSales } from "@/lib/view-mode";
+import { isDemo } from "@/lib/view-mode";
 
 export function SalesTable({
   className,
@@ -25,12 +26,12 @@ export function SalesTable({
 }) {
   const { isLoading, data, paginationDetail } = useSearchPagination({
     key: queryKey,
-    getEntity: getSales,
+    getEntity: isDemo ? getDemoSales : getSales,
   });
   const navigate = useNavigate();
 
   const sales = data
-    ? demoSampleSales(data.content).map((s) => convertSaleResponseDtoToSale(s))
+    ? data.content.map((s) => convertSaleResponseDtoToSale(s))
     : [];
 
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
