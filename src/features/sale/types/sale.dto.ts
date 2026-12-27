@@ -20,6 +20,8 @@ export interface SaleRequestDto {
 
 export interface SaleResponseDto {
   id: string;
+  /** printed on the invoice; restarts every month, unlike `id` */
+  invoiceNumber?: string;
   dueAt: string;
   createdAt: string;
   updatedAt: string;

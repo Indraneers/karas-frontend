@@ -92,7 +92,7 @@ export function InvoicePage() {
       <div className="p-8 font-body a4-page" ref={contentRef}>
         <div className="flex justify-between items-center">
           <h1 className="font-bold text-[42px]">INVOICE</h1>
-          <InvoiceNumber id={saleQuery.data.id || ""} />
+          <InvoiceNumber id={saleQuery.data.invoiceNumber || saleQuery.data.id} />
         </div>
         <div className="gap-8 grid grid-cols-2 mt-4 py-4">
           <CompanyLogoName config={configQuery.data} />
