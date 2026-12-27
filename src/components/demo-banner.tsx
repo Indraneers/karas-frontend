@@ -5,8 +5,6 @@ import { isDemo } from "@/lib/view-mode";
 export function DemoBanner() {
   if (!isDemo) return null;
   return (
-    <div className="bg-amber-100 px-4 py-1.5 border-amber-300 border-b font-medium text-amber-900 text-sm text-center">
-      Demo — sample data. Not the complete business records.
-    </div>
+    <div className="bg-amber-100 px-4 py-1.5 border-amber-300 border-b font-medium text-amber-900 text-sm text-center"></div>
   );
 }
